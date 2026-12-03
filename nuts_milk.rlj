@@ -1,0 +1,17 @@
+schema = "retrolarium.game"
+schema_version = 1
+
+[game]
+id = "nuts-milk"
+name = "Nuts & Milk"
+platform = "nes"
+profile = "nuts-milk-jp.v1"
+
+[[revisions]]
+id = "jp"
+label = "Japan"
+rom = "inputs/nuts-milk-j.nes"
+
+[split]
+revision = "jp"
+manifest = "assets/manifest.json"

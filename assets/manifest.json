@@ -1,0 +1,274 @@
+{
+  "schema": "retrolarium.assets",
+  "schema_version": 1,
+  "images": [
+    {
+      "sha1": "cca97fba72ca56809dd216618f5962eb6ea2f1aa",
+      "size": 24592,
+      "file": "inputs/nuts-milk-j.nes",
+      "id": "jp"
+    }
+  ],
+  "assets": [
+    {
+      "path": "assets/header.bin",
+      "sha1": "e59c5bca8ab221a88eecdfd65c22249abe31c6a4",
+      "image": "jp",
+      "offset": 0,
+      "size": 16
+    },
+    {
+      "path": "assets/chr.bin",
+      "sha1": "27d77037d9f6fc8f863983df831a44329cf539b7",
+      "image": "jp",
+      "offset": 16400,
+      "size": 8192
+    },
+    {
+      "path": "assets/levels.bin",
+      "sha1": "0e5862292ea7e389efc13a240d140a17ce8e9055",
+      "image": "jp",
+      "offset": 13840,
+      "size": 2475
+    },
+    {
+      "path": "assets/palette-base.bin",
+      "sha1": "6dc977346be6d35c5c1f2bdb86b951cd78b4c442",
+      "image": "jp",
+      "offset": 64,
+      "size": 32
+    },
+    {
+      "path": "assets/palette-stages.bin",
+      "sha1": "17d71e675606b1a1946de136e4d4343b6fad0639",
+      "image": "jp",
+      "offset": 96,
+      "size": 32
+    },
+    {
+      "path": "assets/title-screen.bin",
+      "sha1": "1492dd17c57228a959aadaa453f0b24b06ddbb91",
+      "image": "jp",
+      "offset": 11756,
+      "size": 369
+    },
+    {
+      "path": "assets/music.bin",
+      "sha1": "b9dd6a5d38595ce7bfedc30ed19ef95a92aedec4",
+      "image": "jp",
+      "offset": 13194,
+      "size": 617
+    },
+    {
+      "path": "assets/actor-configurations.bin",
+      "sha1": "24dacce34899d797fb096eda9acf00133644c76d",
+      "image": "jp",
+      "offset": 2758,
+      "size": 10
+    },
+    {
+      "path": "assets/actor-motion.bin",
+      "sha1": "2a5afb8dfd09d8a5b094e8d012f403488fb6df7b",
+      "image": "jp",
+      "offset": 2768,
+      "size": 48
+    },
+    {
+      "path": "assets/stage-timers.bin",
+      "sha1": "e97602e27eabbd8dab68abe2eb449737fe4f643c",
+      "image": "jp",
+      "offset": 1180,
+      "size": 6
+    },
+    {
+      "path": "assets/stage-bonus-steps.bin",
+      "sha1": "feb4904dffc80278da5b1bdd7ef6b16a0a4db646",
+      "image": "jp",
+      "offset": 1186,
+      "size": 50
+    },
+    {
+      "path": "assets/terrain-metatiles.bin",
+      "sha1": "1b730f302e2bd34d1fc6108859d966c5620028cc",
+      "image": "jp",
+      "offset": 10501,
+      "size": 32
+    },
+    {
+      "path": "assets/program-credit.bin",
+      "sha1": "ac427f9a69a5b4c0da535d9e7a08217b397b62ee",
+      "image": "jp",
+      "offset": 19,
+      "size": 35
+    },
+    {
+      "path": "assets/noise-splash-periods.bin",
+      "image": "jp",
+      "offset": 13025,
+      "size": 3,
+      "sha1": "e7cce420a6bf3041b2a55557b6a8139c599b5e5f"
+    },
+    {
+      "path": "assets/audio-base-periods.bin",
+      "image": "jp",
+      "offset": 13170,
+      "size": 24,
+      "sha1": "58dfd6f22be48c25481546ec098b9fc698358555"
+    },
+    {
+      "path": "assets/attract-input-program.bin",
+      "image": "jp",
+      "offset": 128,
+      "size": 36,
+      "sha1": "240b2b3c1018341d2c32a64a50b27ee8c7b7afc4"
+    },
+    {
+      "path": "assets/vertical-motion-deltas.bin",
+      "image": "jp",
+      "offset": 8165,
+      "size": 19,
+      "sha1": "c4746d063bc4483d60ba6f3aba33e4244c55a4c8"
+    },
+    {
+      "path": "assets/decimal-divisors.bin",
+      "image": "jp",
+      "offset": 1998,
+      "size": 10,
+      "sha1": "9d8ac796c30a299a9ecd5ec1be8944b14256af74"
+    },
+    {
+      "path": "assets/ending-packets.bin",
+      "image": "jp",
+      "offset": 2099,
+      "size": 32,
+      "sha1": "82d9160ce130053443d3f1eb23b7bdb3b6719dd2"
+    },
+    {
+      "path": "assets/extra-life-tiles.bin",
+      "image": "jp",
+      "offset": 2369,
+      "size": 32,
+      "sha1": "3857cb72ad156548601fdac28f0a9b16321b5568"
+    },
+    {
+      "path": "assets/extra-life-palettes.bin",
+      "image": "jp",
+      "offset": 2401,
+      "size": 16,
+      "sha1": "8e745669da90e4537742d6b40c543a6dd7f6105e"
+    },
+    {
+      "path": "assets/extra-life-layout.bin",
+      "image": "jp",
+      "offset": 2417,
+      "size": 40,
+      "sha1": "1d464b5a397dabf5bdf87be49c36f928a85f8a61"
+    },
+    {
+      "path": "assets/round-error-packets.bin",
+      "image": "jp",
+      "offset": 1040,
+      "size": 16,
+      "sha1": "db9b85de39013949acac7fc48b9269d33da5de90"
+    },
+    {
+      "path": "assets/round-transition-packets.bin",
+      "image": "jp",
+      "offset": 1137,
+      "size": 43,
+      "sha1": "ecd78c52270f3e88dfb4fab169521ee187a2a42d"
+    },
+    {
+      "path": "assets/design-cursor-oam.bin",
+      "image": "jp",
+      "offset": 9149,
+      "size": 32,
+      "sha1": "764b8a17e4dc11c1ac367800996c8519113f9ca5"
+    },
+    {
+      "path": "assets/stage-screen-packets.bin",
+      "image": "jp",
+      "offset": 9366,
+      "size": 190,
+      "sha1": "df8eae9c1905cc7888d828a7e42c2a1d7537f96d"
+    },
+    {
+      "path": "assets/design-empty-descriptor.bin",
+      "image": "jp",
+      "offset": 10493,
+      "size": 8,
+      "sha1": "4bde4b362b9947d6bf36cd39c9fda66c9e0f380c"
+    },
+    {
+      "path": "assets/marker-descriptors.bin",
+      "image": "jp",
+      "offset": 10533,
+      "size": 48,
+      "sha1": "e1a4fc51030f8e543b0c6043011a476ca3869070"
+    },
+    {
+      "path": "assets/goal-banner-rows.bin",
+      "image": "jp",
+      "offset": 3308,
+      "size": 28,
+      "sha1": "a0cee81d261ac0f70de0b03f77c0e5745f16cce6"
+    },
+    {
+      "path": "assets/blank-banner-row.bin",
+      "image": "jp",
+      "offset": 3389,
+      "size": 7,
+      "sha1": "d45b98dfba5b55c290a673e64e8c3a087f4da203"
+    },
+    {
+      "path": "assets/bonus-goal-bob-deltas.bin",
+      "image": "jp",
+      "offset": 3679,
+      "size": 16,
+      "sha1": "bb5c4517f3f655f051037c2e33bee056730f8522"
+    },
+    {
+      "path": "assets/bonus-reward-oam.bin",
+      "image": "jp",
+      "offset": 3775,
+      "size": 16,
+      "sha1": "8932666d26804e24ac70cdd3344bd8328d6638f4"
+    },
+    {
+      "path": "assets/bonus-hazard-config.bin",
+      "image": "jp",
+      "offset": 3804,
+      "size": 32,
+      "sha1": "53f6059b7c302be9fec2cc2df589936c378df76b"
+    },
+    {
+      "path": "assets/enemy-direction-opposites.bin",
+      "image": "jp",
+      "offset": 5883,
+      "size": 9,
+      "sha1": "746511e676af2ed4f78eb3fcc1bf31f50bf4711d"
+    },
+    {
+      "path": "assets/game-over-strings.bin",
+      "image": "jp",
+      "offset": 6808,
+      "size": 65,
+      "sha1": "fe1177387ca350b7e747c39cfec847811e1c040a"
+    },
+    {
+      "path": "assets/player-pose-maps.bin",
+      "image": "jp",
+      "offset": 7621,
+      "size": 13,
+      "sha1": "0764aeb61084dbb967e280ddd6de71e9dc87b7be"
+    },
+    {
+      "path": "assets/reserved-prg-tail.bin",
+      "image": "jp",
+      "offset": 16315,
+      "size": 78,
+      "sha1": "f38e50f01ce2e36c8c753aa4c60c7a567565609a"
+    }
+  ],
+  "output": "generated"
+}

@@ -1,0 +1,3 @@
+This local pilot keeps the reviewed assembly as the source of truth. Do not regenerate over source edits. Run the exact rebuild from the `.rlj` descriptor and asset manifest. Private ROMs, extracted assets, generated Studio projects and build output stay untracked. See the Retrolarium Studio adding-game guide.
+
+This directory is the canonical local Git source checkout for this pilot. Make maintained source changes here; keep experiments and evidence outside it. This is an unfinished pilot, not a qualified `source-1.0` release. Do not publish, add remotes or create release tags without authorization. Every commit created by Codex must include `Co-Authored-By: Codex <noreply@openai.com>`. Security, ACL and race tests run only on GitHub, not locally.

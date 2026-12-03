@@ -1,0 +1,1243 @@
+{
+  "schema": "retrolarium.game-profile",
+  "schema_version": 1,
+  "profile_version": 1,
+  "id": "nuts-milk",
+  "name": "Nuts & Milk",
+  "platform": "nes",
+  "capabilities": [
+    "edit",
+    "build",
+    "undo"
+  ],
+  "revisions": [
+    {
+      "id": "jp",
+      "name": "Japan",
+      "size": 24592,
+      "sha1": "cca97fba72ca56809dd216618f5962eb6ea2f1aa",
+      "sha256": "e70b0059f7e3fea7ebaebf2bc4b80468ddad0b04e344e8e5359a3fa55f48dd28",
+      "container": "ines",
+      "mapper": 0
+    }
+  ],
+  "resources": [
+    {
+      "id": "resource-bundle",
+      "kind": "resource-bundle",
+      "codec": "nes.resource-bundle.v1",
+      "capacity_policy": "fixed",
+      "parameters": {
+        "resource_ids": [
+          "graphics",
+          "levels",
+          "main-palettes",
+          "stage-palettes",
+          "title-screen",
+          "music",
+          "actor-motion",
+          "stage-timers",
+          "actor-configurations",
+          "stage-bonus-steps"
+        ]
+      }
+    },
+    {
+      "id": "graphics",
+      "kind": "graphics",
+      "codec": "nes.chr-2bpp.v1",
+      "capacity_policy": "fixed",
+      "parameters": {
+        "file_offset": 16400,
+        "size": 8192
+      }
+    },
+    {
+      "id": "levels",
+      "kind": "tile-map",
+      "codec": "nuts-milk.level-records.v1",
+      "capacity_policy": "fixed",
+      "parameters": {
+        "file_offset": 13840,
+        "size": 2475,
+        "width": 16,
+        "height": 11,
+        "stage_count": 50
+      }
+    },
+    {
+      "id": "main-palettes",
+      "kind": "palette-table",
+      "codec": "nuts-milk.palette-table.v1",
+      "capacity_policy": "fixed",
+      "parameters": {
+        "file_offset": 64,
+        "entries": 32,
+        "size": 32,
+        "mirror_pairs": [
+          [
+            0,
+            16
+          ],
+          [
+            4,
+            20
+          ],
+          [
+            8,
+            24
+          ],
+          [
+            12,
+            28
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stage-palettes",
+      "kind": "palette-table",
+      "codec": "nuts-milk.palette-table.v1",
+      "capacity_policy": "fixed",
+      "parameters": {
+        "file_offset": 96,
+        "entries": 32,
+        "size": 32,
+        "mirror_pairs": []
+      }
+    },
+    {
+      "id": "title-screen",
+      "kind": "screen",
+      "codec": "nuts-milk.ppu-display-list.v1",
+      "capacity_policy": "fixed",
+      "parameters": {
+        "file_offset": 11756,
+        "size": 369
+      }
+    },
+    {
+      "id": "music",
+      "kind": "sound",
+      "codec": "nuts-milk.audio-score.v1",
+      "capacity_policy": "fixed",
+      "parameters": {
+        "file_offset": 13194,
+        "size": 617,
+        "cpu_start": 62330,
+        "entry_points": [
+          {
+            "id": "sequence-f43d",
+            "entry_point": "$F144",
+            "cpu_address": 62525,
+            "steps": 31
+          },
+          {
+            "id": "sequence-f49d",
+            "entry_point": "$F163",
+            "cpu_address": 62621,
+            "steps": 16
+          },
+          {
+            "id": "sequence-f4d0",
+            "entry_point": "$F182",
+            "cpu_address": 62672,
+            "steps": 16
+          }
+        ]
+      }
+    },
+    {
+      "id": "actor-motion",
+      "kind": "sprite-animation",
+      "codec": "nuts-milk.oam-motion.v1",
+      "capacity_policy": "fixed",
+      "parameters": {
+        "file_offset": 2768,
+        "size": 48,
+        "cpu_address": 51904,
+        "frame_count": 48,
+        "allowed_deltas": [
+          -4,
+          -2,
+          -1,
+          0,
+          1,
+          2,
+          4
+        ],
+        "phase_size": 24
+      }
+    },
+    {
+      "id": "stage-timers",
+      "kind": "record-table",
+      "codec": "nes.record-table.v1",
+      "capacity_policy": "fixed",
+      "parameters": {
+        "records": 6,
+        "record_labels": [
+          "Stage 1",
+          "Stage 2",
+          "Stage 3",
+          "Stage 4",
+          "Stage 5",
+          "Stage 6+"
+        ],
+        "tables": [
+          {
+            "file_offset": 1180,
+            "fields": [
+              {
+                "name": "timer_units",
+                "label": "Timer units",
+                "minimum": 1,
+                "maximum": 99
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "actor-configurations",
+      "kind": "record-table",
+      "codec": "nes.record-table.v1",
+      "capacity_policy": "fixed",
+      "parameters": {
+        "records": 2,
+        "record_labels": [
+          "Configuration A (anchor OAM X < $78)",
+          "Configuration B (anchor OAM X >= $78)"
+        ],
+        "tables": [
+          {
+            "file_offset": 2758,
+            "fields": [
+              {
+                "name": "direction",
+                "label": "Initial horizontal direction",
+                "choices": [
+                  {
+                    "value": 0,
+                    "label": "Left (decrement X)"
+                  },
+                  {
+                    "value": 1,
+                    "label": "Right (increment X)"
+                  }
+                ]
+              },
+              {
+                "name": "start_x",
+                "label": "Initial left-tile OAM X",
+                "minimum": 0,
+                "maximum": 240
+              },
+              {
+                "name": "sprite_tile_base",
+                "label": "2×2 sprite base tile",
+                "choices": [
+                  {
+                    "value": 0,
+                    "label": "$00"
+                  },
+                  {
+                    "value": 1,
+                    "label": "$01"
+                  },
+                  {
+                    "value": 2,
+                    "label": "$02"
+                  },
+                  {
+                    "value": 3,
+                    "label": "$03"
+                  },
+                  {
+                    "value": 4,
+                    "label": "$04"
+                  },
+                  {
+                    "value": 5,
+                    "label": "$05"
+                  },
+                  {
+                    "value": 6,
+                    "label": "$06"
+                  },
+                  {
+                    "value": 7,
+                    "label": "$07"
+                  },
+                  {
+                    "value": 8,
+                    "label": "$08"
+                  },
+                  {
+                    "value": 9,
+                    "label": "$09"
+                  },
+                  {
+                    "value": 10,
+                    "label": "$0A"
+                  },
+                  {
+                    "value": 11,
+                    "label": "$0B"
+                  },
+                  {
+                    "value": 12,
+                    "label": "$0C"
+                  },
+                  {
+                    "value": 13,
+                    "label": "$0D"
+                  },
+                  {
+                    "value": 14,
+                    "label": "$0E"
+                  },
+                  {
+                    "value": 16,
+                    "label": "$10"
+                  },
+                  {
+                    "value": 17,
+                    "label": "$11"
+                  },
+                  {
+                    "value": 18,
+                    "label": "$12"
+                  },
+                  {
+                    "value": 19,
+                    "label": "$13"
+                  },
+                  {
+                    "value": 20,
+                    "label": "$14"
+                  },
+                  {
+                    "value": 21,
+                    "label": "$15"
+                  },
+                  {
+                    "value": 22,
+                    "label": "$16"
+                  },
+                  {
+                    "value": 23,
+                    "label": "$17"
+                  },
+                  {
+                    "value": 24,
+                    "label": "$18"
+                  },
+                  {
+                    "value": 25,
+                    "label": "$19"
+                  },
+                  {
+                    "value": 26,
+                    "label": "$1A"
+                  },
+                  {
+                    "value": 27,
+                    "label": "$1B"
+                  },
+                  {
+                    "value": 28,
+                    "label": "$1C"
+                  },
+                  {
+                    "value": 29,
+                    "label": "$1D"
+                  },
+                  {
+                    "value": 30,
+                    "label": "$1E"
+                  },
+                  {
+                    "value": 32,
+                    "label": "$20"
+                  },
+                  {
+                    "value": 33,
+                    "label": "$21"
+                  },
+                  {
+                    "value": 34,
+                    "label": "$22"
+                  },
+                  {
+                    "value": 35,
+                    "label": "$23"
+                  },
+                  {
+                    "value": 36,
+                    "label": "$24"
+                  },
+                  {
+                    "value": 37,
+                    "label": "$25"
+                  },
+                  {
+                    "value": 38,
+                    "label": "$26"
+                  },
+                  {
+                    "value": 39,
+                    "label": "$27"
+                  },
+                  {
+                    "value": 40,
+                    "label": "$28"
+                  },
+                  {
+                    "value": 41,
+                    "label": "$29"
+                  },
+                  {
+                    "value": 42,
+                    "label": "$2A"
+                  },
+                  {
+                    "value": 43,
+                    "label": "$2B"
+                  },
+                  {
+                    "value": 44,
+                    "label": "$2C"
+                  },
+                  {
+                    "value": 45,
+                    "label": "$2D"
+                  },
+                  {
+                    "value": 46,
+                    "label": "$2E"
+                  },
+                  {
+                    "value": 48,
+                    "label": "$30"
+                  },
+                  {
+                    "value": 49,
+                    "label": "$31"
+                  },
+                  {
+                    "value": 50,
+                    "label": "$32"
+                  },
+                  {
+                    "value": 51,
+                    "label": "$33"
+                  },
+                  {
+                    "value": 52,
+                    "label": "$34"
+                  },
+                  {
+                    "value": 53,
+                    "label": "$35"
+                  },
+                  {
+                    "value": 54,
+                    "label": "$36"
+                  },
+                  {
+                    "value": 55,
+                    "label": "$37"
+                  },
+                  {
+                    "value": 56,
+                    "label": "$38"
+                  },
+                  {
+                    "value": 57,
+                    "label": "$39"
+                  },
+                  {
+                    "value": 58,
+                    "label": "$3A"
+                  },
+                  {
+                    "value": 59,
+                    "label": "$3B"
+                  },
+                  {
+                    "value": 60,
+                    "label": "$3C"
+                  },
+                  {
+                    "value": 61,
+                    "label": "$3D"
+                  },
+                  {
+                    "value": 62,
+                    "label": "$3E"
+                  },
+                  {
+                    "value": 64,
+                    "label": "$40"
+                  },
+                  {
+                    "value": 65,
+                    "label": "$41"
+                  },
+                  {
+                    "value": 66,
+                    "label": "$42"
+                  },
+                  {
+                    "value": 67,
+                    "label": "$43"
+                  },
+                  {
+                    "value": 68,
+                    "label": "$44"
+                  },
+                  {
+                    "value": 69,
+                    "label": "$45"
+                  },
+                  {
+                    "value": 70,
+                    "label": "$46"
+                  },
+                  {
+                    "value": 71,
+                    "label": "$47"
+                  },
+                  {
+                    "value": 72,
+                    "label": "$48"
+                  },
+                  {
+                    "value": 73,
+                    "label": "$49"
+                  },
+                  {
+                    "value": 74,
+                    "label": "$4A"
+                  },
+                  {
+                    "value": 75,
+                    "label": "$4B"
+                  },
+                  {
+                    "value": 76,
+                    "label": "$4C"
+                  },
+                  {
+                    "value": 77,
+                    "label": "$4D"
+                  },
+                  {
+                    "value": 78,
+                    "label": "$4E"
+                  },
+                  {
+                    "value": 80,
+                    "label": "$50"
+                  },
+                  {
+                    "value": 81,
+                    "label": "$51"
+                  },
+                  {
+                    "value": 82,
+                    "label": "$52"
+                  },
+                  {
+                    "value": 83,
+                    "label": "$53"
+                  },
+                  {
+                    "value": 84,
+                    "label": "$54"
+                  },
+                  {
+                    "value": 85,
+                    "label": "$55"
+                  },
+                  {
+                    "value": 86,
+                    "label": "$56"
+                  },
+                  {
+                    "value": 87,
+                    "label": "$57"
+                  },
+                  {
+                    "value": 88,
+                    "label": "$58"
+                  },
+                  {
+                    "value": 89,
+                    "label": "$59"
+                  },
+                  {
+                    "value": 90,
+                    "label": "$5A"
+                  },
+                  {
+                    "value": 91,
+                    "label": "$5B"
+                  },
+                  {
+                    "value": 92,
+                    "label": "$5C"
+                  },
+                  {
+                    "value": 93,
+                    "label": "$5D"
+                  },
+                  {
+                    "value": 94,
+                    "label": "$5E"
+                  },
+                  {
+                    "value": 96,
+                    "label": "$60"
+                  },
+                  {
+                    "value": 97,
+                    "label": "$61"
+                  },
+                  {
+                    "value": 98,
+                    "label": "$62"
+                  },
+                  {
+                    "value": 99,
+                    "label": "$63"
+                  },
+                  {
+                    "value": 100,
+                    "label": "$64"
+                  },
+                  {
+                    "value": 101,
+                    "label": "$65"
+                  },
+                  {
+                    "value": 102,
+                    "label": "$66"
+                  },
+                  {
+                    "value": 103,
+                    "label": "$67"
+                  },
+                  {
+                    "value": 104,
+                    "label": "$68"
+                  },
+                  {
+                    "value": 105,
+                    "label": "$69"
+                  },
+                  {
+                    "value": 106,
+                    "label": "$6A"
+                  },
+                  {
+                    "value": 107,
+                    "label": "$6B"
+                  },
+                  {
+                    "value": 108,
+                    "label": "$6C"
+                  },
+                  {
+                    "value": 109,
+                    "label": "$6D"
+                  },
+                  {
+                    "value": 110,
+                    "label": "$6E"
+                  },
+                  {
+                    "value": 112,
+                    "label": "$70"
+                  },
+                  {
+                    "value": 113,
+                    "label": "$71"
+                  },
+                  {
+                    "value": 114,
+                    "label": "$72"
+                  },
+                  {
+                    "value": 115,
+                    "label": "$73"
+                  },
+                  {
+                    "value": 116,
+                    "label": "$74"
+                  },
+                  {
+                    "value": 117,
+                    "label": "$75"
+                  },
+                  {
+                    "value": 118,
+                    "label": "$76"
+                  },
+                  {
+                    "value": 119,
+                    "label": "$77"
+                  },
+                  {
+                    "value": 120,
+                    "label": "$78"
+                  },
+                  {
+                    "value": 121,
+                    "label": "$79"
+                  },
+                  {
+                    "value": 122,
+                    "label": "$7A"
+                  },
+                  {
+                    "value": 123,
+                    "label": "$7B"
+                  },
+                  {
+                    "value": 124,
+                    "label": "$7C"
+                  },
+                  {
+                    "value": 125,
+                    "label": "$7D"
+                  },
+                  {
+                    "value": 126,
+                    "label": "$7E"
+                  },
+                  {
+                    "value": 128,
+                    "label": "$80"
+                  },
+                  {
+                    "value": 129,
+                    "label": "$81"
+                  },
+                  {
+                    "value": 130,
+                    "label": "$82"
+                  },
+                  {
+                    "value": 131,
+                    "label": "$83"
+                  },
+                  {
+                    "value": 132,
+                    "label": "$84"
+                  },
+                  {
+                    "value": 133,
+                    "label": "$85"
+                  },
+                  {
+                    "value": 134,
+                    "label": "$86"
+                  },
+                  {
+                    "value": 135,
+                    "label": "$87"
+                  },
+                  {
+                    "value": 136,
+                    "label": "$88"
+                  },
+                  {
+                    "value": 137,
+                    "label": "$89"
+                  },
+                  {
+                    "value": 138,
+                    "label": "$8A"
+                  },
+                  {
+                    "value": 139,
+                    "label": "$8B"
+                  },
+                  {
+                    "value": 140,
+                    "label": "$8C"
+                  },
+                  {
+                    "value": 141,
+                    "label": "$8D"
+                  },
+                  {
+                    "value": 142,
+                    "label": "$8E"
+                  },
+                  {
+                    "value": 144,
+                    "label": "$90"
+                  },
+                  {
+                    "value": 145,
+                    "label": "$91"
+                  },
+                  {
+                    "value": 146,
+                    "label": "$92"
+                  },
+                  {
+                    "value": 147,
+                    "label": "$93"
+                  },
+                  {
+                    "value": 148,
+                    "label": "$94"
+                  },
+                  {
+                    "value": 149,
+                    "label": "$95"
+                  },
+                  {
+                    "value": 150,
+                    "label": "$96"
+                  },
+                  {
+                    "value": 151,
+                    "label": "$97"
+                  },
+                  {
+                    "value": 152,
+                    "label": "$98"
+                  },
+                  {
+                    "value": 153,
+                    "label": "$99"
+                  },
+                  {
+                    "value": 154,
+                    "label": "$9A"
+                  },
+                  {
+                    "value": 155,
+                    "label": "$9B"
+                  },
+                  {
+                    "value": 156,
+                    "label": "$9C"
+                  },
+                  {
+                    "value": 157,
+                    "label": "$9D"
+                  },
+                  {
+                    "value": 158,
+                    "label": "$9E"
+                  },
+                  {
+                    "value": 160,
+                    "label": "$A0"
+                  },
+                  {
+                    "value": 161,
+                    "label": "$A1"
+                  },
+                  {
+                    "value": 162,
+                    "label": "$A2"
+                  },
+                  {
+                    "value": 163,
+                    "label": "$A3"
+                  },
+                  {
+                    "value": 164,
+                    "label": "$A4"
+                  },
+                  {
+                    "value": 165,
+                    "label": "$A5"
+                  },
+                  {
+                    "value": 166,
+                    "label": "$A6"
+                  },
+                  {
+                    "value": 167,
+                    "label": "$A7"
+                  },
+                  {
+                    "value": 168,
+                    "label": "$A8"
+                  },
+                  {
+                    "value": 169,
+                    "label": "$A9"
+                  },
+                  {
+                    "value": 170,
+                    "label": "$AA"
+                  },
+                  {
+                    "value": 171,
+                    "label": "$AB"
+                  },
+                  {
+                    "value": 172,
+                    "label": "$AC"
+                  },
+                  {
+                    "value": 173,
+                    "label": "$AD"
+                  },
+                  {
+                    "value": 174,
+                    "label": "$AE"
+                  },
+                  {
+                    "value": 176,
+                    "label": "$B0"
+                  },
+                  {
+                    "value": 177,
+                    "label": "$B1"
+                  },
+                  {
+                    "value": 178,
+                    "label": "$B2"
+                  },
+                  {
+                    "value": 179,
+                    "label": "$B3"
+                  },
+                  {
+                    "value": 180,
+                    "label": "$B4"
+                  },
+                  {
+                    "value": 181,
+                    "label": "$B5"
+                  },
+                  {
+                    "value": 182,
+                    "label": "$B6"
+                  },
+                  {
+                    "value": 183,
+                    "label": "$B7"
+                  },
+                  {
+                    "value": 184,
+                    "label": "$B8"
+                  },
+                  {
+                    "value": 185,
+                    "label": "$B9"
+                  },
+                  {
+                    "value": 186,
+                    "label": "$BA"
+                  },
+                  {
+                    "value": 187,
+                    "label": "$BB"
+                  },
+                  {
+                    "value": 188,
+                    "label": "$BC"
+                  },
+                  {
+                    "value": 189,
+                    "label": "$BD"
+                  },
+                  {
+                    "value": 190,
+                    "label": "$BE"
+                  },
+                  {
+                    "value": 192,
+                    "label": "$C0"
+                  },
+                  {
+                    "value": 193,
+                    "label": "$C1"
+                  },
+                  {
+                    "value": 194,
+                    "label": "$C2"
+                  },
+                  {
+                    "value": 195,
+                    "label": "$C3"
+                  },
+                  {
+                    "value": 196,
+                    "label": "$C4"
+                  },
+                  {
+                    "value": 197,
+                    "label": "$C5"
+                  },
+                  {
+                    "value": 198,
+                    "label": "$C6"
+                  },
+                  {
+                    "value": 199,
+                    "label": "$C7"
+                  },
+                  {
+                    "value": 200,
+                    "label": "$C8"
+                  },
+                  {
+                    "value": 201,
+                    "label": "$C9"
+                  },
+                  {
+                    "value": 202,
+                    "label": "$CA"
+                  },
+                  {
+                    "value": 203,
+                    "label": "$CB"
+                  },
+                  {
+                    "value": 204,
+                    "label": "$CC"
+                  },
+                  {
+                    "value": 205,
+                    "label": "$CD"
+                  },
+                  {
+                    "value": 206,
+                    "label": "$CE"
+                  },
+                  {
+                    "value": 208,
+                    "label": "$D0"
+                  },
+                  {
+                    "value": 209,
+                    "label": "$D1"
+                  },
+                  {
+                    "value": 210,
+                    "label": "$D2"
+                  },
+                  {
+                    "value": 211,
+                    "label": "$D3"
+                  },
+                  {
+                    "value": 212,
+                    "label": "$D4"
+                  },
+                  {
+                    "value": 213,
+                    "label": "$D5"
+                  },
+                  {
+                    "value": 214,
+                    "label": "$D6"
+                  },
+                  {
+                    "value": 215,
+                    "label": "$D7"
+                  },
+                  {
+                    "value": 216,
+                    "label": "$D8"
+                  },
+                  {
+                    "value": 217,
+                    "label": "$D9"
+                  },
+                  {
+                    "value": 218,
+                    "label": "$DA"
+                  },
+                  {
+                    "value": 219,
+                    "label": "$DB"
+                  },
+                  {
+                    "value": 220,
+                    "label": "$DC"
+                  },
+                  {
+                    "value": 221,
+                    "label": "$DD"
+                  },
+                  {
+                    "value": 222,
+                    "label": "$DE"
+                  },
+                  {
+                    "value": 224,
+                    "label": "$E0"
+                  },
+                  {
+                    "value": 225,
+                    "label": "$E1"
+                  },
+                  {
+                    "value": 226,
+                    "label": "$E2"
+                  },
+                  {
+                    "value": 227,
+                    "label": "$E3"
+                  },
+                  {
+                    "value": 228,
+                    "label": "$E4"
+                  },
+                  {
+                    "value": 229,
+                    "label": "$E5"
+                  },
+                  {
+                    "value": 230,
+                    "label": "$E6"
+                  },
+                  {
+                    "value": 231,
+                    "label": "$E7"
+                  },
+                  {
+                    "value": 232,
+                    "label": "$E8"
+                  },
+                  {
+                    "value": 233,
+                    "label": "$E9"
+                  },
+                  {
+                    "value": 234,
+                    "label": "$EA"
+                  },
+                  {
+                    "value": 235,
+                    "label": "$EB"
+                  },
+                  {
+                    "value": 236,
+                    "label": "$EC"
+                  },
+                  {
+                    "value": 237,
+                    "label": "$ED"
+                  },
+                  {
+                    "value": 238,
+                    "label": "$EE"
+                  }
+                ]
+              },
+              {
+                "name": "motion_cursor",
+                "label": "Initial motion-table cursor",
+                "choices": [
+                  {
+                    "value": 0,
+                    "label": "$00"
+                  },
+                  {
+                    "value": 24,
+                    "label": "$18"
+                  }
+                ]
+              },
+              {
+                "name": "sprite_palette",
+                "label": "Sprite palette index",
+                "minimum": 0,
+                "maximum": 3
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "stage-bonus-steps",
+      "kind": "record-table",
+      "codec": "nes.record-table.v1",
+      "capacity_policy": "fixed",
+      "parameters": {
+        "records": 50,
+        "record_labels": [
+          "Stage 1",
+          "Stage 2",
+          "Stage 3",
+          "Stage 4",
+          "Stage 5",
+          "Stage 6",
+          "Stage 7",
+          "Stage 8",
+          "Stage 9",
+          "Stage 10",
+          "Stage 11",
+          "Stage 12",
+          "Stage 13",
+          "Stage 14",
+          "Stage 15",
+          "Stage 16",
+          "Stage 17",
+          "Stage 18",
+          "Stage 19",
+          "Stage 20",
+          "Stage 21",
+          "Stage 22",
+          "Stage 23",
+          "Stage 24",
+          "Stage 25",
+          "Stage 26",
+          "Stage 27",
+          "Stage 28",
+          "Stage 29",
+          "Stage 30",
+          "Stage 31",
+          "Stage 32",
+          "Stage 33",
+          "Stage 34",
+          "Stage 35",
+          "Stage 36",
+          "Stage 37",
+          "Stage 38",
+          "Stage 39",
+          "Stage 40",
+          "Stage 41",
+          "Stage 42",
+          "Stage 43",
+          "Stage 44",
+          "Stage 45",
+          "Stage 46",
+          "Stage 47",
+          "Stage 48",
+          "Stage 49",
+          "Stage 50"
+        ],
+        "tables": [
+          {
+            "file_offset": 1186,
+            "fields": [
+              {
+                "name": "collectible_y_step",
+                "label": "Bonus collectible OAM Y step",
+                "minimum": 0,
+                "maximum": 4
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

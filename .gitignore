@@ -1,0 +1,39 @@
+# Local-only data and outputs
+/inputs/
+/generated/assets/*.bin
+/generated/build/
+/build/
+/.retrolarium/
+/hack/
+
+# Private game data and extracted payloads
+*.nes
+*.fds
+*.rom
+*.bin
+/inputs/
+/assets/generated/
+/generated/assets/
+
+# Prepared projects, builds and local evidence
+/.retrolarium/
+/build/
+/generated/build/
+/evidence/
+/reports/
+/captures/
+/screenshots/
+*.o
+*.obj
+*.exe
+*.dll
+*.a
+*.lib
+*.map
+*.lst
+*.log
+*.wav
+*.pyc
+__pycache__/
+.pytest_cache/
+.ruff_cache/
