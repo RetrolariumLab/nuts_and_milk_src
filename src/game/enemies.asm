@@ -2,7 +2,8 @@
 ; Each native slot is eight state bytes at $60/$68/$70, copied through $58-$5F
 ; A sixteen-byte OAM work record at $D0 is copied from/to OAM $40/$50/$60
 ; Normal enemies update every third frame; round-clear poses use the half-rate phase
-; State $5F distinguishes normal, timed disabled/sinking and hit/fall handling
+; EnemyLifeState: 0=active, 1=timed sinking/respawn, 2=hit/fall
+; Each update copies one state/OAM slot to work storage, resolves motion, then writes back
 ; Shared work bytes have phase-dependent roles outside this module
 
 ResetEnemyStates:
@@ -271,43 +272,43 @@ EnemyOppositeDirections:
 
 UpdateOneEnemyMotion:
     LDA EnemyLifeState
-    BNE Loc_B00_D6FB
-    JMP Loc_B00_D7A9
+    BNE UpdateDisabledEnemy
+    JMP UpdateActiveEnemy
 
-Loc_B00_D6FB:
+UpdateDisabledEnemy:
     CMP #$02
-    BEQ Loc_B00_D779
+    BEQ UpdateEnemyHitFall
     DEC EnemyStateCountdown
-    BEQ Loc_B00_D751
+    BEQ FinishEnemyDisableCountdown
     LDA EnemyStateCountdown
     LDX #$66
     CMP #$0A
-    BCC Loc_B00_D730
+    BCC CheckEnemyRespawnPresentation
     LDX #$64
     CMP #$14
-    BCC Loc_B00_D730
+    BCC CheckEnemyRespawnPresentation
     LDX #$60
     CMP #$23
-    BCC Loc_B00_D730
+    BCC CheckEnemyRespawnPresentation
     LDX #$00
     CMP #$28
-    BCC Loc_B00_D72B
+    BCC ApplyDisabledEnemyTiles
     LDX #$02
     CMP #$2D
-    BCC Loc_B00_D72B
+    BCC ApplyDisabledEnemyTiles
     LDX #$06
     CMP #$63
-    BCC Loc_B00_D72B
+    BCC ApplyDisabledEnemyTiles
     LDX #$60
 
-Loc_B00_D72B:
+ApplyDisabledEnemyTiles:
     TXA
     JSR SetEnemyWorkTiles
     RTS
 
-Loc_B00_D730:
+CheckEnemyRespawnPresentation:
     LDA RoundComplete
-    BEQ Loc_B00_D741
+    BEQ DrawEnemyAtSpawn
     LDA #$60
     JSR SetEnemyWorkTiles
     LDX #$F8
@@ -315,7 +316,7 @@ Loc_B00_D730:
     JSR SetEnemyWorkPosition
     RTS
 
-Loc_B00_D741:
+DrawEnemyAtSpawn:
     TXA
     JSR SetEnemyWorkTiles
     LDX $0D
@@ -326,13 +327,13 @@ Loc_B00_D741:
     JSR SetEnemyWorkPosition
     RTS
 
-Loc_B00_D751:
+FinishEnemyDisableCountdown:
     LDA RoundComplete
-    BEQ Loc_B00_D75A
+    BEQ ResetEnemyAfterSinking
     INC RoundComplete
-    JMP Loc_B00_D778
+    JMP EnemyMotionReturn
 
-Loc_B00_D75A:
+ResetEnemyAfterSinking:
     LDA a:MarkerDescriptors+32
     JSR SetEnemyWorkTiles
     LDA #$00
@@ -348,44 +349,44 @@ Loc_B00_D75A:
     LDA #$00
     STA EnemyLifeState
 
-Loc_B00_D778:
+EnemyMotionReturn:
     RTS
 
-Loc_B00_D779:
+UpdateEnemyHitFall:
     LDA EnemyStateCountdown
-    BEQ Loc_B00_D782
+    BEQ AdvanceEnemyHitFallIndex
     DEC EnemyStateCountdown
-    JMP Loc_B00_D794
+    JMP DrawEnemyHitFall
 
-Loc_B00_D782:
+AdvanceEnemyHitFallIndex:
     LDX EnemyVerticalMotionIndex
     CPX #$12
-    BEQ Loc_B00_D78A
+    BEQ MoveEnemyHitFall
     INC EnemyVerticalMotionIndex
 
-Loc_B00_D78A:
+MoveEnemyHitFall:
     LDA EnemyWorkOam
     JSR ApplyVerticalMotionDelta
     LDX EnemyWorkX
     JSR SetEnemyWorkPosition
 
-Loc_B00_D794:
+DrawEnemyHitFall:
     LDA #$6C
     JSR SetEnemyWorkTiles
     LDA EnemyWorkOam
     CMP #$D8
-    BCC Loc_B00_D7A8
+    BCC EnemyHitFallReturn
     LDA EnemyVerticalMotionIndex
     CMP #$0B
-    BCC Loc_B00_D7A8
-    JMP Loc_B00_D840
+    BCC EnemyHitFallReturn
+    JMP CheckEnemySinkingThreshold
 
-Loc_B00_D7A8:
+EnemyHitFallReturn:
     RTS
 
-Loc_B00_D7A9:
+UpdateActiveEnemy:
     LDA PlayerDeathState
-    BNE Loc_B00_D778
+    BNE EnemyMotionReturn
     LDA #$00
     STA $48
     LDX EnemyWorkX
@@ -393,40 +394,40 @@ Loc_B00_D7A9:
     STX $4A
     STY $4B
     LDA EnemyAirborne
-    BNE Loc_B00_D829
+    BNE AdvanceAirborneEnemyIndex
     CPY #$D0
-    BCC Loc_B00_D7C8
+    BCC RouteGroundedEnemy
     CPY #$E0
-    BCS Loc_B00_D7C8
+    BCS RouteGroundedEnemy
     JMP BeginEnemySinking
 
-Loc_B00_D7C8:
+RouteGroundedEnemy:
     JSR ChooseEnemyRoute
     AND #$0F
-    BEQ Loc_B00_D81B
+    BEQ DrawStationaryEnemy
     PHA
     STA EnemyDirection
     CMP #$03
-    BCC Loc_B00_D80F
+    BCC AccelerateEnemyHorizontalMotion
     LDA #$00
     STA EnemyHorizontalSpeed
     LDX EnemyWorkX
     LDY EnemyWorkOam
     JSR ReadCenteredBodyCell
     CMP #$03
-    BNE Loc_B00_D808
+    BNE ReloadEnemyWorkCoordinates
     LDX EnemyWorkX
     LDY EnemyWorkOam
     JSR ReadActorLeftCell
     CMP #$03
-    BNE Loc_B00_D7FB
+    BNE AlignEnemyToColumn
     LDX EnemyWorkX
     LDY EnemyWorkOam
     JSR ReadActorRightCell
     CMP #$03
-    BEQ Loc_B00_D808
+    BEQ ReloadEnemyWorkCoordinates
 
-Loc_B00_D7FB:
+AlignEnemyToColumn:
     LDA EnemyWorkX
     CLC
     ADC #$08
@@ -435,49 +436,49 @@ Loc_B00_D7FB:
     LDY EnemyWorkOam
     JSR SetEnemyWorkPosition
 
-Loc_B00_D808:
+ReloadEnemyWorkCoordinates:
     LDX EnemyWorkX
     LDY EnemyWorkOam
-    JMP Loc_B00_D817
+    JMP ApplyChosenEnemyDirection
 
-Loc_B00_D80F:
+AccelerateEnemyHorizontalMotion:
     LDA EnemyHorizontalSpeed
     CMP #$02
-    BEQ Loc_B00_D817
+    BEQ ApplyChosenEnemyDirection
     INC EnemyHorizontalSpeed
 
-Loc_B00_D817:
+ApplyChosenEnemyDirection:
     PLA
-    JMP Loc_B00_D85C
+    JMP PrepareEnemyDirectionalMotion
 
-Loc_B00_D81B:
+DrawStationaryEnemy:
     LDA #$00
     STA EnemyHorizontalSpeed
     LDA EnemyWorkTile
     AND #$F8
     CLC
     ADC #$06
-    JMP Loc_B00_D89C
+    JMP ResolveEnemyMotionContacts
 
-Loc_B00_D829:
+AdvanceAirborneEnemyIndex:
     LDX EnemyVerticalMotionIndex
     CPX #$12
-    BEQ Loc_B00_D831
+    BEQ MoveAirborneEnemy
     INC EnemyVerticalMotionIndex
 
-Loc_B00_D831:
+MoveAirborneEnemy:
     LDA EnemyWorkOam
     JSR ApplyVerticalMotionDelta
     LDX EnemyWorkX
     CPY #$D0
-    BCC Loc_B00_D856
+    BCC ContinueEnemyAirMotion
     CPY #$E0
-    BCS Loc_B00_D856
+    BCS ContinueEnemyAirMotion
 
-Loc_B00_D840:
+CheckEnemySinkingThreshold:
     LDA EnemyVerticalMotionIndex
     CMP #$0F
-    BCC Loc_B00_D855
+    BCC EnemySinkingReturn
 
 BeginEnemySinking:
     LDA #$01
@@ -488,15 +489,15 @@ BeginEnemySinking:
     LDY #$D8
     JSR SetEnemyWorkPosition
 
-Loc_B00_D855:
+EnemySinkingReturn:
     RTS
 
-Loc_B00_D856:
+ContinueEnemyAirMotion:
     LDA #$01
     STA $48
     LDA EnemyDirection
 
-Loc_B00_D85C:
+PrepareEnemyDirectionalMotion:
     STA $44
     LDA EnemyWorkTile
     STA $45
@@ -505,11 +506,11 @@ Loc_B00_D85C:
     LDA #$02
     STA $47
     LDA EnemyAirborne
-    BEQ Loc_B00_D872
+    BEQ ApplyEnemyDirectionalMotion
     LDA EnemyHorizontalSpeed
     STA $47
 
-Loc_B00_D872:
+ApplyEnemyDirectionalMotion:
     JSR ApplyDirectionalMotion
     LDA $45
     STA EnemyWorkTile
@@ -517,13 +518,13 @@ Loc_B00_D872:
     STA EnemyDirection
     JSR SetEnemyWorkPosition
     LDA EnemyAirborne
-    BEQ Loc_B00_D88D
+    BEQ AdvanceEnemyWalkPose
     LDA EnemyWorkTile
     AND #$FB
     ORA #$02
-    JMP Loc_B00_D89C
+    JMP ResolveEnemyMotionContacts
 
-Loc_B00_D88D:
+AdvanceEnemyWalkPose:
     LDA EnemyWorkTile
     CLC
     ADC #$02
@@ -533,7 +534,7 @@ Loc_B00_D88D:
     AND #$F8
     ORA $44
 
-Loc_B00_D89C:
+ResolveEnemyMotionContacts:
     JSR SetEnemyWorkTiles
     JSR CheckEnemyFloorSupport
     JSR ResolveEnemyLanding
@@ -543,21 +544,21 @@ Loc_B00_D89C:
 
 CheckEnemyFloorSupport:
     LDA EnemyAirborne
-    BNE Loc_B00_D8E3
+    BNE EnemySupportReturn
     LDX EnemyWorkX
     LDY EnemyWorkOam
     JSR ReadCenteredSupportCell
-    BEQ Loc_B00_D8E4
+    BEQ CheckEnemyUnsupportedBody
     CMP #$03
-    BEQ Loc_B00_D8E3
+    BEQ EnemySupportReturn
     LDX EnemyWorkX
     LDY EnemyWorkOam
     JSR ReadEnemyBodyCell
     CMP #$03
-    BEQ Loc_B00_D8D9
+    BEQ AlignEnemyFeet
     LDA EnemyDirection
     CMP #$04
-    BNE Loc_B00_D8D9
+    BNE AlignEnemyFeet
     LDX $4A
     LDA EnemyWorkOam
     AND #$F8
@@ -565,46 +566,46 @@ CheckEnemyFloorSupport:
     JSR SetEnemyWorkPosition
     RTS
 
-Loc_B00_D8D9:
+AlignEnemyFeet:
     LDX EnemyWorkX
     LDA EnemyWorkOam
     AND #$F8
     TAY
     JSR SetEnemyWorkPosition
 
-Loc_B00_D8E3:
+EnemySupportReturn:
     RTS
 
-Loc_B00_D8E4:
+CheckEnemyUnsupportedBody:
     LDX EnemyWorkX
     LDY EnemyWorkOam
     JSR ReadEnemyBodyCell
     CMP #$03
-    BEQ Loc_B00_D8E3
+    BEQ EnemySupportReturn
     LDA EnemyDirection
     CMP #$03
-    BCS Loc_B00_D909
+    BCS ChooseEnemyFallDirection
     LDX EnemyWorkX
     LDY EnemyWorkOam
     JSR ReadEnemyBodyCell
-    BEQ Loc_B00_D909
+    BEQ ChooseEnemyFallDirection
     CMP #$03
-    BEQ Loc_B00_D909
+    BEQ ChooseEnemyFallDirection
     LDX $4A
     LDY $4B
     JMP SetEnemyWorkPosition
 
-Loc_B00_D909:
+ChooseEnemyFallDirection:
     LDA EnemyHorizontalSpeed
     CMP #$02
-    BCS Loc_B00_D919
+    BCS StartEnemyFall
     LDA EnemyDirection
     CMP #$08
-    BEQ Loc_B00_D919
+    BEQ StartEnemyFall
     LDA #$04
     STA EnemyDirection
 
-Loc_B00_D919:
+StartEnemyFall:
     LDA #$01
     STA EnemyAirborne
     LDA #$0B
@@ -613,20 +614,20 @@ Loc_B00_D919:
 
 ResolveEnemyLanding:
     LDA EnemyAirborne
-    BEQ Loc_B00_D984
+    BEQ EnemyLandingReturn
     LDX EnemyWorkX
     LDY EnemyWorkOam
     JSR ReadEnemyBodyCell
-    BEQ Loc_B00_D957
+    BEQ CheckEnemyLandingSurface
     CMP #$03
-    BEQ Loc_B00_D957
+    BEQ CheckEnemyLandingSurface
     LDX $4A
     LDY $4B
     JSR SetEnemyWorkPosition
     LDX EnemyWorkX
     LDY EnemyWorkOam
     JSR ReadCenteredSupportCell
-    BNE Loc_B00_D96A
+    BNE SnapEnemyToLandingRow
     LDA EnemyWorkTile
     AND #$FB
     ORA #$02
@@ -635,42 +636,42 @@ ResolveEnemyLanding:
     STA EnemyAirborne
     LDA #$0B
     STA EnemyVerticalMotionIndex
-    JMP Loc_B00_D980
+    JMP ResetEnemyHorizontalSpeed
 
-Loc_B00_D957:
+CheckEnemyLandingSurface:
     LDX EnemyWorkX
     LDY EnemyWorkOam
     JSR ReadCenteredSupportCell
-    BEQ Loc_B00_D984
+    BEQ EnemyLandingReturn
     CMP #$07
-    BEQ Loc_B00_D985
+    BEQ HandleEnemySpringLanding
     LDA EnemyVerticalMotionIndex
     CMP #$0B
-    BCC Loc_B00_D974
+    BCC FinishEnemyAirborneMotion
 
-Loc_B00_D96A:
+SnapEnemyToLandingRow:
     LDX EnemyWorkX
     LDA EnemyWorkOam
     AND #$F8
     TAY
     JSR SetEnemyWorkPosition
 
-Loc_B00_D974:
+FinishEnemyAirborneMotion:
     LDA #$00
     STA EnemyAirborne
     JSR ChooseEnemyRoute
     AND #$80
-    BEQ Loc_B00_D980
+    BEQ ResetEnemyHorizontalSpeed
     RTS
 
-Loc_B00_D980:
+ResetEnemyHorizontalSpeed:
     LDA #$00
     STA EnemyHorizontalSpeed
 
-Loc_B00_D984:
+EnemyLandingReturn:
     RTS
 
-Loc_B00_D985:
+HandleEnemySpringLanding:
     LDX EnemyWorkX
     LDA EnemyWorkOam
     AND #$F0
@@ -681,31 +682,31 @@ Loc_B00_D985:
     LDA EnemyWorkOam
     STA WorkPositionY
     JSR TryTriggerSpring
-    BNE Loc_B00_D9D3
+    BNE EnemySpringReturn
     LDX #$00
     JSR ChooseEnemyRoute
     AND #$02
-    BEQ Loc_B00_D9AD
+    BEQ ChooseEnemySpringRight
     JSR EnsureEnemyHorizontalSpeed
     LDX #$02
-    JMP Loc_B00_D9B9
+    JMP StoreEnemySpringDirection
 
-Loc_B00_D9AD:
+ChooseEnemySpringRight:
     JSR ChooseEnemyRoute
     AND #$01
-    BEQ Loc_B00_D9B9
+    BEQ StoreEnemySpringDirection
     JSR EnsureEnemyHorizontalSpeed
     LDX #$01
 
-Loc_B00_D9B9:
+StoreEnemySpringDirection:
     STX EnemyDirection
     LDX #$03
     JSR ChooseEnemyRoute
     AND #$80
-    BEQ Loc_B00_D9C6
+    BEQ StoreEnemySpringMotionIndex
     LDX #$00
 
-Loc_B00_D9C6:
+StoreEnemySpringMotionIndex:
     STX EnemyVerticalMotionIndex
     LDX EnemyWorkX
     LDA EnemyWorkOam
@@ -714,27 +715,27 @@ Loc_B00_D9C6:
     TAY
     JSR SetEnemyWorkPosition
 
-Loc_B00_D9D3:
+EnemySpringReturn:
     RTS
 
 EnsureEnemyHorizontalSpeed:
     LDA EnemyHorizontalSpeed
-    BNE Loc_B00_D9DC
+    BNE EnemySpeedReturn
     LDA #$01
     STA EnemyHorizontalSpeed
 
-Loc_B00_D9DC:
+EnemySpeedReturn:
     RTS
 
 ResolveEnemyBlockedMotion:
     LDA EnemyAirborne
-    BNE Loc_B00_DA19
+    BNE EnemyBlockedMotionReturn
     LDX EnemyWorkX
     LDY EnemyWorkOam
     JSR ReadEnemyBodyCell
-    BEQ Loc_B00_DA19
+    BEQ EnemyBlockedMotionReturn
     CMP #$03
-    BEQ Loc_B00_DA19
+    BEQ EnemyBlockedMotionReturn
     LDX $4A
     LDY $4B
     JSR SetEnemyWorkPosition
@@ -744,7 +745,7 @@ ResolveEnemyBlockedMotion:
     LDX EnemyWorkX
     LDY EnemyWorkOam
     JSR ReadCenteredSupportCell
-    BNE Loc_B00_DA19
+    BNE EnemyBlockedMotionReturn
     LDA EnemyWorkTile
     AND #$FB
     ORA #$02
@@ -756,26 +757,26 @@ ResolveEnemyBlockedMotion:
     LDA #$00
     STA EnemyHorizontalSpeed
 
-Loc_B00_DA19:
+EnemyBlockedMotionReturn:
     RTS
 
 StartEnemyRouteJump:
     LDA EnemyAirborne
-    BNE Loc_B00_DA44
+    BNE EnemyRouteJumpReturn
     JSR ChooseEnemyRoute
     AND #$80
-    BEQ Loc_B00_DA44
+    BEQ EnemyRouteJumpReturn
     LDX EnemyWorkX
     LDY EnemyWorkOam
     JSR ReadCenteredSupportCell
     CMP #$01
-    BEQ Loc_B00_DA38
+    BEQ BeginEnemyRouteJump
     CMP #$02
-    BEQ Loc_B00_DA38
+    BEQ BeginEnemyRouteJump
     CMP #$07
-    BNE Loc_B00_DA44
+    BNE EnemyRouteJumpReturn
 
-Loc_B00_DA38:
+BeginEnemyRouteJump:
     LDA #$01
     STA EnemyAirborne
     LDA #$03
@@ -783,21 +784,23 @@ Loc_B00_DA38:
     LDA #$01
     STA $48
 
-Loc_B00_DA44:
+EnemyRouteJumpReturn:
     RTS
 
+; A is the top-left CHR tile; the other three tiles use +1, +$10, +$11
+; Bonus mode substitutes the hidden tile; this changes only work OAM
 SetEnemyWorkTiles:
     PHA
     LDA BonusModeStep
-    BEQ Loc_B00_DA50
+    BEQ RestoreEnemyVisibleTile
     PLA
     LDA #$60
-    JMP Loc_B00_DA51
+    JMP WriteEnemyMetaspriteTiles
 
-Loc_B00_DA50:
+RestoreEnemyVisibleTile:
     PLA
 
-Loc_B00_DA51:
+WriteEnemyMetaspriteTiles:
     TAX
     STX EnemyWorkTile
     INX
@@ -810,6 +813,8 @@ Loc_B00_DA51:
     STX $D9
     RTS
 
+; X/Y are top-left pixel coordinates of the four-entry work metasprite
+; OAM order is top-left, top-right, bottom-right, bottom-left
 SetEnemyWorkPosition:
     STX EnemyWorkX
     STX $DF

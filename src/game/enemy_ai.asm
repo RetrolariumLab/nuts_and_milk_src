@@ -1,6 +1,8 @@
 ; Native enemy route decisions; $D2BC-$D538
 ; Reads the active enemy work copy/OAM and player position, preserving caller X/Y
-; Result in A/$0F: directional button bits and bit 7 jump request
+; Result in A/EnemyRouteButtons: direction bits and bit 7 jump request
+; X/Y are restored; shared cell-query scratch is clobbered
+; Route selection may update direction, speed, forced descent and search side
 ; Terrain code 3 is climbable; route checks also use neighboring cells and grid alignment
 ; $5C holds forced downward routing; $5E remembers horizontal search direction
 
@@ -10,20 +12,20 @@ ChooseEnemyRoute:
     LDA #$00
     STA EnemyRouteButtons
     LDA EnemyLifeState
-    BNE Loc_B00_D2DA
+    BNE StopEnemyRouting
     LDX EnemyWorkX
     LDY EnemyWorkOam
     JSR ReadCenteredBodyCell
-    BNE Loc_B00_D2DD
+    BNE CheckEnemyForcedRoute
     LDX EnemyWorkX
     LDY EnemyWorkOam
     JSR ReadCenteredSupportCell
-    BNE Loc_B00_D2DD
+    BNE CheckEnemyForcedRoute
 
-Loc_B00_D2DA:
+StopEnemyRouting:
     JMP ReturnEnemyRoute
 
-Loc_B00_D2DD:
+CheckEnemyForcedRoute:
     LDA EnemyForcedDescent
     BEQ ChooseEnemyPursuit
     LDA EnemyWorkOam
@@ -31,19 +33,19 @@ Loc_B00_D2DD:
     BEQ EnemyAtBottomBoundary
     LDA EnemyWorkOam
     AND #$0F
-    BNE Loc_B00_D2F8
+    BNE KeepEnemyDescending
     LDX EnemyWorkX
     LDY EnemyWorkOam
     JSR ReadCenteredSupportCell
     CMP #TerrainLadder
-    BNE Loc_B00_D2FF
+    BNE ClearEnemyForcedDescent
 
-Loc_B00_D2F8:
+KeepEnemyDescending:
     LDA #RouteDown
     STA EnemyRouteButtons
     JMP ReturnEnemyRoute
 
-Loc_B00_D2FF:
+ClearEnemyForcedDescent:
     LDA #$00
     STA EnemyForcedDescent
     JMP ChooseEnemyPursuit
@@ -64,21 +66,21 @@ CompareEnemyPlayerRows:
 
 ChooseEnemyPursuit:
     JSR CompareEnemyPlayerRows
-    BCC Loc_B00_D324
+    BCC CompareEnemyHorizontalPosition
     JMP ChooseEnemyVerticalPursuit
 
-Loc_B00_D324:
+CompareEnemyHorizontalPosition:
     LDA EnemyWorkX
     CMP a:PlayerOamX
-    BCC Loc_B00_D371
+    BCC SeekEnemyRight
     LDX EnemyWorkX
     LDY EnemyWorkOam
     JSR ReadCenteredBodyCell
-    BEQ Loc_B00_D338
+    BEQ SeekEnemyLeft
     CMP #TerrainLadder
     BNE BeginEnemyForcedDescent
 
-Loc_B00_D338:
+SeekEnemyLeft:
     LDA #RouteLeft
     STA EnemyRouteButtons
     LDA EnemyWorkX
@@ -109,15 +111,15 @@ RememberEnemyLeftDirection:
     STA EnemySearchDirection
     JMP ReturnEnemyRoute
 
-Loc_B00_D371:
+SeekEnemyRight:
     LDX EnemyWorkX
     LDY EnemyWorkOam
     JSR ReadCenteredBodyCell
-    BEQ Loc_B00_D37E
+    BEQ ChooseEnemyRightRoute
     CMP #TerrainLadder
     BNE BeginEnemyForcedDescent
 
-Loc_B00_D37E:
+ChooseEnemyRightRoute:
     LDA #RouteRight
     STA EnemyRouteButtons
     LDA #$E0
@@ -163,7 +165,7 @@ ChooseEnemyVerticalPursuit:
     LDY EnemyWorkOam
     JSR ReadCenteredBodyCell
     CMP #TerrainLadder
-    BNE Loc_B00_D40D
+    BNE CheckEnemyLadderAbove
     LDA EnemyWorkX
     SEC
     SBC a:PlayerOamX
@@ -196,7 +198,7 @@ ChooseEnemyClimbUp:
     STA EnemyRouteButtons
     JMP ReturnEnemyRoute
 
-Loc_B00_D40D:
+CheckEnemyLadderAbove:
     LDX EnemyWorkX
     LDY EnemyWorkOam
     JSR ReadActorAboveCell
@@ -208,10 +210,10 @@ Loc_B00_D40D:
     CMP #TerrainLadder
     BEQ ChooseEnemyHorizontalSearch
     LDA PlayerAirborne
-    BEQ Loc_B00_D42A
-    JMP Loc_B00_D324
+    BEQ StartEnemyClimbJump
+    JMP CompareEnemyHorizontalPosition
 
-Loc_B00_D42A:
+StartEnemyClimbJump:
     LDA EnemyWorkX
     AND #$0F
     BNE ChooseEnemyHorizontalSearch
@@ -230,20 +232,20 @@ ChooseEnemyDescent:
     LDY EnemyWorkOam
     JSR ReadCenteredBodyCell
     CMP #TerrainLadder
-    BNE Loc_B00_D463
+    BNE CheckEnemyAlignedDescent
     LDX EnemyWorkX
     LDY EnemyWorkOam
     JSR ReadCenteredSupportCell
-    BEQ Loc_B00_D45C
+    BEQ ChooseEnemyDownRoute
     CMP #TerrainLadder
     BNE ChooseEnemyHorizontalSearch
 
-Loc_B00_D45C:
+ChooseEnemyDownRoute:
     LDA #RouteDown
     STA EnemyRouteButtons
     JMP ReturnEnemyRoute
 
-Loc_B00_D463:
+CheckEnemyAlignedDescent:
     LDA EnemyWorkX
     AND #$0F
     BNE ChooseEnemyHorizontalSearch
@@ -263,23 +265,23 @@ ChooseEnemyHorizontalSearch:
     STA EnemyRouteButtons
     LDA EnemyWorkX
     CMP #$08
-    BCS Loc_B00_D48C
+    BCS ProbeEnemySearchLeft
     JMP ReverseEnemySearchDirection
 
-Loc_B00_D48C:
+ProbeEnemySearchLeft:
     LDX EnemyWorkX
     LDY EnemyWorkOam
     JSR ReadCenteredSupportCell
     LDY #$0F
     LDA ($00),Y
-    BNE Loc_B00_D4B4
+    BNE CheckEnemyLeftObstruction
     LDX EnemyWorkX
     LDY EnemyWorkOam
     JSR ReadActorAboveCell
-    BNE Loc_B00_D4B4
+    BNE CheckEnemyLeftObstruction
     LDA EnemyWorkX
     AND #$0F
-    BNE Loc_B00_D4C7
+    BNE AlignEnemySearchLeft
     LDA #(RouteJump|RouteLeft)
     STA EnemyRouteButtons
     LDA #$02
@@ -287,18 +289,18 @@ Loc_B00_D48C:
     LDA #$02
     STA EnemyDirection
 
-Loc_B00_D4B4:
+CheckEnemyLeftObstruction:
     LDA EnemyWorkX
     AND #$0F
-    BNE Loc_B00_D4C7
+    BNE AlignEnemySearchLeft
     LDX EnemyWorkX
     LDY EnemyWorkOam
     JSR ReadActorLeftCell
-    BEQ Loc_B00_D4C7
+    BEQ AlignEnemySearchLeft
     CMP #TerrainLadder
     BNE ReverseEnemySearchDirection
 
-Loc_B00_D4C7:
+AlignEnemySearchLeft:
     LDX EnemyWorkX
     LDA EnemyWorkOam
     AND #$F0
@@ -317,23 +319,23 @@ SearchEnemyRight:
     STA EnemyRouteButtons
     LDA EnemyWorkX
     CMP #$E8
-    BCC Loc_B00_D4EA
+    BCC ProbeEnemySearchRight
     JMP ReverseEnemySearchDirection
 
-Loc_B00_D4EA:
+ProbeEnemySearchRight:
     LDX EnemyWorkX
     LDY EnemyWorkOam
     JSR ReadCenteredSupportCell
     LDY #$11
     LDA ($00),Y
-    BNE Loc_B00_D512
+    BNE CheckEnemyRightObstruction
     LDX EnemyWorkX
     LDY EnemyWorkOam
     JSR ReadActorAboveCell
-    BNE Loc_B00_D512
+    BNE CheckEnemyRightObstruction
     LDA EnemyWorkX
     AND #$0F
-    BNE Loc_B00_D525
+    BNE AlignEnemySearchRight
     LDA #(RouteJump|RouteRight)
     STA EnemyRouteButtons
     LDA #$02
@@ -341,18 +343,18 @@ Loc_B00_D4EA:
     LDA #$01
     STA EnemyDirection
 
-Loc_B00_D512:
+CheckEnemyRightObstruction:
     LDA EnemyWorkX
     AND #$0F
-    BNE Loc_B00_D525
+    BNE AlignEnemySearchRight
     LDX EnemyWorkX
     LDY EnemyWorkOam
     JSR ReadActorRightCell
-    BEQ Loc_B00_D525
+    BEQ AlignEnemySearchRight
     CMP #TerrainLadder
     BNE ReverseEnemySearchDirection
 
-Loc_B00_D525:
+AlignEnemySearchRight:
     LDX EnemyWorkX
     LDA EnemyWorkOam
     AND #$F0
