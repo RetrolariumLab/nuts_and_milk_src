@@ -12,7 +12,7 @@ PROJECT ?= .retrolarium/$(REVISION)/nuts-milk-$(REVISION).rlj
 
 .DEFAULT_GOAL := help
 .PHONY: help split assets-check build verify verify-revisions prepare validate \
-	studio-build studio-verify studio-check lint format format-check hooks clean _revision _input
+	studio-build studio-verify studio-check profile-check check lint format format-check hooks clean _revision _input
 
 _revision:
 	$(PYTHON) -c "import sys; sys.exit(0 if '$(REVISION)' == 'jp' else 'Unsupported revision: $(REVISION); expected jp')"
@@ -56,6 +56,13 @@ studio-verify: studio-build
 studio-check: _revision
 	$(RLTOOL) studio check nuts_milk.rlj --revision $(REVISION)
 
+# Compare native symbols with the fixed resource spans in the game profile.
+profile-check: build
+	$(RLTOOL) profile tables --check --revision $(REVISION)
+
+# Explicit local functional scope; no security/ACL/race suites.
+check: verify-revisions profile-check studio-check
+
 lint format-check:
 	$(RLTOOL) lint
 
@@ -74,6 +81,6 @@ help:
 	$(info   make build / verify        build current source/assets; verify requires original bytes)
 	$(info   make verify-revisions      verify all declared revisions; missing input fails)
 	$(info   make prepare / validate / studio-build / studio-verify / studio-check)
-	$(info   make assets-check / lint / format / format-check / hooks / clean)
+	$(info   make assets-check / profile-check / check / lint / format / format-check / hooks / clean)
 	$(info   Output: $(ROM); only REVISION=jp is supported)
 	@exit 0

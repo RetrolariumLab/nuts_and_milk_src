@@ -1,0 +1,61 @@
+{
+  "revisions": {
+    "jp": {
+      "engine": "nuts-milk",
+      "dbg": "build/revisions/jp/nuts-milk.dbg",
+      "offsets": "image"
+    }
+  },
+  "engines": {
+    "nuts-milk": [
+      {
+        "name": "graphics",
+        "resource": "graphics",
+        "label": "ChrPatternData",
+        "size": 8192
+      },
+      {
+        "name": "levels",
+        "resource": "levels",
+        "label": "StageRecords",
+        "size": 2475
+      },
+      {
+        "name": "main-palettes",
+        "resource": "main-palettes",
+        "label": "MainPaletteData",
+        "size": 32
+      },
+      {
+        "name": "stage-palettes",
+        "resource": "stage-palettes",
+        "label": "StagePaletteData",
+        "size": 32
+      },
+      {
+        "name": "title-screen",
+        "resource": "title-screen",
+        "label": "TitleScreenPackets",
+        "size": 369
+      },
+      {
+        "name": "music",
+        "resource": "music",
+        "label": "AudioScoreData",
+        "size": 617
+      },
+      {
+        "name": "actor-motion",
+        "resource": "actor-motion",
+        "label": "HelicopterMotionDeltas",
+        "size": 48
+      },
+      {
+        "name": "terrain-metatiles",
+        "resource": "terrain-metatiles",
+        "label": "TerrainMetatileDescriptors",
+        "size": 32
+      }
+    ]
+  }
+}
