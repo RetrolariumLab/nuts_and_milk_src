@@ -18,7 +18,7 @@ _revision:
 	$(PYTHON) -c "import sys; sys.exit(0 if '$(REVISION)' == 'jp' else 'Unsupported revision: $(REVISION); expected jp')"
 
 _input: _revision
-	$(PYTHON) -c "from pathlib import Path; import sys; sys.exit(0 if Path('nuts-milk-j.nes').is_file() else 'Missing input: nuts-milk-j.nes')"
+	$(PYTHON) -c "import hashlib, json, sys; from pathlib import Path; image = next(x for x in json.loads(Path('assets/manifest.json').read_text())['images'] if x['id'] == '$(REVISION)'); path = Path(image['file']); data = path.read_bytes() if path.is_file() else b''; sys.exit(0 if len(data) == image['size'] and hashlib.sha1(data).hexdigest() == image['sha1'] else 'Missing or mismatched input: ' + image['file'])"
 
 # Extraction overwrites private assets. Run once, or deliberately reset edits.
 split: _revision

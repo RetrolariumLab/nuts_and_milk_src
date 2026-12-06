@@ -1,40 +1,40 @@
 # Agent instructions
 
-This checkout follows Retrolarium's maintained-source standard. Its first
-qualified source release will be `source-1.0`, independently of the historical
-Source Reconstruction 3.1 numbering. It is not qualified yet.
+Follow the
+[maintained-source standard](https://github.com/Retrolarium/retrolarium-studio/blob/main/docs/source_project_standard.md)
+and
+[integration guide](https://github.com/Retrolarium/retrolarium-studio/blob/main/docs/adding_game.md).
+The first qualified release will be `source-1.0`; qualification is still
+pending.
 
-- `src/prg.asm` and its included modules are authoritative assembly are
-  maintained directly. Do not regenerate over hand edits. Change confirmed
-  source in small steps and retain byte-exact Japan builds after each step.
-- Split assets through `assets/manifest.json`; keep private inputs, extracted
-  payloads, prepared projects, audio, captures and reports outside tracked
-  files.
-- Use `rltool lint` / `make format` for shared ca65/Core style; keep labels
-  within 40 characters. The module map and exact placement assertions live in
-  `src/prg.asm`; README names the maintained areas.
-- Keep native ownership, pointer bases, units and capacities explicit in the
-  source/profile. Use semantic labels up to 40 characters and keep unknowns
-  honest. Do not infer identity or write support from a plausible sprite alone.
-- Kit owns codecs and source preparation/builds; Studio owns the plugin and GUI
-  acceptance. Do not add a Tkinter editor, regeneration ledger, historical
-  reconstruction milestones or a large audit/report pipeline.
-- Follow README commands and inspect their exit status. Missing inputs and
-  `BASELINE_PENDING` are not PASS. Exact builds do not prove gameplay coverage.
-- Source experiments stay in this local Git checkout. Do not add a remote,
-  publish the game source or create a release tag without authorization.
-- Do not contact other agents or launch new agents unless the current user task
-  authorizes delegation. Security/ACL/race suites run only on GitHub, not
-  locally.
-- Every Codex-created commit, including an amendment, contains exactly once:
+- Read [README](README.md) for setup, source map, commands and limits. Assembly
+  under `src/` is authoritative. Never regenerate over hand edits. Keep native
+  placement assertions in `src/prg.asm` and the Japan entry in `src/revisions/`.
+- After a bounded annotation change, run `make verify` and `make profile-check`.
+  Intentional behavior/asset edits use `make build`; exact verification must
+  reject them, then pass again after restoration. A matching original hash alone
+  does not prove edited-source or edited-asset builds work.
+- `make split` overwrites private assets. Ordinary builds consume existing
+  assets; Studio preparation has its own immutable snapshot and document edits.
+  Use `make studio-check` for integration changes. `studio-verify` checks
+  project currentness, not equality with the original ROM.
+- Keep confirmed RAM lifetimes, register effects, pointer bases, units,
+  ownership/aliases and capacities explicit. Semantic names follow the shared
+  40-character limit. Keep unresolved behavior qualified; label counts are not
+  an acceptance criterion.
+- Use `make lint` / `format` for shared ca65/Core style. Add focused checks
+  where behavior needs them; codecs and previews belong in Kit, GUI cases in
+  Studio. Do not recreate research milestones, Tkinter editors or report
+  pipelines.
+- Keep ROMs, extracted payloads, prepared projects, audio, captures and reports
+  out of tracked files. Preserve [NOTICE](NOTICE.md). Never restore private
+  pre-cleanup backups as publication files or Git refs.
+- Check branch/base, dirty files and dependency identities. Preserve unrelated
+  work. The current user task controls commits, pushes, PRs and releases; an
+  existing remote does not authorize publication or a release tag.
+- Missing inputs, skips and `BASELINE_PENDING` are not PASS. State actual GUI
+  and runtime coverage; exact builds do not prove full-game equivalence.
+- Security/ACL/race suites and broad suites containing them run only on GitHub.
+  Do not launch/contact other agents unless the current task authorizes it.
+- Every Codex-created commit, including amendments, contains exactly once:
   `Co-Authored-By: Codex <noreply@openai.com>`.
-
-[Integration guide](https://github.com/Retrolarium/retrolarium-studio/blob/main/docs/adding_game.md)
-·
-[Source standard](https://github.com/Retrolarium/retrolarium-studio/blob/main/docs/source_project_standard.md)
-
-The reachable local history has been cleaned of embedded ROM payload tables; all
-19 rewritten states rebuild exactly. Pre-cleanup backups/rewrite evidence are
-private and outside this repository: never add them as files or refs. Preserve
-the original credits and distribution qualifications in [NOTICE](NOTICE.md).
-Publishing the source or assigning a license remains a separate authorized task.
