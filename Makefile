@@ -1,39 +1,79 @@
+PYTHON ?= python
 RLTOOL ?= rltool
+export RLTOOL
+# Resolve the verified Kit tools only when a build needs them.
+CA65 ?= $(eval CA65 := $$(subst \,/,$$(shell $$(RLTOOL) build-tools path nes ca65)))$(CA65)
+LD65 ?= $(eval LD65 := $$(subst \,/,$$(shell $$(RLTOOL) build-tools path nes ld65)))$(LD65)
+
 REVISION ?= jp
+OUT := build/revisions/$(REVISION)
+ROM := $(OUT)/nuts-milk.nes
 PROJECT ?= .retrolarium/$(REVISION)/nuts-milk-$(REVISION).rlj
 
-.PHONY: help split prepare validate build verify verify-revisions studio-check lint format format-check
-help:
-	@echo "split / prepare / validate / build / verify / verify-revisions / studio-check / lint / format / format-check"
-	@echo "Only Japan is declared. Supply nuts-milk-j.nes; missing input fails."
+.DEFAULT_GOAL := help
+.PHONY: help split assets-check build verify verify-revisions prepare validate \
+	studio-build studio-verify studio-check lint format format-check hooks clean _revision _input
 
-split:
+_revision:
+	$(PYTHON) -c "import sys; sys.exit(0 if '$(REVISION)' == 'jp' else 'Unsupported revision: $(REVISION); expected jp')"
+
+_input: _revision
+	$(PYTHON) -c "from pathlib import Path; import sys; sys.exit(0 if Path('nuts-milk-j.nes').is_file() else 'Missing input: nuts-milk-j.nes')"
+
+# Extraction overwrites private assets. Run once, or deliberately reset edits.
+split: _revision
 	$(RLTOOL) assets split --image $(REVISION)
 
-prepare:
+assets-check: _revision
+	$(RLTOOL) assets check --image $(REVISION)
+
+# Always assemble the current source and assets; never prepare a Studio snapshot here.
+build: assets-check
+	$(PYTHON) -c "from pathlib import Path; Path('$(OUT)').mkdir(parents=True, exist_ok=True)"
+	"$(CA65)" -I generated -g -o "$(OUT)/nuts-milk.o" -l "$(OUT)/nuts-milk.lst" generated/main.asm
+	"$(LD65)" -C generated/linker.cfg -o "$(ROM)" "$(OUT)/nuts-milk.o" \
+		-Ln "$(OUT)/nuts-milk.lbl" -m "$(OUT)/nuts-milk.map" --dbgfile "$(OUT)/nuts-milk.dbg"
+
+# Exact reconstruction is separate from checking a Studio project's currentness.
+verify: build
+	$(RLTOOL) assets verify --image $(REVISION) --built "$(ROM)"
+
+# Japan is the only declared revision; a missing reference input is a failure.
+verify-revisions: _input verify
+
+prepare: _revision
 	$(RLTOOL) studio prepare nuts_milk.rlj --revision $(REVISION)
 
 validate: prepare
 	$(RLTOOL) studio validate $(PROJECT)
 
-build: prepare
+studio-build: prepare
 	$(RLTOOL) studio build $(PROJECT)
 
-verify: build
+studio-verify: studio-build
 	$(RLTOOL) studio verify $(PROJECT)
 
-# studio check verifies every declared revision and does not skip missing ROMs.
-verify-revisions:
-	$(RLTOOL) studio check nuts_milk.rlj
-
-studio-check:
+studio-check: _revision
 	$(RLTOOL) studio check nuts_milk.rlj --revision $(REVISION)
 
-lint:
+lint format-check:
 	$(RLTOOL) lint
 
 format:
 	$(RLTOOL) lint --fix
 
-format-check:
-	$(RLTOOL) lint
+hooks:
+	$(RLTOOL) hooks install --project .
+
+clean:
+	$(PYTHON) -c "import shutil; shutil.rmtree('build', ignore_errors=True)"
+
+help:
+	$(info Nuts & Milk Japan maintained source)
+	$(info   make split                 extract assets once; overwrites local asset edits)
+	$(info   make build / verify        build current source/assets; verify requires original bytes)
+	$(info   make verify-revisions      verify all declared revisions; missing input fails)
+	$(info   make prepare / validate / studio-build / studio-verify / studio-check)
+	$(info   make assets-check / lint / format / format-check / hooks / clean)
+	$(info   Output: $(ROM); only REVISION=jp is supported)
+	@exit 0
