@@ -9,7 +9,9 @@ revisions are not implied.
 The 6502 assembly was bootstrapped from reviewed Retrolarium generic-003 facts
 and is now maintained directly. Original game code and asset ownership are not
 relicensed by this checkout. Private ROMs and extracted payloads are not
-redistributed. Publication notices/licensing still need review before release.
+redistributed. [Origin, credits and distribution scope](NOTICE.md) records the
+original Hudson Soft/KIKU credits and dependency notices. Publication permission
+and licensing of the reconstructed original program remain unestablished.
 
 ## Build and edit
 
@@ -113,10 +115,12 @@ release, not a tagged or published acceptance claim.
   and bounded silent MAME Playtest. It does not imply a longplay of all 50
   stages or every-platform acceptance. Permanent output baselines require manual
   review and three clean repeats; the runner never approves them automatically.
-- Before publication, review origin/notices and remove private payloads from the
-  **publication history**: early local pilot commits contained raw asset tables.
-  They are absent from the current tree. Do not publish the existing history
-  without that separate preparation.
+- The 19 local historical states have been cleaned of embedded payload tables
+  and each rebuilds exactly. The private backup and rewrite evidence stay
+  outside this repository. Do not restore them as publication branches or tags.
+- Before publication, resolve the permission/licensing scope described in
+  [NOTICE](NOTICE.md); this technical cleanup does not establish a
+  redistribution license for the reconstructed original game program.
 - Create a remote game repository only when authorized, then coordinate
   immutable source/catalog commit and content pins, final acceptance and
   `source-1.0`.

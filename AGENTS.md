@@ -34,6 +34,8 @@ Source Reconstruction 3.1 numbering. It is not qualified yet.
 ·
 [Source standard](https://github.com/Retrolarium/retrolarium-studio/blob/main/docs/source_project_standard.md)
 
-Early local pilot history contains private raw asset tables. Current files use
-manifest-backed split payloads, but publication still requires a separately
-authorized clean history. Never push this existing history as a release.
+The reachable local history has been cleaned of embedded ROM payload tables; all
+19 rewritten states rebuild exactly. Pre-cleanup backups/rewrite evidence are
+private and outside this repository: never add them as files or refs. Preserve
+the original credits and distribution qualifications in [NOTICE](NOTICE.md).
+Publishing the source or assigning a license remains a separate authorized task.
