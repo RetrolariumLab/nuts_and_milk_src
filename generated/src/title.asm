@@ -13,7 +13,7 @@ ShowTitleMenu:
     LDX #$00  ; $EC86: A2 00
 
 WriteTitleBasePalette:
-    LDA a:$C030,X  ; $EC88: BD 30 C0
+    LDA a:MainPaletteData,X  ; $EC88: BD 30 C0
     JSR WritePpuDataAndReturn  ; $EC8B: 20 26 C0
     INX  ; $EC8E: E8
     CPX #$20  ; $EC8F: E0 20

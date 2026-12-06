@@ -634,4 +634,5 @@ AudioBasePeriods:
 ; Manifest-backed music; original CPU $F37A-$F5E2
 AudioScoreData:
     .incbin "assets/music.bin", $0000, $0269
+; Unused all-$FF alignment region before the fixed stage owner
     .res $1D, $FF

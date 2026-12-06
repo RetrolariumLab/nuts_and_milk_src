@@ -659,5 +659,6 @@ DesignEmptyDescriptor:
 ; Manifest-backed terrain-metatiles; original CPU $E8F5-$E914
 TerrainMetatileDescriptors:
     .incbin "assets/terrain-metatiles.bin", $0000, $0020
+; Six descriptors for codes 4..9; native DESIGN skips code 4, whose role remains unqualified
 MarkerDescriptors:
     .incbin "assets/marker-descriptors.bin"

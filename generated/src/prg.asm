@@ -1,6 +1,6 @@
-; Maintained ca65 source, bootstrapped from reviewed generic-003 facts.
-; Do not regenerate over hand edits. Unannotated ranges remain explicit raw data.
-; Native asset payloads are split through assets/manifest.json, never tracked here.
+; Maintained ca65 source, bootstrapped from reviewed generic-003 facts
+; Do not regenerate over hand edits; qualified modules retain native CPU positions
+; Native asset payloads are split through assets/manifest.json, never tracked here
 
 .setcpu "6502"
 
@@ -90,12 +90,16 @@
 .include "src/audio.asm"
 .assert * = $F600, lderror, "Native audio span changed"
 
-; Manifest-backed levels; original CPU $F600-$FFAA.
+; Manifest-backed levels; original CPU $F600-$FFAA
 StageRecords:
     .incbin "assets/levels.bin"
-    .incbin "assets/reserved-prg-tail.bin", $0000, $004E
+; $FFAB-$FFF8 is outside the 50-stage editable owner and has no confirmed reader
+; Preserve these record-like bytes without claiming valid extra stages or padding
+UnclassifiedPrgTail:
+    .incbin "assets/reserved-prg-tail.bin"
+
 IrqReturn:
-    RTI                          ; $FFF9: 40
+    RTI  ; $FFF9: 40
 NmiVector:
     .addr NmiInterrupt
 

@@ -333,7 +333,7 @@ Loc_B00_D751:
     JMP Loc_B00_D778  ; $D757: 4C 78 D7
 
 Loc_B00_D75A:
-    LDA a:$E935  ; $D75A: AD 35 E9
+    LDA a:MarkerDescriptors+32  ; $D75A: AD 35 E9
     JSR SetEnemyWorkTiles  ; $D75D: 20 45 DA
     LDA #$00  ; $D760: A9 00
     STA $58  ; $D762: 85 58
