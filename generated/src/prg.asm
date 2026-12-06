@@ -18,10 +18,10 @@ Func_B00_C1AB:
     LDA #$10                     ; $C1AE: A9 10
     STA a:PPUCTRL                  ; $C1B0: 8D 00 20
     LDA #$01                     ; $C1B3: A9 01
-    STA PpuQueueComplete                      ; $C1B5: 85 27
+    STA PpuQueueWriteIndex                      ; $C1B5: 85 27
     LDA #$00                     ; $C1B7: A9 00
-    STA a:$0200                  ; $C1B9: 8D 00 02
-    JSR Func_B00_EFAA            ; $C1BC: 20 AA EF
+    STA a:PpuQueuePending                  ; $C1B9: 8D 00 02
+    JSR HideAllSprites            ; $C1BC: 20 AA EF
     JSR Func_B00_F31B            ; $C1BF: 20 1B F3
     LDA #$01                     ; $C1C2: A9 01
     STA $20                      ; $C1C4: 85 20
@@ -87,10 +87,10 @@ Loc_B00_C219:
     INX                          ; $C21C: E8
     BNE Loc_B00_C219             ; $C21D: D0 FA
     LDA #$01                     ; $C21F: A9 01
-    STA PpuQueueComplete                      ; $C221: 85 27
+    STA PpuQueueWriteIndex                      ; $C221: 85 27
     LDA #$00                     ; $C223: A9 00
-    STA a:$0200                  ; $C225: 8D 00 02
-    JSR Func_B00_EFAA            ; $C228: 20 AA EF
+    STA a:PpuQueuePending                  ; $C225: 8D 00 02
+    JSR HideAllSprites            ; $C228: 20 AA EF
     LDA $EB                      ; $C22B: A5 EB
     CLC                          ; $C22D: 18
     ADC #$01                     ; $C22E: 69 01
@@ -134,13 +134,13 @@ Func_B00_C269:
 
 Func_B00_C270:
     JSR Func_B00_C269            ; $C270: 20 69 C2
-    JSR Func_B00_EC08            ; $C273: 20 08 EC
+    JSR PublishPpuQueue            ; $C273: 20 08 EC
     RTS                          ; $C276: 60
 
 Func_B00_C277:
     LDX #$FF                     ; $C277: A2 FF
     TXS                          ; $C279: 9A
-    JSR Func_B00_EC08            ; $C27A: 20 08 EC
+    JSR PublishPpuQueue            ; $C27A: 20 08 EC
     LDA #$01                     ; $C27D: A9 01
     STA NmiFramePending                      ; $C27F: 85 26
     STA $E5                      ; $C281: 85 E5
@@ -156,7 +156,7 @@ Loc_B00_C283:
     JSR Func_B00_C262            ; $C294: 20 62 C2
     BNE Loc_B00_C2C2             ; $C297: D0 29
     JSR Func_B00_CCAF            ; $C299: 20 AF CC
-    JSR Func_B00_EC08            ; $C29C: 20 08 EC
+    JSR PublishPpuQueue            ; $C29C: 20 08 EC
     LDA #$20                     ; $C29F: A9 20
     JSR Func_B00_CD3D            ; $C2A1: 20 3D CD
     LDA #$80                     ; $C2A4: A9 80
@@ -181,7 +181,7 @@ Loc_B00_C2C7:
     BNE Loc_B00_C2C7             ; $C2C9: D0 FC
 
 Loc_B00_C2CB:
-    JSR Func_B00_EFAA            ; $C2CB: 20 AA EF
+    JSR HideAllSprites            ; $C2CB: 20 AA EF
     LDA $E1                      ; $C2CE: A5 E1
     BEQ Loc_B00_C2ED             ; $C2D0: F0 1B
     LDX $C5                      ; $C2D2: A6 C5
@@ -224,7 +224,7 @@ Func_B00_C308:
 Loc_B00_C30C:
     LDX #$FF                     ; $C30C: A2 FF
     TXS                          ; $C30E: 9A
-    JSR Func_B00_EFAA            ; $C30F: 20 AA EF
+    JSR HideAllSprites            ; $C30F: 20 AA EF
     LDA $E0                      ; $C312: A5 E0
     BEQ Loc_B00_C341             ; $C314: F0 2B
     LDA $E1                      ; $C316: A5 E1
@@ -277,7 +277,7 @@ Loc_B00_C353:
     STA $E3                      ; $C35A: 85 E3
     STA ScreenShakePhase                      ; $C35C: 85 CC
     JSR Func_B00_C410            ; $C35E: 20 10 C4
-    JSR Func_B00_EF4D            ; $C361: 20 4D EF
+    JSR ClearNametableTiles            ; $C361: 20 4D EF
     LDA #$01                     ; $C364: A9 01
     JSR Func_B00_C60C            ; $C366: 20 0C C6
     JSR Func_B00_C262            ; $C369: 20 62 C2
@@ -286,15 +286,15 @@ Loc_B00_C353:
     JSR Func_B00_E3CD            ; $C371: 20 CD E3
     LDA $0F                      ; $C374: A5 0F
     BEQ Loc_B00_C397             ; $C376: F0 1F
-    JSR Func_B00_EF4D            ; $C378: 20 4D EF
-    JSR Func_B00_EFAA            ; $C37B: 20 AA EF
-    JSR Func_B00_EF6C            ; $C37E: 20 6C EF
+    JSR ClearNametableTiles            ; $C378: 20 4D EF
+    JSR HideAllSprites            ; $C37B: 20 AA EF
+    JSR BeginPpuDrawing            ; $C37E: 20 6C EF
     LDA #$00                     ; $C381: A9 00
     STA $00                      ; $C383: 85 00
     LDA #$C4                     ; $C385: A9 C4
     STA $01                      ; $C387: 85 01
-    JSR Func_B00_EC28            ; $C389: 20 28 EC
-    JSR Func_B00_EF76            ; $C38C: 20 76 EF
+    JSR WritePpuPacketList            ; $C389: 20 28 EC
+    JSR EndPpuDrawing            ; $C38C: 20 76 EF
     LDA #$14                     ; $C38F: A9 14
     JSR Func_B00_C60C            ; $C391: 20 0C C6
     JMP Func_B00_C1EF            ; $C394: 4C EF C1
@@ -359,15 +359,15 @@ Loc_B00_C3FD:
 Func_B00_C410:
     JSR Func_B00_C262            ; $C410: 20 62 C2
     BEQ Loc_B00_C437             ; $C413: F0 22
-    JSR Func_B00_EF4D            ; $C415: 20 4D EF
-    JSR Func_B00_EFAA            ; $C418: 20 AA EF
-    JSR Func_B00_EF6C            ; $C41B: 20 6C EF
+    JSR ClearNametableTiles            ; $C415: 20 4D EF
+    JSR HideAllSprites            ; $C418: 20 AA EF
+    JSR BeginPpuDrawing            ; $C41B: 20 6C EF
     LDA #$7B                     ; $C41E: A9 7B
     STA $00                      ; $C420: 85 00
     LDA #$C4                     ; $C422: A9 C4
     STA $01                      ; $C424: 85 01
-    JSR Func_B00_EC28            ; $C426: 20 28 EC
-    JSR Func_B00_EF76            ; $C429: 20 76 EF
+    JSR WritePpuPacketList            ; $C426: 20 28 EC
+    JSR EndPpuDrawing            ; $C429: 20 76 EF
     JSR Func_B00_F2D4            ; $C42C: 20 D4 F2
     JSR Func_B00_F004            ; $C42F: 20 04 F0
     LDA #$07                     ; $C432: A9 07
@@ -377,9 +377,9 @@ Loc_B00_C437:
     RTS                          ; $C437: 60
 
 Func_B00_C438:
-    JSR Func_B00_EF4D            ; $C438: 20 4D EF
-    JSR Func_B00_EFAA            ; $C43B: 20 AA EF
-    JSR Func_B00_EF6C            ; $C43E: 20 6C EF
+    JSR ClearNametableTiles            ; $C438: 20 4D EF
+    JSR HideAllSprites            ; $C43B: 20 AA EF
+    JSR BeginPpuDrawing            ; $C43E: 20 6C EF
     LDA #$61                     ; $C441: A9 61
     STA $00                      ; $C443: 85 00
     LDA #$C4                     ; $C445: A9 C4
@@ -392,8 +392,8 @@ Func_B00_C438:
     STA $01                      ; $C453: 85 01
 
 Loc_B00_C455:
-    JSR Func_B00_EC28            ; $C455: 20 28 EC
-    JSR Func_B00_EF76            ; $C458: 20 76 EF
+    JSR WritePpuPacketList            ; $C455: 20 28 EC
+    JSR EndPpuDrawing            ; $C458: 20 76 EF
     LDA #$08                     ; $C45B: A9 08
     JSR Func_B00_C60C            ; $C45D: 20 0C C6
     RTS                          ; $C460: 60
@@ -578,9 +578,9 @@ Loc_B00_C5DD:
 
 Loc_B00_C5DE:
     JSR Func_B00_F31B            ; $C5DE: 20 1B F3
-    JSR Func_B00_EFAA            ; $C5E1: 20 AA EF
-    JSR Func_B00_EF4D            ; $C5E4: 20 4D EF
-    JSR Func_B00_EF6C            ; $C5E7: 20 6C EF
+    JSR HideAllSprites            ; $C5E1: 20 AA EF
+    JSR ClearNametableTiles            ; $C5E4: 20 4D EF
+    JSR BeginPpuDrawing            ; $C5E7: 20 6C EF
     LDA #$21                     ; $C5EA: A9 21
     STA a:PPUADDR                  ; $C5EC: 8D 06 20
     LDX #$E0                     ; $C5EF: A2 E0
@@ -593,7 +593,7 @@ Loc_B00_C5F6:
     INX                          ; $C5FC: E8
     CPX #$20                     ; $C5FD: E0 20
     BNE Loc_B00_C5F6             ; $C5FF: D0 F5
-    JSR Func_B00_EF76            ; $C601: 20 76 EF
+    JSR EndPpuDrawing            ; $C601: 20 76 EF
     LDA #$14                     ; $C604: A9 14
     JSR Func_B00_C60C            ; $C606: 20 0C C6
     JMP Loc_B00_C2CB             ; $C609: 4C CB C2
@@ -824,10 +824,10 @@ Func_B00_C729:
 Loc_B00_C734:
     LDA $E6                      ; $C734: A5 E6
     BEQ Loc_B00_C73B             ; $C736: F0 03
-    JMP Func_B00_EC5B            ; $C738: 4C 5B EC
+    JMP WritePpuString            ; $C738: 4C 5B EC
 
 Loc_B00_C73B:
-    JMP Func_B00_EBD7            ; $C73B: 4C D7 EB
+    JMP QueuePpuString            ; $C73B: 4C D7 EB
 
 Func_B00_C73E:
     TXA                          ; $C73E: 8A
@@ -912,14 +912,14 @@ Loc_B00_C7A7:
 Func_B00_C7C8:
     LDA $CF                      ; $C7C8: A5 CF
     BNE Loc_B00_C822             ; $C7CA: D0 56
-    JSR Func_B00_EF4D            ; $C7CC: 20 4D EF
-    JSR Func_B00_EFAA            ; $C7CF: 20 AA EF
-    JSR Func_B00_EF6C            ; $C7D2: 20 6C EF
+    JSR ClearNametableTiles            ; $C7CC: 20 4D EF
+    JSR HideAllSprites            ; $C7CF: 20 AA EF
+    JSR BeginPpuDrawing            ; $C7D2: 20 6C EF
     LDA #$23                     ; $C7D5: A9 23
     STA $00                      ; $C7D7: 85 00
     LDA #$C8                     ; $C7D9: A9 C8
     STA $01                      ; $C7DB: 85 01
-    JSR Func_B00_EC28            ; $C7DD: 20 28 EC
+    JSR WritePpuPacketList            ; $C7DD: 20 28 EC
     LDX #$84                     ; $C7E0: A2 84
     LDY #$70                     ; $C7E2: A0 70
     JSR Func_B00_DFFC            ; $C7E4: 20 FC DF
@@ -938,7 +938,7 @@ Func_B00_C7C8:
     JSR Func_B00_CD4D            ; $C805: 20 4D CD
     LDA #$01                     ; $C808: A9 01
     JSR Func_B00_C60C            ; $C80A: 20 0C C6
-    JSR Func_B00_EF76            ; $C80D: 20 76 EF
+    JSR EndPpuDrawing            ; $C80D: 20 76 EF
     JSR Func_B00_F2D4            ; $C810: 20 D4 F2
     JSR Func_B00_F046            ; $C813: 20 46 F0
 
@@ -947,7 +947,7 @@ Loc_B00_C816:
     BNE Loc_B00_C816             ; $C818: D0 FC
     LDA #$04                     ; $C81A: A9 04
     JSR Func_B00_C60C            ; $C81C: 20 0C C6
-    JSR Func_B00_EFAA            ; $C81F: 20 AA EF
+    JSR HideAllSprites            ; $C81F: 20 AA EF
 
 Loc_B00_C822:
     RTS                          ; $C822: 60
@@ -957,7 +957,7 @@ Func_B00_C843:
     STA $8F                      ; $C845: 85 8F
     JSR Func_B00_C269            ; $C847: 20 69 C2
     JSR Func_B00_CD21            ; $C84A: 20 21 CD
-    JSR Func_B00_EF6C            ; $C84D: 20 6C EF
+    JSR BeginPpuDrawing            ; $C84D: 20 6C EF
     LDA #$3F                     ; $C850: A9 3F
     STA a:PPUADDR                  ; $C852: 8D 06 20
     LDX #$00                     ; $C855: A2 00
@@ -1068,7 +1068,7 @@ Loc_B00_C8AE:
 Loc_B00_C90E:
     LDA #$01                     ; $C90E: A9 01
     JSR Func_B00_C60C            ; $C910: 20 0C C6
-    JSR Func_B00_EF76            ; $C913: 20 76 EF
+    JSR EndPpuDrawing            ; $C913: 20 76 EF
     JSR Func_B00_F064            ; $C916: 20 64 F0
     LDA #$14                     ; $C919: A9 14
     JSR Func_B00_C60C            ; $C91B: 20 0C C6
@@ -1539,7 +1539,7 @@ Loc_B00_CC7E:
     STA $00                      ; $CC8F: 85 00
     LDA #$CC                     ; $CC91: A9 CC
     STA $01                      ; $CC93: 85 01
-    JSR Func_B00_EBD7            ; $CC95: 20 D7 EB
+    JSR QueuePpuString            ; $CC95: 20 D7 EB
     LDA #$E4                     ; $CC98: A9 E4
     STA $02                      ; $CC9A: 85 02
     LDA #$20                     ; $CC9C: A9 20
@@ -1548,7 +1548,7 @@ Loc_B00_CC7E:
     STA $00                      ; $CCA2: 85 00
     LDA #$CC                     ; $CCA4: A9 CC
     STA $01                      ; $CCA6: 85 01
-    JSR Func_B00_EBD7            ; $CCA8: 20 D7 EB
+    JSR QueuePpuString            ; $CCA8: 20 D7 EB
     JSR Func_B00_CD21            ; $CCAB: 20 21 CD
     RTS                          ; $CCAE: 60
 
@@ -1562,7 +1562,7 @@ Func_B00_CCAF:
     STA $00                      ; $CCBC: 85 00
     LDA #$CC                     ; $CCBE: A9 CC
     STA $01                      ; $CCC0: 85 01
-    JSR Func_B00_EBD7            ; $CCC2: 20 D7 EB
+    JSR QueuePpuString            ; $CCC2: 20 D7 EB
     LDA #$E4                     ; $CCC5: A9 E4
     STA $02                      ; $CCC7: 85 02
     LDA #$20                     ; $CCC9: A9 20
@@ -1571,7 +1571,7 @@ Func_B00_CCAF:
     STA $00                      ; $CCCF: 85 00
     LDA #$CC                     ; $CCD1: A9 CC
     STA $01                      ; $CCD3: 85 01
-    JSR Func_B00_EBD7            ; $CCD5: 20 D7 EB
+    JSR QueuePpuString            ; $CCD5: 20 D7 EB
     JSR Func_B00_CD21            ; $CCD8: 20 21 CD
     RTS                          ; $CCDB: 60
     .incbin "assets/goal-banner-rows.bin", $0000, $001C
@@ -1595,11 +1595,11 @@ Func_B00_CD15:
     STA $00                      ; $CD17: 85 00
     LDA #$CD                     ; $CD19: A9 CD
     STA $01                      ; $CD1B: 85 01
-    JSR Func_B00_EBD7            ; $CD1D: 20 D7 EB
+    JSR QueuePpuString            ; $CD1D: 20 D7 EB
     RTS                          ; $CD20: 60
 
 Func_B00_CD21:
-    JSR Func_B00_EC08            ; $CD21: 20 08 EC
+    JSR PublishPpuQueue            ; $CD21: 20 08 EC
     LDA #$01                     ; $CD24: A9 01
     STA NmiFramePending                      ; $CD26: 85 26
 
@@ -3710,7 +3710,7 @@ Func_B00_DB52:
 Loc_B00_DB59:
     LDA $8F                      ; $DB59: A5 8F
     BEQ Loc_B00_DB76             ; $DB5B: F0 19
-    JSR Func_B00_EFAA            ; $DB5D: 20 AA EF
+    JSR HideAllSprites            ; $DB5D: 20 AA EF
     LDA #$BC                     ; $DB60: A9 BC
     STA $00                      ; $DB62: 85 00
     LDA #$DA                     ; $DB64: A9 DA
@@ -3719,7 +3719,7 @@ Loc_B00_DB59:
     STA $02                      ; $DB6A: 85 02
     LDA #$21                     ; $DB6C: A9 21
     STA $03                      ; $DB6E: 85 03
-    JSR Func_B00_EBD7            ; $DB70: 20 D7 EB
+    JSR QueuePpuString            ; $DB70: 20 D7 EB
     JMP Func_B00_DC26            ; $DB73: 4C 26 DC
 
 Loc_B00_DB76:
@@ -3731,7 +3731,7 @@ Loc_B00_DB76:
     STA $E2                      ; $DB80: 85 E2
 
 Loc_B00_DB82:
-    JSR Func_B00_EFAA            ; $DB82: 20 AA EF
+    JSR HideAllSprites            ; $DB82: 20 AA EF
     LDA #$AF                     ; $DB85: A9 AF
     STA $00                      ; $DB87: 85 00
     LDA #$DA                     ; $DB89: A9 DA
@@ -3740,7 +3740,7 @@ Loc_B00_DB82:
     STA $02                      ; $DB8F: 85 02
     LDA #$21                     ; $DB91: A9 21
     STA $03                      ; $DB93: 85 03
-    JSR Func_B00_EBD7            ; $DB95: 20 D7 EB
+    JSR QueuePpuString            ; $DB95: 20 D7 EB
     LDA #$88                     ; $DB98: A9 88
     STA $00                      ; $DB9A: 85 00
     LDA #$DA                     ; $DB9C: A9 DA
@@ -3749,7 +3749,7 @@ Loc_B00_DB82:
     STA $02                      ; $DBA2: 85 02
     LDA #$21                     ; $DBA4: A9 21
     STA $03                      ; $DBA6: 85 03
-    JSR Func_B00_EBD7            ; $DBA8: 20 D7 EB
+    JSR QueuePpuString            ; $DBA8: 20 D7 EB
     LDA #$AF                     ; $DBAB: A9 AF
     STA $00                      ; $DBAD: 85 00
     LDA #$DA                     ; $DBAF: A9 DA
@@ -3758,7 +3758,7 @@ Loc_B00_DB82:
     STA $02                      ; $DBB5: 85 02
     LDA #$22                     ; $DBB7: A9 22
     STA $03                      ; $DBB9: 85 03
-    JSR Func_B00_EBD7            ; $DBBB: 20 D7 EB
+    JSR QueuePpuString            ; $DBBB: 20 D7 EB
 
 Loc_B00_DBBE:
     JMP Func_B00_DC26            ; $DBBE: 4C 26 DC
@@ -3806,7 +3806,7 @@ Func_B00_DC03:
     STA $02                      ; $DC0D: 85 02
     LDA #$21                     ; $DC0F: A9 21
     STA $03                      ; $DC11: 85 03
-    JSR Func_B00_EBD7            ; $DC13: 20 D7 EB
+    JSR QueuePpuString            ; $DC13: 20 D7 EB
     RTS                          ; $DC16: 60
 
 Func_B00_DC17:
@@ -3814,7 +3814,7 @@ Func_B00_DC17:
     STA $02                      ; $DC19: 85 02
     LDA #$21                     ; $DC1B: A9 21
     STA $03                      ; $DC1D: 85 03
-    JSR Func_B00_EBD7            ; $DC1F: 20 D7 EB
+    JSR QueuePpuString            ; $DC1F: 20 D7 EB
     JSR Func_B00_CD21            ; $DC22: 20 21 CD
     RTS                          ; $DC25: 60
 
@@ -4593,7 +4593,7 @@ Loc_B00_E137:
     STA $29                      ; $E154: 85 29
     LDA #$00                     ; $E156: A9 00
     STA $2A                      ; $E158: 85 2A
-    JSR Func_B00_EF4D            ; $E15A: 20 4D EF
+    JSR ClearNametableTiles            ; $E15A: 20 4D EF
     JSR Func_B00_E975            ; $E15D: 20 75 E9
     JSR Func_B00_E3CD            ; $E160: 20 CD E3
     JSR Func_B00_E30F            ; $E163: 20 0F E3
@@ -4959,8 +4959,8 @@ Loc_B00_E3A0:
     RTS                          ; $E3AC: 60
     .incbin "assets/design-cursor-oam.bin", $0000, $0020
 Func_B00_E3CD:
-    JSR Func_B00_EFAA            ; $E3CD: 20 AA EF
-    JSR Func_B00_EF6C            ; $E3D0: 20 6C EF
+    JSR HideAllSprites            ; $E3CD: 20 AA EF
+    JSR BeginPpuDrawing            ; $E3D0: 20 6C EF
     LDA #$3F                     ; $E3D3: A9 3F
     STA a:PPUADDR                  ; $E3D5: 8D 06 20
     LDX #$00                     ; $E3D8: A2 00
@@ -5028,14 +5028,14 @@ Loc_B00_E43A:
     STA $00                      ; $E444: 85 00
     LDA #$E4                     ; $E446: A9 E4
     STA $01                      ; $E448: 85 01
-    JSR Func_B00_EC28            ; $E44A: 20 28 EC
+    JSR WritePpuPacketList            ; $E44A: 20 28 EC
     LDA $E0                      ; $E44D: A5 E0
     BEQ Loc_B00_E45C             ; $E44F: F0 0B
     LDA #$CD                     ; $E451: A9 CD
     STA $00                      ; $E453: 85 00
     LDA #$E4                     ; $E455: A9 E4
     STA $01                      ; $E457: 85 01
-    JSR Func_B00_EC28            ; $E459: 20 28 EC
+    JSR WritePpuPacketList            ; $E459: 20 28 EC
 
 Loc_B00_E45C:
     JSR Func_B00_C262            ; $E45C: 20 62 C2
@@ -5044,7 +5044,7 @@ Loc_B00_E45C:
     STA $00                      ; $E463: 85 00
     LDA #$E4                     ; $E465: A9 E4
     STA $01                      ; $E467: 85 01
-    JSR Func_B00_EC28            ; $E469: 20 28 EC
+    JSR WritePpuPacketList            ; $E469: 20 28 EC
     JMP Loc_B00_E47A             ; $E46C: 4C 7A E4
 
 Loc_B00_E46F:
@@ -5052,13 +5052,13 @@ Loc_B00_E46F:
     STA $00                      ; $E471: 85 00
     LDA #$E5                     ; $E473: A9 E5
     STA $01                      ; $E475: 85 01
-    JSR Func_B00_EC28            ; $E477: 20 28 EC
+    JSR WritePpuPacketList            ; $E477: 20 28 EC
 
 Loc_B00_E47A:
     JSR Func_B00_C269            ; $E47A: 20 69 C2
     JSR Func_B00_D545            ; $E47D: 20 45 D5
     JSR Func_B00_D1E0            ; $E480: 20 E0 D1
-    JMP Func_B00_EF76            ; $E483: 4C 76 EF
+    JMP EndPpuDrawing            ; $E483: 4C 76 EF
     .incbin "assets/stage-screen-packets.bin", $0000, $00BE
 Func_B00_E544:
     LDX #$0E                     ; $E544: A2 0E
@@ -6028,116 +6028,13 @@ Loc_B00_EBC9:
 Loc_B00_EBD4:
     JMP Loc_B00_EBC5             ; $EBD4: 4C C5 EB
 
-Func_B00_EBD7:
-    LDA a:$0200                  ; $EBD7: AD 00 02
-    BNE Func_B00_EBD7            ; $EBDA: D0 FB
-    LDY #$00                     ; $EBDC: A0 00
-
-Loc_B00_EBDE:
-    LDA ($00),Y                  ; $EBDE: B1 00
-    BEQ Loc_B00_EBE5             ; $EBE0: F0 03
-    INY                          ; $EBE2: C8
-    BNE Loc_B00_EBDE             ; $EBE3: D0 F9
-
-Loc_B00_EBE5:
-    STY $0F                      ; $EBE5: 84 0F
-    LDX PpuQueueComplete                      ; $EBE7: A6 27
-    TYA                          ; $EBE9: 98
-    ORA #$80                     ; $EBEA: 09 80
-    JSR Func_B00_EC17            ; $EBEC: 20 17 EC
-    LDA $03                      ; $EBEF: A5 03
-    JSR Func_B00_EC17            ; $EBF1: 20 17 EC
-    LDA $02                      ; $EBF4: A5 02
-    JSR Func_B00_EC17            ; $EBF6: 20 17 EC
-    LDY #$00                     ; $EBF9: A0 00
-
-Loc_B00_EBFB:
-    LDA ($00),Y                  ; $EBFB: B1 00
-    JSR Func_B00_EC17            ; $EBFD: 20 17 EC
-    INY                          ; $EC00: C8
-    CPY $0F                      ; $EC01: C4 0F
-    BNE Loc_B00_EBFB             ; $EC03: D0 F6
-    STX PpuQueueComplete                      ; $EC05: 86 27
-    RTS                          ; $EC07: 60
-
-Func_B00_EC08:
-    LDX PpuQueueComplete                      ; $EC08: A6 27
-    LDA #$00                     ; $EC0A: A9 00
-    JSR Func_B00_EC17            ; $EC0C: 20 17 EC
-    STX PpuQueueComplete                      ; $EC0F: 86 27
-    LDA #$01                     ; $EC11: A9 01
-    STA a:$0200                  ; $EC13: 8D 00 02
-    RTS                          ; $EC16: 60
-
-Func_B00_EC17:
-    STA a:$0200,X                ; $EC17: 9D 00 02
-    INX                          ; $EC1A: E8
-    CPX #$40                     ; $EC1B: E0 40
-    BEQ Loc_B00_EC20             ; $EC1D: F0 01
-    RTS                          ; $EC1F: 60
-
-Loc_B00_EC20:
-    LDA #$00                     ; $EC20: A9 00
-    STA a:$0201                  ; $EC22: 8D 01 02
-    LDX #$02                     ; $EC25: A2 02
-    RTS                          ; $EC27: 60
-
-Func_B00_EC28:
-    LDY #$00                     ; $EC28: A0 00
-    LDA ($00),Y                  ; $EC2A: B1 00
-    STA $02                      ; $EC2C: 85 02
-    INY                          ; $EC2E: C8
-    LDA ($00),Y                  ; $EC2F: B1 00
-    STA $03                      ; $EC31: 85 03
-    INY                          ; $EC33: C8
-    AND $02                      ; $EC34: 25 02
-    CMP #$FF                     ; $EC36: C9 FF
-    BEQ Loc_B00_EC5A             ; $EC38: F0 20
-    LDA $03                      ; $EC3A: A5 03
-    STA a:PPUADDR                  ; $EC3C: 8D 06 20
-    LDA $02                      ; $EC3F: A5 02
-    STA a:PPUADDR                  ; $EC41: 8D 06 20
-
-Loc_B00_EC44:
-    LDA ($00),Y                  ; $EC44: B1 00
-    BEQ Loc_B00_EC4E             ; $EC46: F0 06
-    JSR WritePpuDataAndReturn            ; $EC48: 20 26 C0
-    INY                          ; $EC4B: C8
-    BNE Loc_B00_EC44             ; $EC4C: D0 F6
-
-Loc_B00_EC4E:
-    TYA                          ; $EC4E: 98
-    SEC                          ; $EC4F: 38
-    ADC $00                      ; $EC50: 65 00
-    STA $00                      ; $EC52: 85 00
-    BCC Func_B00_EC28            ; $EC54: 90 D2
-    INC $01                      ; $EC56: E6 01
-    BNE Func_B00_EC28            ; $EC58: D0 CE
-
-Loc_B00_EC5A:
-    RTS                          ; $EC5A: 60
-
-Func_B00_EC5B:
-    LDA $03                      ; $EC5B: A5 03
-    STA a:PPUADDR                  ; $EC5D: 8D 06 20
-    LDA $02                      ; $EC60: A5 02
-    STA a:PPUADDR                  ; $EC62: 8D 06 20
-    LDY #$00                     ; $EC65: A0 00
-
-Loc_B00_EC67:
-    LDA ($00),Y                  ; $EC67: B1 00
-    BEQ Loc_B00_EC72             ; $EC69: F0 07
-    JSR WritePpuDataAndReturn            ; $EC6B: 20 26 C0
-    INY                          ; $EC6E: C8
-    JMP Loc_B00_EC67             ; $EC6F: 4C 67 EC
-
-Loc_B00_EC72:
-    RTS                          ; $EC72: 60
+.include "src/ppu_queue.asm"
+.assert * = $EC73, lderror, "Native ppu_queue span changed"
 
 Func_B00_EC73:
-    JSR Func_B00_EFAA            ; $EC73: 20 AA EF
-    JSR Func_B00_EF4D            ; $EC76: 20 4D EF
-    JSR Func_B00_EF6C            ; $EC79: 20 6C EF
+    JSR HideAllSprites            ; $EC73: 20 AA EF
+    JSR ClearNametableTiles            ; $EC76: 20 4D EF
+    JSR BeginPpuDrawing            ; $EC79: 20 6C EF
     LDA #$3F                     ; $EC7C: A9 3F
     STA a:PPUADDR                  ; $EC7E: 8D 06 20
     LDX #$00                     ; $EC81: A2 00
@@ -6193,8 +6090,8 @@ Loc_B00_ECD6:
     STA $00                      ; $ECE0: 85 00
     LDA #$ED                     ; $ECE2: A9 ED
     STA $01                      ; $ECE4: 85 01
-    JSR Func_B00_EC28            ; $ECE6: 20 28 EC
-    JSR Func_B00_EF76            ; $ECE9: 20 76 EF
+    JSR WritePpuPacketList            ; $ECE6: 20 28 EC
+    JSR EndPpuDrawing            ; $ECE9: 20 76 EF
     JSR Func_B00_F31B            ; $ECEC: 20 1B F3
     LDA $EB                      ; $ECEF: A5 EB
     BNE Loc_B00_ECF9             ; $ECF1: D0 06
@@ -6258,7 +6155,7 @@ Loc_B00_ED3E:
     STA $E0                      ; $ED4E: 85 E0
     LDA #$01                     ; $ED50: A9 01
     STA $A7                      ; $ED52: 85 A7
-    JSR Func_B00_EFAA            ; $ED54: 20 AA EF
+    JSR HideAllSprites            ; $ED54: 20 AA EF
     JSR Func_B00_F31B            ; $ED57: 20 1B F3
     RTS                          ; $ED5A: 60
 
@@ -6295,7 +6192,7 @@ Loc_B00_ED82:
     JMP Loc_B00_ED27             ; $ED8C: 4C 27 ED
 
 Loc_B00_ED8F:
-    JSR Func_B00_EFAA            ; $ED8F: 20 AA EF
+    JSR HideAllSprites            ; $ED8F: 20 AA EF
     JSR Func_B00_F31B            ; $ED92: 20 1B F3
     LDA $E0                      ; $ED95: A5 E0
     CMP #$04                     ; $ED97: C9 04
@@ -6340,100 +6237,8 @@ Func_B00_EDC7:
 ; Manifest-backed title-screen; original CPU $EDDC-$EF4C.
 TitleScreenPackets:
     .incbin "assets/title-screen.bin", $0000, $0171
-Func_B00_EF4D:
-    JSR Func_B00_EF6C            ; $EF4D: 20 6C EF
-    LDA #$20                     ; $EF50: A9 20
-    STA a:PPUADDR                  ; $EF52: 8D 06 20
-    LDX #$00                     ; $EF55: A2 00
-    STX a:PPUADDR                  ; $EF57: 8E 06 20
-    LDX #$C0                     ; $EF5A: A2 C0
-    LDY #$04                     ; $EF5C: A0 04
-
-Loc_B00_EF5E:
-    LDA #$20                     ; $EF5E: A9 20
-    JSR WritePpuDataAndReturn            ; $EF60: 20 26 C0
-    DEX                          ; $EF63: CA
-    BNE Loc_B00_EF5E             ; $EF64: D0 F8
-    DEY                          ; $EF66: 88
-    BNE Loc_B00_EF5E             ; $EF67: D0 F5
-    JMP Func_B00_EF76            ; $EF69: 4C 76 EF
-
-Func_B00_EF6C:
-    LDA #$01                     ; $EF6C: A9 01
-    STA $E6                      ; $EF6E: 85 E6
-    JSR Func_B00_EFD0            ; $EF70: 20 D0 EF
-    JMP Func_B00_EFA1            ; $EF73: 4C A1 EF
-
-Func_B00_EF76:
-    LDA #$00                     ; $EF76: A9 00
-    STA $E6                      ; $EF78: 85 E6
-    JSR Func_B00_EF83            ; $EF7A: 20 83 EF
-    JSR Func_B00_EF8E            ; $EF7D: 20 8E EF
-    JMP Func_B00_EFC7            ; $EF80: 4C C7 EF
-
-Func_B00_EF83:
-    LDA #$00                     ; $EF83: A9 00
-    STA a:PPUSCROLL                  ; $EF85: 8D 05 20
-    LDA #$FF                     ; $EF88: A9 FF
-    STA a:PPUSCROLL                  ; $EF8A: 8D 05 20
-    RTS                          ; $EF8D: 60
-
-Func_B00_EF8E:
-    JSR Func_B00_EFBC            ; $EF8E: 20 BC EF
-    LDA #$00                     ; $EF91: A9 00
-    STA a:OAMADDR                  ; $EF93: 8D 03 20
-    LDA #$07                     ; $EF96: A9 07
-    STA a:OAMDMA                  ; $EF98: 8D 14 40
-    LDA #$1E                     ; $EF9B: A9 1E
-    STA a:PPUMASK                  ; $EF9D: 8D 01 20
-    RTS                          ; $EFA0: 60
-
-Func_B00_EFA1:
-    JSR Func_B00_EFBC            ; $EFA1: 20 BC EF
-    LDA #$00                     ; $EFA4: A9 00
-    STA a:PPUMASK                  ; $EFA6: 8D 01 20
-    RTS                          ; $EFA9: 60
-
-Func_B00_EFAA:
-    LDA #$00                     ; $EFAA: A9 00
-    STA $10                      ; $EFAC: 85 10
-    LDA #$07                     ; $EFAE: A9 07
-    STA $11                      ; $EFB0: 85 11
-    LDY #$00                     ; $EFB2: A0 00
-    LDA #$F8                     ; $EFB4: A9 F8
-
-Loc_B00_EFB6:
-    STA ($10),Y                  ; $EFB6: 91 10
-    INY                          ; $EFB8: C8
-    BNE Loc_B00_EFB6             ; $EFB9: D0 FB
-    RTS                          ; $EFBB: 60
-
-Func_B00_EFBC:
-    LDA a:PPUSTATUS                  ; $EFBC: AD 02 20
-    BMI Func_B00_EFBC            ; $EFBF: 30 FB
-
-Loc_B00_EFC1:
-    LDA a:PPUSTATUS                  ; $EFC1: AD 02 20
-    BPL Loc_B00_EFC1             ; $EFC4: 10 FB
-    RTS                          ; $EFC6: 60
-
-Func_B00_EFC7:
-    JSR Func_B00_EFBC            ; $EFC7: 20 BC EF
-    LDA #$90                     ; $EFCA: A9 90
-    STA a:PPUCTRL                  ; $EFCC: 8D 00 20
-    RTS                          ; $EFCF: 60
-
-Func_B00_EFD0:
-    LDA #$00                     ; $EFD0: A9 00
-    STA a:$0200                  ; $EFD2: 8D 00 02
-    STA a:$0201                  ; $EFD5: 8D 01 02
-
-Loc_B00_EFD8:
-    LDA a:$0200                  ; $EFD8: AD 00 02
-    BNE Loc_B00_EFD8             ; $EFDB: D0 FB
-    LDA #$10                     ; $EFDD: A9 10
-    STA a:PPUCTRL                  ; $EFDF: 8D 00 20
-    RTS                          ; $EFE2: 60
+.include "src/ppu_control.asm"
+.assert * = $EFE3, lderror, "Native ppu_control span changed"
 
 ; Counterpart of the pulse-2 stop below; no static caller has been identified
 StopPulse1StreamUnused:

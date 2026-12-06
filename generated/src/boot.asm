@@ -44,7 +44,7 @@ ClearRuntimePagesLoop:
 
 ; Called by reset with A=0; X selects one offset in each runtime page
 ClearRuntimePagesAtX:
-    STA a:$0200,X  ; $C0B0: 9D 00 02
+    STA a:PpuQueueBuffer,X  ; $C0B0: 9D 00 02
     STA a:$0300,X  ; $C0B3: 9D 00 03
     STA a:$0400,X  ; $C0B6: 9D 00 04
     STA a:$0600,X  ; $C0B9: 9D 00 06
@@ -77,10 +77,10 @@ NextNmiPpuCommand:
     LDA (NmiPacketPtrLo),Y  ; $C0E7: B1 14
     TAX  ; $C0E9: AA
     AND #$C0  ; $C0EA: 29 C0
-    BEQ MarkPpuQueueComplete  ; $C0EC: F0 17
+    BEQ ResetPpuQueueWriteIndex  ; $C0EC: F0 17
     CMP #$80  ; $C0EE: C9 80
     BEQ ReadNmiPpuWriteHeader  ; $C0F0: F0 03
-    JMP MarkPpuQueueComplete  ; $C0F2: 4C 05 C1
+    JMP ResetPpuQueueWriteIndex  ; $C0F2: 4C 05 C1
 
 ReadNmiPpuWriteHeader:
     JSR ReadNmiPpuPacketHeader  ; $C0F5: 20 90 C1
@@ -94,9 +94,9 @@ CopyNmiPpuBytes:
     BNE CopyNmiPpuBytes  ; $C100: D0 F7
     JMP NextNmiPpuCommand  ; $C102: 4C E7 C0
 
-MarkPpuQueueComplete:
+ResetPpuQueueWriteIndex:
     LDA #$01  ; $C105: A9 01
-    STA PpuQueueComplete  ; $C107: 85 27
+    STA PpuQueueWriteIndex  ; $C107: 85 27
 
 PollControllersInNmi:
     LDA #$01  ; $C109: A9 01
@@ -194,6 +194,6 @@ ReadNmiPpuPacketHeader:
     INY  ; $C19E: C8
     STA a:PPUADDR  ; $C19F: 8D 06 20
     STX a:PPUADDR  ; $C1A2: 8E 06 20
-    JSR Func_B00_EF83  ; $C1A5: 20 83 EF
+    JSR RestoreDefaultScroll  ; $C1A5: 20 83 EF
     LDA NmiPacketLength  ; $C1A8: A5 1F
     RTS  ; $C1AA: 60

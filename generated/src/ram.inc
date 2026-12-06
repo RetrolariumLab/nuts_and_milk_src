@@ -1,7 +1,7 @@
 ; NMI-owned state and shared input/PPU handshakes
 ; Controller bytes are the serial read order: A=$80 through Right=$01
 ; NmiFramePending is set by mainline and cleared by the following NMI
-; PpuQueueComplete is set on the queue terminator and cleared by its producer
+; PpuQueueWriteIndex is the next buffer offset, reset to 1 after the NMI terminator
 ; $CC/$CD implement the vertical scroll shake
 NmiPacketPtrLo = $14
 NmiPacketPtrHi = $15
@@ -12,6 +12,10 @@ NmiSavedX = $1D
 NmiSavedY = $1E
 NmiPacketLength = $1F
 NmiFramePending = $26
-PpuQueueComplete = $27
+PpuQueueWriteIndex = $27
 ScreenShakePhase = $CC
 ScreenShakeY = $CD
+
+; $0200 is a published-queue flag; commands begin at buffer offset 1
+PpuQueueBuffer = $0200
+PpuQueuePending = PpuQueueBuffer
