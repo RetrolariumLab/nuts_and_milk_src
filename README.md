@@ -41,21 +41,37 @@ compatible.
 
 ## Source and resources
 
-Despite its historical directory name, `generated/src/prg.asm` is authoritative
-maintained assembly. Its `boot.asm` module owns reset and NMI, while
-`hardware.inc` and `ram.inc` name the confirmed hardware/RAM accesses. Never
-regenerate over these files. `generated/main.asm` and `generated/linker.cfg`
-preserve the native `$C000-$FFFF` PRG layout. Reset, NMI, IRQ and initialization
-helpers have initial semantic names; most routines and RAM locations still need
-annotation.
+Despite its historical directory name, `generated/src/prg.asm` is the
+authoritative module/linker map. Its 27 included assembly modules are maintained
+directly; never regenerate over them. Native-span assertions retain the original
+`$C000-$FFFF` layout. Builds currently promise fixed placement, not relocation.
 
-`assets/manifest.json` splits the header, CHR, program credit and ten native PRG
-resources. Assembly includes those PRG payloads through `incbin`: levels,
-main/stage palettes, title packets, audio streams, helicopter
-configuration/motion, stage timers/bonus steps and terrain metatiles. Each
-extraction records its original range and SHA-1. Payloads under
-`generated/assets/` remain ignored. Untouched instructions, resource positions
-and existing address labels are preserved.
+| Area                      | Source modules                                                                 |
+| ------------------------- | ------------------------------------------------------------------------------ |
+| Entry, sessions and input | `boot`, `game_flow`, `main_loop`, `controls`, `title`                          |
+| Player and collisions     | `player_lives`, `player_motion`, `player_oam`, `collision`                     |
+| Actors and movement       | `enemies`, `enemy_ai`, `helicopter`, `bonus_actors`, `fruit`, `springs_motion` |
+| Scenes and drawing        | `round_goal`, `rewards`, `stage_render`, `metasprite`, `oam_helpers`           |
+| Shared services           | `score`, `stage_codec`, `ppu_coordinates`, `ppu_queue`, `ppu_control`, `audio` |
+
+Files are under `generated/src/` with `.asm` extensions. `hardware.inc` names
+NES registers; `ram.inc` names confirmed persistent state and qualified aliases
+for reused scratch. Important units, native entry/ownership boundaries and
+remaining uncertainties are documented beside the consuming routines. Some local
+branch labels retain CPU addresses; these are navigation anchors, not claims of
+full engine understanding.
+
+`assets/manifest.json` extracts 37 ranges (header, CHR and 35 PRG ranges), each
+with original offsets, sizes and SHA-1. Assembly consumes the private payloads
+with `incbin`; original asset byte tables are not embedded in source. The split
+includes levels, palettes, screen/goal/reward packets, descriptors, audio and
+motion parameters, the attract input program and the unclassified PRG tail.
+`generated/assets/` stays ignored. Alignment fill remains ordinary assembly.
+
+`rltool lint` applies the shared ca65, label-length, text and Core format
+checks. `make format` applies those shared formatters and `make format-check`
+checks without changing files. There is no game-specific regeneration/audit
+pipeline.
 
 `config/game_profile.json` defines native ownership and capacities. Kit owns
 codecs, views and builds; Studio owns the Qt plugin. The editors cover all 50
@@ -80,20 +96,30 @@ a fixed 18-record button/countdown program. Its durations count control reads
 Demo editor yet: writable stream/lifetime bounds still need qualification. The
 private split preserves the native program exactly.
 
-## Remaining release work
+## Qualified limits and release work
 
-- Annotate remaining routines, RAM, tables and references in small exact-build
-  steps; retain explicit unknowns and obey the shared 40-character label limit.
-- Split the remaining identified code-owned preview tables where appropriate;
-  review pointer ownership before replacing fixed addresses or claiming
-  relocation.
-- Organize source modules and add the shared dialect lint configuration without
-  introducing a regeneration pipeline or historical audit target collection.
-- Qualify all promised editor workflows, manually approve the output baselines
-  after three clean repeats, and record actual runtime/platform scope.
-- Review publication notices and remove private payloads from the publication
-  history; create the game repository only when authorized, then coordinate its
-  immutable source/catalog pins before tagging `source-1.0`.
+The local source has semantic routine entries, organized native modules,
+manifest-backed data and exact Japan builds. This is preparation for a source
+release, not a tagged or published acceptance claim.
+
+- Native DESIGN persists stage one in RAM. Its retained non-first-stage encoder
+  targets PRG addresses, which NROM cannot write; Studio uses Kit's offline
+  writer instead.
+- The meaning of descriptor code four, the execution lifetime of the attract
+  input program and the record-like `$FFAB-$FFF8` tail remain unqualified. They
+  are preserved exactly and are outside the promised writable resources. Shared
+  scratch and unused helpers retain explicit qualifications in source.
+- GUI evidence covers controlled edits, save/reopen, Undo/Redo, audio synthesis
+  and bounded silent MAME Playtest. It does not imply a longplay of all 50
+  stages or every-platform acceptance. Permanent output baselines require manual
+  review and three clean repeats; the runner never approves them automatically.
+- Before publication, review origin/notices and remove private payloads from the
+  **publication history**: early local pilot commits contained raw asset tables.
+  They are absent from the current tree. Do not publish the existing history
+  without that separate preparation.
+- Create a remote game repository only when authorized, then coordinate
+  immutable source/catalog commit and content pins, final acceptance and
+  `source-1.0`.
 
 Private GUI evidence remains outside this repository. Functional roundtrips are
 verified separately from permanent baseline approval. Security/ACL/race and
