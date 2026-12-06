@@ -4,9 +4,10 @@ This checkout follows Retrolarium's maintained-source standard. Its first
 qualified source release will be `source-1.0`, independently of the historical
 Source Reconstruction 3.1 numbering. It is not qualified yet.
 
-- `generated/src/prg.asm` is authoritative maintained assembly despite the
-  legacy directory name. Do not regenerate over hand edits. Change confirmed
-  source in small steps and retain byte-exact Japan builds after each step.
+- `generated/src/prg.asm` and its included modules are authoritative assembly
+  despite the legacy directory name. Do not regenerate over hand edits. Change
+  confirmed source in small steps and retain byte-exact Japan builds after each
+  step.
 - Split assets through `assets/manifest.json`; keep private inputs, extracted
   payloads, prepared projects, audio, captures and reports outside tracked
   files.

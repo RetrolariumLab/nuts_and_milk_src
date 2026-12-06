@@ -42,17 +42,20 @@ compatible.
 ## Source and resources
 
 Despite its historical directory name, `generated/src/prg.asm` is authoritative
-maintained assembly. Never regenerate over it. `generated/main.asm` and
-`generated/linker.cfg` preserve the native `$C000-$FFFF` PRG layout. Reset, NMI,
-IRQ and initialization helpers have initial semantic names; most routines and
-RAM locations still need annotation.
+maintained assembly. Its `boot.asm` module owns reset and NMI, while
+`hardware.inc` and `ram.inc` name the confirmed hardware/RAM accesses. Never
+regenerate over these files. `generated/main.asm` and `generated/linker.cfg`
+preserve the native `$C000-$FFFF` PRG layout. Reset, NMI, IRQ and initialization
+helpers have initial semantic names; most routines and RAM locations still need
+annotation.
 
-`assets/manifest.json` splits the header, CHR and ten native PRG resources.
-Assembly includes those PRG payloads through `incbin`: levels, main/stage
-palettes, title packets, audio streams, helicopter configuration/motion, stage
-timers/bonus steps and terrain metatiles. Each extraction records its original
-range and SHA-1. Payloads under `generated/assets/` remain ignored. Untouched
-instructions, resource positions and existing address labels are preserved.
+`assets/manifest.json` splits the header, CHR, program credit and ten native PRG
+resources. Assembly includes those PRG payloads through `incbin`: levels,
+main/stage palettes, title packets, audio streams, helicopter
+configuration/motion, stage timers/bonus steps and terrain metatiles. Each
+extraction records its original range and SHA-1. Payloads under
+`generated/assets/` remain ignored. Untouched instructions, resource positions
+and existing address labels are preserved.
 
 `config/game_profile.json` defines native ownership and capacities. Kit owns
 codecs, views and builds; Studio owns the Qt plugin. The editors cover all 50
