@@ -1137,12 +1137,12 @@ Func_B00_CA79:
     LDA a:$0703                  ; $CA81: AD 03 07
     SEC                          ; $CA84: 38
     SBC a:$0723                  ; $CA85: ED 23 07
-    JSR Func_B00_D2A1            ; $CA88: 20 A1 D2
+    JSR AbsoluteByteMagnitude            ; $CA88: 20 A1 D2
     TAX                          ; $CA8B: AA
     LDA a:$0700                  ; $CA8C: AD 00 07
     SEC                          ; $CA8F: 38
     SBC a:$0720                  ; $CA90: ED 20 07
-    JSR Func_B00_D2A1            ; $CA93: 20 A1 D2
+    JSR AbsoluteByteMagnitude            ; $CA93: 20 A1 D2
     TAY                          ; $CA96: A8
     CPX #$0A                     ; $CA97: E0 0A
     BCS Loc_B00_CAB5             ; $CA99: B0 1A
@@ -1339,12 +1339,12 @@ Loc_B00_CBF4:
     LDA a:$0723                  ; $CBF4: AD 23 07
     SEC                          ; $CBF7: 38
     SBC a:$0783                  ; $CBF8: ED 83 07
-    JSR Func_B00_D2A1            ; $CBFB: 20 A1 D2
+    JSR AbsoluteByteMagnitude            ; $CBFB: 20 A1 D2
     TAX                          ; $CBFE: AA
     LDA a:$0720                  ; $CBFF: AD 20 07
     SEC                          ; $CC02: 38
     SBC a:$0780                  ; $CC03: ED 80 07
-    JSR Func_B00_D2A1            ; $CC06: 20 A1 D2
+    JSR AbsoluteByteMagnitude            ; $CC06: 20 A1 D2
     TAY                          ; $CC09: A8
     CPX #$0E                     ; $CC0A: E0 0E
     BCS Loc_B00_CC41             ; $CC0C: B0 33
@@ -1600,12 +1600,12 @@ Loc_B00_CDDC:
     LDA a:$0723                  ; $CDDC: AD 23 07
     SEC                          ; $CDDF: 38
     SBC a:$0783                  ; $CDE0: ED 83 07
-    JSR Func_B00_D2A1            ; $CDE3: 20 A1 D2
+    JSR AbsoluteByteMagnitude            ; $CDE3: 20 A1 D2
     TAX                          ; $CDE6: AA
     LDA a:$0720                  ; $CDE7: AD 20 07
     SEC                          ; $CDEA: 38
     SBC a:$0780                  ; $CDEB: ED 80 07
-    JSR Func_B00_D2A1            ; $CDEE: 20 A1 D2
+    JSR AbsoluteByteMagnitude            ; $CDEE: 20 A1 D2
     TAY                          ; $CDF1: A8
     CPX #$0E                     ; $CDF2: E0 0E
     BCS Loc_B00_CE4E             ; $CDF4: B0 58
@@ -1851,7 +1851,7 @@ Func_B00_CFD2:
     ADC #$04                     ; $CFE0: 69 04
     SEC                          ; $CFE2: 38
     SBC $46                      ; $CFE3: E5 46
-    JSR Func_B00_D2A1            ; $CFE5: 20 A1 D2
+    JSR AbsoluteByteMagnitude            ; $CFE5: 20 A1 D2
     CMP #$08                     ; $CFE8: C9 08
     BCS Loc_B00_D007             ; $CFEA: B0 1B
     LDA a:$0720                  ; $CFEC: AD 20 07
@@ -1863,7 +1863,7 @@ Func_B00_CFD2:
     ADC #$04                     ; $CFF8: 69 04
     SEC                          ; $CFFA: 38
     SBC $46                      ; $CFFB: E5 46
-    JSR Func_B00_D2A1            ; $CFFD: 20 A1 D2
+    JSR AbsoluteByteMagnitude            ; $CFFD: 20 A1 D2
     CMP #$08                     ; $D000: C9 08
     BCS Loc_B00_D007             ; $D002: B0 03
     JMP Loc_B00_D669             ; $D004: 4C 69 D6
@@ -2020,12 +2020,12 @@ Func_B00_D0DB:
     LDA $5D                      ; $D0EA: A5 5D
     SEC                          ; $D0EC: 38
     SBC a:$0723                  ; $D0ED: ED 23 07
-    JSR Func_B00_D2A1            ; $D0F0: 20 A1 D2
+    JSR AbsoluteByteMagnitude            ; $D0F0: 20 A1 D2
     TAX                          ; $D0F3: AA
     LDA $5A                      ; $D0F4: A5 5A
     SEC                          ; $D0F6: 38
     SBC a:$0720                  ; $D0F7: ED 20 07
-    JSR Func_B00_D2A1            ; $D0FA: 20 A1 D2
+    JSR AbsoluteByteMagnitude            ; $D0FA: 20 A1 D2
     TAY                          ; $D0FD: A8
     CPX #$0C                     ; $D0FE: E0 0C
     BCS Loc_B00_D116             ; $D100: B0 14
@@ -2287,28 +2287,28 @@ Func_B00_D267:
 Loc_B00_D2A0:
     RTS                          ; $D2A0: 60
 
-Func_B00_D2A1:
+AbsoluteByteMagnitude:
     CMP #$80                     ; $D2A1: C9 80
-    BCC Loc_B00_D2AA             ; $D2A3: 90 05
+    BCC AbsoluteByteMagnitudeDone             ; $D2A3: 90 05
     EOR #$FF                     ; $D2A5: 49 FF
     CLC                          ; $D2A7: 18
     ADC #$01                     ; $D2A8: 69 01
 
-Loc_B00_D2AA:
+AbsoluteByteMagnitudeDone:
     RTS                          ; $D2AA: 60
 
-Func_B00_D2AB:
+ApplyVerticalMotionDelta:
     CLC                          ; $D2AB: 18
-    ADC a:PtrTable_B00_DFD5,X    ; $D2AC: 7D D5 DF
+    ADC a:VerticalMotionDeltas,X    ; $D2AC: 7D D5 DF
     TAY                          ; $D2AF: A8
     CPX #$0B                     ; $D2B0: E0 0B
-    BCS Loc_B00_D2BB             ; $D2B2: B0 07
+    BCS VerticalMotionDeltaDone             ; $D2B2: B0 07
     CMP #$C8                     ; $D2B4: C9 C8
-    BCC Loc_B00_D2BB             ; $D2B6: 90 03
+    BCC VerticalMotionDeltaDone             ; $D2B6: 90 03
     LDA #$00                     ; $D2B8: A9 00
     TAY                          ; $D2BA: A8
 
-Loc_B00_D2BB:
+VerticalMotionDeltaDone:
     RTS                          ; $D2BB: 60
 
 Func_B00_D2BC:
@@ -2365,7 +2365,7 @@ Func_B00_D310:
     LDA $D0                      ; $D310: A5 D0
     SEC                          ; $D312: 38
     SBC a:$0720                  ; $D313: ED 20 07
-    JSR Func_B00_D2A1            ; $D316: 20 A1 D2
+    JSR AbsoluteByteMagnitude            ; $D316: 20 A1 D2
     CMP #$02                     ; $D319: C9 02
     RTS                          ; $D31B: 60
 
@@ -2474,7 +2474,7 @@ Loc_B00_D3C2:
     LDA $D3                      ; $D3D4: A5 D3
     SEC                          ; $D3D6: 38
     SBC a:$0723                  ; $D3D7: ED 23 07
-    JSR Func_B00_D2A1            ; $D3DA: 20 A1 D2
+    JSR AbsoluteByteMagnitude            ; $D3DA: 20 A1 D2
     CMP #$10                     ; $D3DD: C9 10
     BCC Loc_B00_D3F9             ; $D3DF: 90 18
     LDX $D3                      ; $D3E1: A6 D3
@@ -2803,14 +2803,14 @@ Func_B00_D5F3:
     LDA $D3                      ; $D601: A5 D3
     SEC                          ; $D603: 38
     SBC a:$0723                  ; $D604: ED 23 07
-    JSR Func_B00_D2A1            ; $D607: 20 A1 D2
+    JSR AbsoluteByteMagnitude            ; $D607: 20 A1 D2
     TAX                          ; $D60A: AA
     LDA $D0                      ; $D60B: A5 D0
     SEC                          ; $D60D: 38
     SBC a:$0720                  ; $D60E: ED 20 07
     SEC                          ; $D611: 38
     SBC #$10                     ; $D612: E9 10
-    JSR Func_B00_D2A1            ; $D614: 20 A1 D2
+    JSR AbsoluteByteMagnitude            ; $D614: 20 A1 D2
     TAY                          ; $D617: A8
     CPX #$0C                     ; $D618: E0 0C
     BCS Loc_B00_D646             ; $D61A: B0 2A
@@ -2844,12 +2844,12 @@ Func_B00_D647:
     LDA $D3                      ; $D64D: A5 D3
     SEC                          ; $D64F: 38
     SBC a:$0723                  ; $D650: ED 23 07
-    JSR Func_B00_D2A1            ; $D653: 20 A1 D2
+    JSR AbsoluteByteMagnitude            ; $D653: 20 A1 D2
     TAX                          ; $D656: AA
     LDA $D0                      ; $D657: A5 D0
     SEC                          ; $D659: 38
     SBC a:$0720                  ; $D65A: ED 20 07
-    JSR Func_B00_D2A1            ; $D65D: 20 A1 D2
+    JSR AbsoluteByteMagnitude            ; $D65D: 20 A1 D2
     TAY                          ; $D660: A8
     CPX #$0A                     ; $D661: E0 0A
     BCS Loc_B00_D678             ; $D663: B0 13
@@ -2898,13 +2898,13 @@ Loc_B00_D695:
     LDA ($0A),Y                  ; $D6A9: B1 0A
     SEC                          ; $D6AB: 38
     SBC $D3                      ; $D6AC: E5 D3
-    JSR Func_B00_D2A1            ; $D6AE: 20 A1 D2
+    JSR AbsoluteByteMagnitude            ; $D6AE: 20 A1 D2
     TAX                          ; $D6B1: AA
     LDY #$00                     ; $D6B2: A0 00
     LDA ($0A),Y                  ; $D6B4: B1 0A
     SEC                          ; $D6B6: 38
     SBC $D0                      ; $D6B7: E5 D0
-    JSR Func_B00_D2A1            ; $D6B9: 20 A1 D2
+    JSR AbsoluteByteMagnitude            ; $D6B9: 20 A1 D2
     TAY                          ; $D6BC: A8
     CPX #$0E                     ; $D6BD: E0 0E
     BCS Loc_B00_D6D8             ; $D6BF: B0 17
@@ -3031,7 +3031,7 @@ Loc_B00_D782:
 
 Loc_B00_D78A:
     LDA $D0                      ; $D78A: A5 D0
-    JSR Func_B00_D2AB            ; $D78C: 20 AB D2
+    JSR ApplyVerticalMotionDelta            ; $D78C: 20 AB D2
     LDX $D3                      ; $D78F: A6 D3
     JSR Func_B00_DA61            ; $D791: 20 61 DA
 
@@ -3133,7 +3133,7 @@ Loc_B00_D829:
 
 Loc_B00_D831:
     LDA $D0                      ; $D831: A5 D0
-    JSR Func_B00_D2AB            ; $D833: 20 AB D2
+    JSR ApplyVerticalMotionDelta            ; $D833: 20 AB D2
     LDX $D3                      ; $D836: A6 D3
     CPY #$D0                     ; $D838: C0 D0
     BCC Loc_B00_D856             ; $D83A: 90 1A
@@ -3571,7 +3571,7 @@ Loc_B00_DB28:
 
 Loc_B00_DB30:
     LDA a:$0720                  ; $DB30: AD 20 07
-    JSR Func_B00_D2AB            ; $DB33: 20 AB D2
+    JSR ApplyVerticalMotionDelta            ; $DB33: 20 AB D2
     LDX a:$0723                  ; $DB36: AE 23 07
     JSR Func_B00_DFFC            ; $DB39: 20 FC DF
 
@@ -3845,7 +3845,7 @@ Loc_B00_DD19:
 
 Loc_B00_DD1B:
     LDA a:$0720                  ; $DD1B: AD 20 07
-    JSR Func_B00_D2AB            ; $DD1E: 20 AB D2
+    JSR ApplyVerticalMotionDelta            ; $DD1E: 20 AB D2
     LDX a:$0723                  ; $DD21: AE 23 07
     CPY #$D0                     ; $DD24: C0 D0
     BCC Loc_B00_DD43             ; $DD26: 90 1B
@@ -4228,8 +4228,11 @@ Loc_B00_DFC5:
 Loc_B00_DFD4:
     RTS                          ; $DFD4: 60
 
-PtrTable_B00_DFD5:
-    .incbin "assets/vertical-motion-deltas.bin", $0000, $0013
+; Nineteen signed Y deltas, indexed as bytes by shared player/enemy motion
+; The earlier structural pointer guess linked unrelated compressed level bytes
+VerticalMotionDeltas:
+    .incbin "assets/vertical-motion-deltas.bin"
+
 Func_B00_DFE8:
     TAX                          ; $DFE8: AA
     STX a:$0721                  ; $DFE9: 8E 21 07
@@ -5743,15 +5746,7 @@ TitleScreenPackets:
 
 ; Manifest-backed levels; original CPU $F600-$FFAA.
 StageRecords:
-    .incbin "assets/levels.bin", $0000, $02F0
-Data_B00_F8F0:
-    .incbin "assets/levels.bin", $02F0, $0008
-Data_B00_F8F8:
-    .incbin "assets/levels.bin", $02F8, $0503
-Data_B00_FDFB:
-    .incbin "assets/levels.bin", $07FB, $0103
-Data_B00_FEFE:
-    .incbin "assets/levels.bin", $08FE, $00AD
+    .incbin "assets/levels.bin"
     .incbin "assets/reserved-prg-tail.bin", $0000, $004E
 IrqReturn:
     RTI                          ; $FFF9: 40
