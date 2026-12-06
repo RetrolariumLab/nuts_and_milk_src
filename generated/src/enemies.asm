@@ -412,17 +412,17 @@ Loc_B00_D7C8:
     STA $5B  ; $D7D8: 85 5B
     LDX EnemyWorkX  ; $D7DA: A6 D3
     LDY EnemyWorkOam  ; $D7DC: A4 D0
-    JSR Func_B00_E07B  ; $D7DE: 20 7B E0
+    JSR ReadCenteredBodyCell  ; $D7DE: 20 7B E0
     CMP #$03  ; $D7E1: C9 03
     BNE Loc_B00_D808  ; $D7E3: D0 23
     LDX EnemyWorkX  ; $D7E5: A6 D3
     LDY EnemyWorkOam  ; $D7E7: A4 D0
-    JSR Func_B00_E0BF  ; $D7E9: 20 BF E0
+    JSR ReadActorLeftCell  ; $D7E9: 20 BF E0
     CMP #$03  ; $D7EC: C9 03
     BNE Loc_B00_D7FB  ; $D7EE: D0 0B
     LDX EnemyWorkX  ; $D7F0: A6 D3
     LDY EnemyWorkOam  ; $D7F2: A4 D0
-    JSR Func_B00_E0C7  ; $D7F4: 20 C7 E0
+    JSR ReadActorRightCell  ; $D7F4: 20 C7 E0
     CMP #$03  ; $D7F7: C9 03
     BEQ Loc_B00_D808  ; $D7F9: F0 0D
 
@@ -510,7 +510,7 @@ Loc_B00_D85C:
     STA $47  ; $D870: 85 47
 
 Loc_B00_D872:
-    JSR Func_B00_E0D6  ; $D872: 20 D6 E0
+    JSR ApplyDirectionalMotion  ; $D872: 20 D6 E0
     LDA $45  ; $D875: A5 45
     STA EnemyWorkTile  ; $D877: 85 D1
     LDA $46  ; $D879: A5 46
@@ -546,13 +546,13 @@ CheckEnemyFloorSupport:
     BNE Loc_B00_D8E3  ; $D8AE: D0 33
     LDX EnemyWorkX  ; $D8B0: A6 D3
     LDY EnemyWorkOam  ; $D8B2: A4 D0
-    JSR Func_B00_E042  ; $D8B4: 20 42 E0
+    JSR ReadCenteredSupportCell  ; $D8B4: 20 42 E0
     BEQ Loc_B00_D8E4  ; $D8B7: F0 2B
     CMP #$03  ; $D8B9: C9 03
     BEQ Loc_B00_D8E3  ; $D8BB: F0 26
     LDX EnemyWorkX  ; $D8BD: A6 D3
     LDY EnemyWorkOam  ; $D8BF: A4 D0
-    JSR Func_B00_E08F  ; $D8C1: 20 8F E0
+    JSR ReadEnemyBodyCell  ; $D8C1: 20 8F E0
     CMP #$03  ; $D8C4: C9 03
     BEQ Loc_B00_D8D9  ; $D8C6: F0 11
     LDA $5A  ; $D8C8: A5 5A
@@ -578,7 +578,7 @@ Loc_B00_D8E3:
 Loc_B00_D8E4:
     LDX EnemyWorkX  ; $D8E4: A6 D3
     LDY EnemyWorkOam  ; $D8E6: A4 D0
-    JSR Func_B00_E08F  ; $D8E8: 20 8F E0
+    JSR ReadEnemyBodyCell  ; $D8E8: 20 8F E0
     CMP #$03  ; $D8EB: C9 03
     BEQ Loc_B00_D8E3  ; $D8ED: F0 F4
     LDA $5A  ; $D8EF: A5 5A
@@ -586,7 +586,7 @@ Loc_B00_D8E4:
     BCS Loc_B00_D909  ; $D8F3: B0 14
     LDX EnemyWorkX  ; $D8F5: A6 D3
     LDY EnemyWorkOam  ; $D8F7: A4 D0
-    JSR Func_B00_E08F  ; $D8F9: 20 8F E0
+    JSR ReadEnemyBodyCell  ; $D8F9: 20 8F E0
     BEQ Loc_B00_D909  ; $D8FC: F0 0B
     CMP #$03  ; $D8FE: C9 03
     BEQ Loc_B00_D909  ; $D900: F0 07
@@ -616,7 +616,7 @@ ResolveEnemyLanding:
     BEQ Loc_B00_D984  ; $D924: F0 5E
     LDX EnemyWorkX  ; $D926: A6 D3
     LDY EnemyWorkOam  ; $D928: A4 D0
-    JSR Func_B00_E08F  ; $D92A: 20 8F E0
+    JSR ReadEnemyBodyCell  ; $D92A: 20 8F E0
     BEQ Loc_B00_D957  ; $D92D: F0 28
     CMP #$03  ; $D92F: C9 03
     BEQ Loc_B00_D957  ; $D931: F0 24
@@ -625,7 +625,7 @@ ResolveEnemyLanding:
     JSR SetEnemyWorkPosition  ; $D937: 20 61 DA
     LDX EnemyWorkX  ; $D93A: A6 D3
     LDY EnemyWorkOam  ; $D93C: A4 D0
-    JSR Func_B00_E042  ; $D93E: 20 42 E0
+    JSR ReadCenteredSupportCell  ; $D93E: 20 42 E0
     BNE Loc_B00_D96A  ; $D941: D0 27
     LDA EnemyWorkTile  ; $D943: A5 D1
     AND #$FB  ; $D945: 29 FB
@@ -640,7 +640,7 @@ ResolveEnemyLanding:
 Loc_B00_D957:
     LDX EnemyWorkX  ; $D957: A6 D3
     LDY EnemyWorkOam  ; $D959: A4 D0
-    JSR Func_B00_E042  ; $D95B: 20 42 E0
+    JSR ReadCenteredSupportCell  ; $D95B: 20 42 E0
     BEQ Loc_B00_D984  ; $D95E: F0 24
     CMP #$07  ; $D960: C9 07
     BEQ Loc_B00_D985  ; $D962: F0 21
@@ -731,7 +731,7 @@ ResolveEnemyBlockedMotion:
     BNE Loc_B00_DA19  ; $D9DF: D0 38
     LDX EnemyWorkX  ; $D9E1: A6 D3
     LDY EnemyWorkOam  ; $D9E3: A4 D0
-    JSR Func_B00_E08F  ; $D9E5: 20 8F E0
+    JSR ReadEnemyBodyCell  ; $D9E5: 20 8F E0
     BEQ Loc_B00_DA19  ; $D9E8: F0 2F
     CMP #$03  ; $D9EA: C9 03
     BEQ Loc_B00_DA19  ; $D9EC: F0 2B
@@ -743,7 +743,7 @@ ResolveEnemyBlockedMotion:
     STA $5E  ; $D9F9: 85 5E
     LDX EnemyWorkX  ; $D9FB: A6 D3
     LDY EnemyWorkOam  ; $D9FD: A4 D0
-    JSR Func_B00_E042  ; $D9FF: 20 42 E0
+    JSR ReadCenteredSupportCell  ; $D9FF: 20 42 E0
     BNE Loc_B00_DA19  ; $DA02: D0 15
     LDA EnemyWorkTile  ; $DA04: A5 D1
     AND #$FB  ; $DA06: 29 FB
@@ -767,7 +767,7 @@ StartEnemyRouteJump:
     BEQ Loc_B00_DA44  ; $DA23: F0 1F
     LDX EnemyWorkX  ; $DA25: A6 D3
     LDY EnemyWorkOam  ; $DA27: A4 D0
-    JSR Func_B00_E042  ; $DA29: 20 42 E0
+    JSR ReadCenteredSupportCell  ; $DA29: 20 42 E0
     CMP #$01  ; $DA2C: C9 01
     BEQ Loc_B00_DA38  ; $DA2E: F0 08
     CMP #$02  ; $DA30: C9 02

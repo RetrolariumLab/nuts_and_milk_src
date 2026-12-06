@@ -83,7 +83,7 @@ FilterGameplayButtons:
     BNE ReturnGameplayButtons  ; $C66E: D0 0B
     LDX a:$0723  ; $C670: AE 23 07
     LDY a:$0720  ; $C673: AC 20 07
-    JSR Func_B00_E056  ; $C676: 20 56 E0
+    JSR ReadPlayerBodyCell  ; $C676: 20 56 E0
     BEQ BlockUpAtAlignedCell  ; $C679: F0 06
 
 ReturnGameplayButtons:

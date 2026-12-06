@@ -149,7 +149,7 @@ NextController2Bit:
     LDY a:$0720  ; $C146: AC 20 07
     INY  ; $C149: C8
     INY  ; $C14A: C8
-    JSR Func_B00_DFFC  ; $C14B: 20 FC DF
+    JSR SetPlayerOamPosition  ; $C14B: 20 FC DF
     DEC ScreenShakeY  ; $C14E: C6 CD
     DEC ScreenShakeY  ; $C150: C6 CD
     LDA ScreenShakeY  ; $C152: A5 CD
@@ -162,7 +162,7 @@ ReturnScreenShakeScroll:
     LDX a:$0723  ; $C15D: AE 23 07
     LDY a:$0720  ; $C160: AC 20 07
     DEY  ; $C163: 88
-    JSR Func_B00_DFFC  ; $C164: 20 FC DF
+    JSR SetPlayerOamPosition  ; $C164: 20 FC DF
     INC ScreenShakeY  ; $C167: E6 CD
     LDA ScreenShakeY  ; $C169: A5 CD
     CMP #$FF  ; $C16B: C9 FF

@@ -234,7 +234,7 @@ DesignNoOperation:
 
 PlaceDesignBrushCell:
     JSR LoadCurrentStageCells  ; $E29D: 20 75 E9
-    JSR GetDesignCellPointer  ; $E2A0: 20 6D E3
+    JSR GetWorkStageCellPointer  ; $E2A0: 20 6D E3
     LDY #$00  ; $E2A3: A0 00
     LDA ($00),Y  ; $E2A5: B1 00
     STA DesignReplacedCell  ; $E2A7: 85 9D
@@ -348,7 +348,7 @@ DesignTileToScreenPixels:
     TAY  ; $E36B: A8
     RTS  ; $E36C: 60
 
-GetDesignCellPointer:
+GetWorkStageCellPointer:
     LDA WorkPositionY  ; $E36D: A5 29
     ASL A  ; $E36F: 0A
     ASL A  ; $E370: 0A

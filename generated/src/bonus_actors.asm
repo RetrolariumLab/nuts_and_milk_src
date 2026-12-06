@@ -72,9 +72,9 @@ Loc_B00_CDDC:
     JSR HideMetasprite  ; $CE04: 20 3D CD
     LDX #$84  ; $CE07: A2 84
     LDY #$50  ; $CE09: A0 50
-    JSR Func_B00_DFFC  ; $CE0B: 20 FC DF
+    JSR SetPlayerOamPosition  ; $CE0B: 20 FC DF
     LDA #$86  ; $CE0E: A9 86
-    JSR Func_B00_DFE8  ; $CE10: 20 E8 DF
+    JSR SetPlayerOamTiles  ; $CE10: 20 E8 DF
     LDX #$7C  ; $CE13: A2 7C
     LDY #$54  ; $CE15: A0 54
     JSR DrawSingleRewardSprite  ; $CE17: 20 83 CD

@@ -18,7 +18,7 @@ RunGameplayFrame:
     AND #$C0  ; $C4DD: 29 C0
     BNE DispatchGameplayActors  ; $C4DF: D0 1A
     LDA #$00  ; $C4E1: A9 00
-    STA $24  ; $C4E3: 85 24
+    STA PlayerJumpButtonLatch  ; $C4E3: 85 24
     JMP DispatchGameplayActors  ; $C4E5: 4C FB C4
 
 CheckPlayerTwoRelease:
@@ -26,16 +26,16 @@ CheckPlayerTwoRelease:
     AND #$C0  ; $C4EA: 29 C0
     BNE DispatchGameplayActors  ; $C4EC: D0 0D
     LDA #$00  ; $C4EE: A9 00
-    STA $24  ; $C4F0: 85 24
+    STA PlayerJumpButtonLatch  ; $C4F0: 85 24
     JMP DispatchGameplayActors  ; $C4F2: 4C FB C4
 
 ClearAttractInputLatches:
     LDA #$00  ; $C4F5: A9 00
-    STA $24  ; $C4F7: 85 24
-    STA $25  ; $C4F9: 85 25
+    STA PlayerJumpButtonLatch  ; $C4F7: 85 24
+    STA InputLatch25  ; $C4F9: 85 25
 
 DispatchGameplayActors:
-    JSR Func_B00_DAC9  ; $C4FB: 20 C9 DA
+    JSR UpdatePlayer  ; $C4FB: 20 C9 DA
     JSR UpdateAllEnemies  ; $C4FE: 20 5F D5
     JSR UpdateSpringStates  ; $C501: 20 F3 D1
     JSR UpdateAllFruit  ; $C504: 20 82 D0
@@ -106,10 +106,10 @@ PollRoundSkipChord:
     JMP AdvanceActivePlayerStage  ; $C573: 4C CB C2
 
 EnterPlayerGameOver:
-    JMP Func_B00_DB52  ; $C576: 4C 52 DB
+    JMP FinishLostLife  ; $C576: 4C 52 DB
 
 BeginPause:
-    LDA $24  ; $C579: A5 24
+    LDA PlayerJumpButtonLatch  ; $C579: A5 24
     BNE PauseControlReturn  ; $C57B: D0 E2
     JSR InitInterleavedScoreAudio  ; $C57D: 20 D4 F2
     LDA #$07  ; $C580: A9 07

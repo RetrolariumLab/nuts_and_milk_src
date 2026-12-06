@@ -15,9 +15,9 @@ ShowEndingPresentation:
     JSR WritePpuPacketList  ; $C7DD: 20 28 EC
     LDX #$84  ; $C7E0: A2 84
     LDY #$70  ; $C7E2: A0 70
-    JSR Func_B00_DFFC  ; $C7E4: 20 FC DF
+    JSR SetPlayerOamPosition  ; $C7E4: 20 FC DF
     LDA #$86  ; $C7E7: A9 86
-    JSR Func_B00_DFE8  ; $C7E9: 20 E8 DF
+    JSR SetPlayerOamTiles  ; $C7E9: 20 E8 DF
     LDA #$01  ; $C7EC: A9 01
     STA a:$0722  ; $C7EE: 8D 22 07
     STA a:$0726  ; $C7F1: 8D 26 07

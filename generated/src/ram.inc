@@ -141,3 +141,7 @@ EnemyStates = $60
 BonusHazardStates = $78
 SpringStates = $88
 FruitStates = $90
+
+; PlayerJumpButtonLatch is released by gameplay input handling; $25 is another preserved input byte with unqualified button semantics
+PlayerJumpButtonLatch = $24
+InputLatch25 = $25

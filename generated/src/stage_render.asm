@@ -612,11 +612,11 @@ SetPlayerMarkerOam:
     STX a:$072F  ; $E8AB: 8E 2F 07
     DEC $42  ; $E8AE: C6 42
     LDA #$60  ; $E8B0: A9 60
-    JSR Func_B00_DFE8  ; $E8B2: 20 E8 DF
+    JSR SetPlayerOamTiles  ; $E8B2: 20 E8 DF
     LDA DesignMode  ; $E8B5: A5 8E
     BEQ SetPlayerMarkerPalette  ; $E8B7: F0 05
     LDA #$86  ; $E8B9: A9 86
-    JSR Func_B00_DFE8  ; $E8BB: 20 E8 DF
+    JSR SetPlayerOamTiles  ; $E8BB: 20 E8 DF
 
 SetPlayerMarkerPalette:
     LDA #$01  ; $E8BE: A9 01

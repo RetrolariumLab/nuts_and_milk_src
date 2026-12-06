@@ -22,7 +22,7 @@ ShowLandingContactSprite:
     BNE Loc_B00_CB5D  ; $CB0E: D0 4D
     LDX a:$0723  ; $CB10: AE 23 07
     LDY a:$0720  ; $CB13: AC 20 07
-    JSR Func_B00_E01D  ; $CB16: 20 1D E0
+    JSR ReadPlayerSupportCell  ; $CB16: 20 1D E0
     CMP #$01  ; $CB19: C9 01
     BEQ Loc_B00_CB21  ; $CB1B: F0 04
     CMP #$02  ; $CB1D: C9 02
@@ -187,9 +187,9 @@ Loc_B00_CBF4:
     JSR HideMetasprite  ; $CC14: 20 3D CD
     LDX #$3C  ; $CC17: A2 3C
     LDY #$30  ; $CC19: A0 30
-    JSR Func_B00_DFFC  ; $CC1B: 20 FC DF
+    JSR SetPlayerOamPosition  ; $CC1B: 20 FC DF
     LDA #$86  ; $CC1E: A9 86
-    JSR Func_B00_DFE8  ; $CC20: 20 E8 DF
+    JSR SetPlayerOamTiles  ; $CC20: 20 E8 DF
     LDX #$34  ; $CC23: A2 34
     LDY #$34  ; $CC25: A0 34
     JSR DrawSingleRewardSprite  ; $CC27: 20 83 CD

@@ -13,11 +13,11 @@ ChooseEnemyRoute:
     BNE Loc_B00_D2DA  ; $D2C6: D0 12
     LDX EnemyWorkX  ; $D2C8: A6 D3
     LDY EnemyWorkOam  ; $D2CA: A4 D0
-    JSR Func_B00_E07B  ; $D2CC: 20 7B E0
+    JSR ReadCenteredBodyCell  ; $D2CC: 20 7B E0
     BNE Loc_B00_D2DD  ; $D2CF: D0 0C
     LDX EnemyWorkX  ; $D2D1: A6 D3
     LDY EnemyWorkOam  ; $D2D3: A4 D0
-    JSR Func_B00_E042  ; $D2D5: 20 42 E0
+    JSR ReadCenteredSupportCell  ; $D2D5: 20 42 E0
     BNE Loc_B00_D2DD  ; $D2D8: D0 03
 
 Loc_B00_D2DA:
@@ -34,7 +34,7 @@ Loc_B00_D2DD:
     BNE Loc_B00_D2F8  ; $D2EB: D0 0B
     LDX EnemyWorkX  ; $D2ED: A6 D3
     LDY EnemyWorkOam  ; $D2EF: A4 D0
-    JSR Func_B00_E042  ; $D2F1: 20 42 E0
+    JSR ReadCenteredSupportCell  ; $D2F1: 20 42 E0
     CMP #$03  ; $D2F4: C9 03
     BNE Loc_B00_D2FF  ; $D2F6: D0 07
 
@@ -73,7 +73,7 @@ Loc_B00_D324:
     BCC Loc_B00_D371  ; $D329: 90 46
     LDX EnemyWorkX  ; $D32B: A6 D3
     LDY EnemyWorkOam  ; $D32D: A4 D0
-    JSR Func_B00_E07B  ; $D32F: 20 7B E0
+    JSR ReadCenteredBodyCell  ; $D32F: 20 7B E0
     BEQ Loc_B00_D338  ; $D332: F0 04
     CMP #$03  ; $D334: C9 03
     BNE BeginEnemyForcedDescent  ; $D336: D0 7F
@@ -86,13 +86,13 @@ Loc_B00_D338:
     BCC RememberEnemyLeftDirection  ; $D340: 90 28
     LDX EnemyWorkX  ; $D342: A6 D3
     LDY EnemyWorkOam  ; $D344: A4 D0
-    JSR Func_B00_E042  ; $D346: 20 42 E0
+    JSR ReadCenteredSupportCell  ; $D346: 20 42 E0
     LDY #$0F  ; $D349: A0 0F
     LDA ($00),Y  ; $D34B: B1 00
     BNE RememberEnemyLeftDirection  ; $D34D: D0 1B
     LDX EnemyWorkX  ; $D34F: A6 D3
     LDY EnemyWorkOam  ; $D351: A4 D0
-    JSR Func_B00_E0AB  ; $D353: 20 AB E0
+    JSR ReadActorAboveCell  ; $D353: 20 AB E0
     BNE RememberEnemyLeftDirection  ; $D356: D0 12
     LDA EnemyWorkX  ; $D358: A5 D3
     AND #$0F  ; $D35A: 29 0F
@@ -112,7 +112,7 @@ RememberEnemyLeftDirection:
 Loc_B00_D371:
     LDX EnemyWorkX  ; $D371: A6 D3
     LDY EnemyWorkOam  ; $D373: A4 D0
-    JSR Func_B00_E07B  ; $D375: 20 7B E0
+    JSR ReadCenteredBodyCell  ; $D375: 20 7B E0
     BEQ Loc_B00_D37E  ; $D378: F0 04
     CMP #$03  ; $D37A: C9 03
     BNE BeginEnemyForcedDescent  ; $D37C: D0 39
@@ -125,13 +125,13 @@ Loc_B00_D37E:
     BCC RememberEnemyRightDirection  ; $D386: 90 28
     LDX EnemyWorkX  ; $D388: A6 D3
     LDY EnemyWorkOam  ; $D38A: A4 D0
-    JSR Func_B00_E042  ; $D38C: 20 42 E0
+    JSR ReadCenteredSupportCell  ; $D38C: 20 42 E0
     LDY #$11  ; $D38F: A0 11
     LDA ($00),Y  ; $D391: B1 00
     BNE RememberEnemyRightDirection  ; $D393: D0 1B
     LDX EnemyWorkX  ; $D395: A6 D3
     LDY EnemyWorkOam  ; $D397: A4 D0
-    JSR Func_B00_E0AB  ; $D399: 20 AB E0
+    JSR ReadActorAboveCell  ; $D399: 20 AB E0
     BNE RememberEnemyRightDirection  ; $D39C: D0 12
     LDA EnemyWorkX  ; $D39E: A5 D3
     AND #$0F  ; $D3A0: 29 0F
@@ -161,7 +161,7 @@ ChooseEnemyVerticalPursuit:
     BCC ChooseEnemyDescent  ; $D3C7: 90 7B
     LDX EnemyWorkX  ; $D3C9: A6 D3
     LDY EnemyWorkOam  ; $D3CB: A4 D0
-    JSR Func_B00_E07B  ; $D3CD: 20 7B E0
+    JSR ReadCenteredBodyCell  ; $D3CD: 20 7B E0
     CMP #$03  ; $D3D0: C9 03
     BNE Loc_B00_D40D  ; $D3D2: D0 39
     LDA EnemyWorkX  ; $D3D4: A5 D3
@@ -172,7 +172,7 @@ ChooseEnemyVerticalPursuit:
     BCC AlignEnemyForClimb  ; $D3DF: 90 18
     LDX EnemyWorkX  ; $D3E1: A6 D3
     LDY EnemyWorkOam  ; $D3E3: A4 D0
-    JSR Func_B00_E0AB  ; $D3E5: 20 AB E0
+    JSR ReadActorAboveCell  ; $D3E5: 20 AB E0
     BEQ ChooseEnemyClimbUp  ; $D3E8: F0 1C
     CMP #$03  ; $D3EA: C9 03
     BEQ AlignEnemyForClimb  ; $D3EC: F0 0B
@@ -199,12 +199,12 @@ ChooseEnemyClimbUp:
 Loc_B00_D40D:
     LDX EnemyWorkX  ; $D40D: A6 D3
     LDY EnemyWorkOam  ; $D40F: A4 D0
-    JSR Func_B00_E0AB  ; $D411: 20 AB E0
+    JSR ReadActorAboveCell  ; $D411: 20 AB E0
     CMP #$03  ; $D414: C9 03
     BNE ChooseEnemyHorizontalSearch  ; $D416: D0 63
     LDX EnemyWorkX  ; $D418: A6 D3
     LDY EnemyWorkOam  ; $D41A: A4 D0
-    JSR Func_B00_E042  ; $D41C: 20 42 E0
+    JSR ReadCenteredSupportCell  ; $D41C: 20 42 E0
     CMP #$03  ; $D41F: C9 03
     BEQ ChooseEnemyHorizontalSearch  ; $D421: F0 58
     LDA PlayerAirborne  ; $D423: A5 50
@@ -228,12 +228,12 @@ Loc_B00_D42A:
 ChooseEnemyDescent:
     LDX EnemyWorkX  ; $D444: A6 D3
     LDY EnemyWorkOam  ; $D446: A4 D0
-    JSR Func_B00_E07B  ; $D448: 20 7B E0
+    JSR ReadCenteredBodyCell  ; $D448: 20 7B E0
     CMP #$03  ; $D44B: C9 03
     BNE Loc_B00_D463  ; $D44D: D0 14
     LDX EnemyWorkX  ; $D44F: A6 D3
     LDY EnemyWorkOam  ; $D451: A4 D0
-    JSR Func_B00_E042  ; $D453: 20 42 E0
+    JSR ReadCenteredSupportCell  ; $D453: 20 42 E0
     BEQ Loc_B00_D45C  ; $D456: F0 04
     CMP #$03  ; $D458: C9 03
     BNE ChooseEnemyHorizontalSearch  ; $D45A: D0 1F
@@ -249,7 +249,7 @@ Loc_B00_D463:
     BNE ChooseEnemyHorizontalSearch  ; $D467: D0 12
     LDX EnemyWorkX  ; $D469: A6 D3
     LDY EnemyWorkOam  ; $D46B: A4 D0
-    JSR Func_B00_E042  ; $D46D: 20 42 E0
+    JSR ReadCenteredSupportCell  ; $D46D: 20 42 E0
     CMP #$03  ; $D470: C9 03
     BNE ChooseEnemyHorizontalSearch  ; $D472: D0 07
     LDA #$04  ; $D474: A9 04
@@ -269,13 +269,13 @@ ChooseEnemyHorizontalSearch:
 Loc_B00_D48C:
     LDX EnemyWorkX  ; $D48C: A6 D3
     LDY EnemyWorkOam  ; $D48E: A4 D0
-    JSR Func_B00_E042  ; $D490: 20 42 E0
+    JSR ReadCenteredSupportCell  ; $D490: 20 42 E0
     LDY #$0F  ; $D493: A0 0F
     LDA ($00),Y  ; $D495: B1 00
     BNE Loc_B00_D4B4  ; $D497: D0 1B
     LDX EnemyWorkX  ; $D499: A6 D3
     LDY EnemyWorkOam  ; $D49B: A4 D0
-    JSR Func_B00_E0AB  ; $D49D: 20 AB E0
+    JSR ReadActorAboveCell  ; $D49D: 20 AB E0
     BNE Loc_B00_D4B4  ; $D4A0: D0 12
     LDA EnemyWorkX  ; $D4A2: A5 D3
     AND #$0F  ; $D4A4: 29 0F
@@ -293,7 +293,7 @@ Loc_B00_D4B4:
     BNE Loc_B00_D4C7  ; $D4B8: D0 0D
     LDX EnemyWorkX  ; $D4BA: A6 D3
     LDY EnemyWorkOam  ; $D4BC: A4 D0
-    JSR Func_B00_E0BF  ; $D4BE: 20 BF E0
+    JSR ReadActorLeftCell  ; $D4BE: 20 BF E0
     BEQ Loc_B00_D4C7  ; $D4C1: F0 04
     CMP #$03  ; $D4C3: C9 03
     BNE ReverseEnemySearchDirection  ; $D4C5: D0 0D
@@ -323,13 +323,13 @@ SearchEnemyRight:
 Loc_B00_D4EA:
     LDX EnemyWorkX  ; $D4EA: A6 D3
     LDY EnemyWorkOam  ; $D4EC: A4 D0
-    JSR Func_B00_E042  ; $D4EE: 20 42 E0
+    JSR ReadCenteredSupportCell  ; $D4EE: 20 42 E0
     LDY #$11  ; $D4F1: A0 11
     LDA ($00),Y  ; $D4F3: B1 00
     BNE Loc_B00_D512  ; $D4F5: D0 1B
     LDX EnemyWorkX  ; $D4F7: A6 D3
     LDY EnemyWorkOam  ; $D4F9: A4 D0
-    JSR Func_B00_E0AB  ; $D4FB: 20 AB E0
+    JSR ReadActorAboveCell  ; $D4FB: 20 AB E0
     BNE Loc_B00_D512  ; $D4FE: D0 12
     LDA EnemyWorkX  ; $D500: A5 D3
     AND #$0F  ; $D502: 29 0F
@@ -347,7 +347,7 @@ Loc_B00_D512:
     BNE Loc_B00_D525  ; $D516: D0 0D
     LDX EnemyWorkX  ; $D518: A6 D3
     LDY EnemyWorkOam  ; $D51A: A4 D0
-    JSR Func_B00_E0C7  ; $D51C: 20 C7 E0
+    JSR ReadActorRightCell  ; $D51C: 20 C7 E0
     BEQ Loc_B00_D525  ; $D51F: F0 04
     CMP #$03  ; $D521: C9 03
     BNE ReverseEnemySearchDirection  ; $D523: D0 AF

@@ -291,7 +291,7 @@ SetRoundTimer:
     JMP ReturnToTitleMenu  ; $C394: 4C EF C1
 
 InitializeRoundActors:
-    JSR Func_B00_DA7A  ; $C397: 20 7A DA
+    JSR ResetPlayerState  ; $C397: 20 7A DA
     JSR ResetEnemyStates  ; $C39A: 20 39 D5
     JSR ResetSpringStates  ; $C39D: 20 D4 D1
     JSR ResetFruitState  ; $C3A0: 20 5C D0
@@ -323,13 +323,13 @@ DelayBeforeRoundReveal:
 
 RevealRoundPlayer:
     LDA #$86  ; $C3D1: A9 86
-    JSR Func_B00_DFE8  ; $C3D3: 20 E8 DF
+    JSR SetPlayerOamTiles  ; $C3D3: 20 E8 DF
     LDA #$02  ; $C3D6: A9 02
     JSR BusyDelayUnits  ; $C3D8: 20 0C C6
     LDA BonusModeStep  ; $C3DB: A5 8F
     STA $CE  ; $C3DD: 85 CE
     LDA #$01  ; $C3DF: A9 01
-    STA $24  ; $C3E1: 85 24
+    STA PlayerJumpButtonLatch  ; $C3E1: 85 24
     LDA #$00  ; $C3E3: A9 00
     STA RoundComplete  ; $C3E5: 85 E5
     STA TriangleResumeBlocked  ; $C3E7: 85 3F
