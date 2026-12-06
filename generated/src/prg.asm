@@ -717,9 +717,12 @@ Loc_B00_C699:
 Func_B00_C69C:
     LDA #$01                     ; $C69C: A9 01
     JMP Func_B00_C6BA            ; $C69E: 4C BA C6
-; Dormant native helper retained as instructions during payload-history cleanup
-    LDA #$02
-    JMP $C6BA
+
+; Native score helper not referenced by the reconstructed static call graph
+AddTwoScoreUnitsUnused:
+    LDA #$02  ; $C6A1: A9 02
+    JMP Func_B00_C6BA  ; $C6A3: 4C BA C6
+
 Func_B00_C6A6:
     LDA #$05                     ; $C6A6: A9 05
     JMP Func_B00_C6BA            ; $C6A8: 4C BA C6
@@ -727,9 +730,12 @@ Func_B00_C6A6:
 Func_B00_C6AB:
     LDA #$08                     ; $C6AB: A9 08
     JMP Func_B00_C6BA            ; $C6AD: 4C BA C6
-; Dormant native helper retained as instructions during payload-history cleanup
-    LDA #$10
-    JMP $C6BA
+
+; Native score helper not referenced by the reconstructed static call graph
+AddSixteenScoreUnitsUnused:
+    LDA #$10  ; $C6B0: A9 10
+    JMP Func_B00_C6BA  ; $C6B2: 4C BA C6
+
 Func_B00_C6B5:
     LDA $21                      ; $C6B5: A5 21
     JMP Func_B00_C6BA            ; $C6B7: 4C BA C6
@@ -4661,28 +4667,35 @@ Loc_B00_E1D1:
     PLA                          ; $E1D5: 68
     PLA                          ; $E1D6: 68
     RTS                          ; $E1D7: 60
-; Dormant native helper retained as instructions during payload-history cleanup
-    LDX $20
-    CPX #$01
-    BNE *+4
-    LDX #$00
-    INX
-    STX $20
-    LDA #$01
-    STA $9F
-    JSR $E975
-    JMP $E2B1
-; Dormant native helper retained as instructions during payload-history cleanup
-    LDX $20
-    CPX #$01
-    BNE *+4
-    LDX #$02
-    DEX
-    STX $20
-    LDA #$01
-    STA $9F
-    JSR $E975
-    JMP $E2B1
+
+; These two native helpers are absent from the eight-entry DESIGN button table
+; Keep the exact special case for stage index 1; do not infer a generic wrap rule
+DesignIncrementStageUnused:
+    LDX $20  ; $E1D8: A6 20
+    CPX #$01  ; $E1DA: E0 01
+    BNE DesignIncrementStageStore  ; $E1DC: D0 02
+    LDX #$00  ; $E1DE: A2 00
+DesignIncrementStageStore:
+    INX  ; $E1E0: E8
+    STX $20  ; $E1E1: 86 20
+    LDA #$01  ; $E1E3: A9 01
+    STA $9F  ; $E1E5: 85 9F
+    JSR Func_B00_E975  ; $E1E7: 20 75 E9
+    JMP Loc_B00_E2B1  ; $E1EA: 4C B1 E2
+
+DesignDecrementStageUnused:
+    LDX $20  ; $E1ED: A6 20
+    CPX #$01  ; $E1EF: E0 01
+    BNE DesignDecrementStageStore  ; $E1F1: D0 02
+    LDX #$02  ; $E1F3: A2 02
+DesignDecrementStageStore:
+    DEX  ; $E1F5: CA
+    STX $20  ; $E1F6: 86 20
+    LDA #$01  ; $E1F8: A9 01
+    STA $9F  ; $E1FA: 85 9F
+    JSR Func_B00_E975  ; $E1FC: 20 75 E9
+    JMP Loc_B00_E2B1  ; $E1FF: 4C B1 E2
+
 Func_B00_E202:
     JSR Func_B00_E975            ; $E202: 20 75 E9
     LDX #$00                     ; $E205: A2 00
@@ -6421,10 +6434,13 @@ Loc_B00_EFD8:
     LDA #$10                     ; $EFDD: A9 10
     STA a:PPUCTRL                  ; $EFDF: 8D 00 20
     RTS                          ; $EFE2: 60
-; Dormant native helper retained as instructions during payload-history cleanup
-    LDA #$00
-    STA $34
-    RTS
+
+; Counterpart of the pulse-2 stop below; no static caller has been identified
+StopPulse1StreamUnused:
+    LDA #$00  ; $EFE3: A9 00
+    STA $34  ; $EFE5: 85 34
+    RTS  ; $EFE7: 60
+
 Func_B00_EFE8:
     LDA #$00                     ; $EFE8: A9 00
     STA $38                      ; $EFEA: 85 38
