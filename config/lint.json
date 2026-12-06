@@ -1,0 +1,17 @@
+{
+  "schema": "retrolarium.lint",
+  "schema_version": 1,
+  "assembly": {
+    "dialect": "ca65",
+    "paths": [
+      "generated"
+    ],
+    "label_length": true
+  },
+  "text": {
+    "json": "valid",
+    "skip": [
+      "generated/assets"
+    ]
+  }
+}

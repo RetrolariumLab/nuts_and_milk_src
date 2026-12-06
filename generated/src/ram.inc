@@ -145,3 +145,16 @@ FruitStates = $90
 ; PlayerJumpButtonLatch is released by gameplay input handling; $25 is another preserved input byte with unqualified button semantics
 PlayerJumpButtonLatch = $24
 InputLatch25 = $25
+
+; Reused role aliases; these addresses are not independent persistent variables
+TitleIdleCounterHi = $A3
+TitleIdleCounterMid = $A4
+TitleIdleCounterLo = $A5
+PlayerPoseTimer = TitleIdleCounterHi
+LandingContactCountdown = DesignReplacedCell
+RowMarkerCounts = FruitStates
+EnemySpawnYX = $C6
+EnemyRouteSavedX = $C0
+EnemyRouteSavedY = $C1
+EnemyPreviousX = $C2
+EnemyPreviousY = $C3

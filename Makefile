@@ -2,9 +2,9 @@ RLTOOL ?= rltool
 REVISION ?= jp
 PROJECT ?= .retrolarium/$(REVISION)/nuts-milk-$(REVISION).rlj
 
-.PHONY: help split prepare validate build verify verify-revisions studio-check format format-check
+.PHONY: help split prepare validate build verify verify-revisions studio-check lint format format-check
 help:
-	@echo "split / prepare / validate / build / verify / verify-revisions / studio-check / format / format-check"
+	@echo "split / prepare / validate / build / verify / verify-revisions / studio-check / lint / format / format-check"
 	@echo "Only Japan is declared. Supply nuts-milk-j.nes; missing input fails."
 
 split:
@@ -29,8 +29,11 @@ verify-revisions:
 studio-check:
 	$(RLTOOL) studio check nuts_milk.rlj --revision $(REVISION)
 
+lint:
+	$(RLTOOL) lint
+
 format:
-	$(RLTOOL) format
+	$(RLTOOL) lint --fix
 
 format-check:
-	$(RLTOOL) format --check
+	$(RLTOOL) lint

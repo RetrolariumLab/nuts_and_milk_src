@@ -99,7 +99,7 @@ UnclassifiedPrgTail:
     .incbin "assets/reserved-prg-tail.bin"
 
 IrqReturn:
-    RTI  ; $FFF9: 40
+    RTI
 NmiVector:
     .addr NmiInterrupt
 
