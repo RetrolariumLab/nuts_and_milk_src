@@ -119,8 +119,8 @@ GetCurrentBonusModeStep:
     RTS  ; $C268: 60
 
 RenderHudValues:
-    JSR Func_B00_E544  ; $C269: 20 44 E5
-    JSR Func_B00_E579  ; $C26C: 20 79 E5
+    JSR RenderLivesTimerAndStage  ; $C269: 20 44 E5
+    JSR RenderPlayerAndHighScores  ; $C26C: 20 79 E5
     RTS  ; $C26F: 60
 
 PublishHudValues:
@@ -274,7 +274,7 @@ SetRoundTimer:
     JSR GetCurrentBonusModeStep  ; $C369: 20 62 C2
     STA BonusModeStep  ; $C36C: 85 8F
     JSR LoadCurrentStageCells  ; $C36E: 20 75 E9
-    JSR Func_B00_E3CD  ; $C371: 20 CD E3
+    JSR DrawStageAndHud  ; $C371: 20 CD E3
     LDA $0F  ; $C374: A5 0F
     BEQ InitializeRoundActors  ; $C376: F0 1F
     JSR ClearNametableTiles  ; $C378: 20 4D EF

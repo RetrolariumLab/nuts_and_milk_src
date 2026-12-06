@@ -191,7 +191,7 @@ AdvanceDecimalPlace:
     TAY  ; $C7AF: A8
     PLA  ; $C7B0: 68
     TAX  ; $C7B1: AA
-    JSR Func_B00_E953  ; $C7B2: 20 53 E9
+    JSR ComputePpuTileAddress  ; $C7B2: 20 53 E9
     LDA $00  ; $C7B5: A5 00
     STA $02  ; $C7B7: 85 02
     LDA $01  ; $C7B9: A5 01

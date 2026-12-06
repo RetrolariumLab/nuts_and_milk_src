@@ -114,7 +114,7 @@ ReadExtraLifeLayout:
 DrawExtraLifeArtPair:
     LDX $40  ; $C8AE: A6 40
     LDY $42  ; $C8B0: A4 42
-    JSR Func_B00_E953  ; $C8B2: 20 53 E9
+    JSR ComputePpuTileAddress  ; $C8B2: 20 53 E9
     LDA $00  ; $C8B5: A5 00
     STA $02  ; $C8B7: 85 02
     LDA $01  ; $C8B9: A5 01
@@ -134,7 +134,7 @@ DrawExtraLifeArtPair:
     LDX $40  ; $C8D5: A6 40
     LDY $42  ; $C8D7: A4 42
     INY  ; $C8D9: C8
-    JSR Func_B00_E953  ; $C8DA: 20 53 E9
+    JSR ComputePpuTileAddress  ; $C8DA: 20 53 E9
     LDA $00  ; $C8DD: A5 00
     STA $02  ; $C8DF: 85 02
     LDA $01  ; $C8E1: A5 01

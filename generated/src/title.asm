@@ -191,7 +191,7 @@ ConfirmTitleSelection:
     RTS  ; $EDC0: 60
 
 EnterNativeDesign:
-    JSR Func_B00_E135  ; $EDC1: 20 35 E1
+    JSR RunNativeDesign  ; $EDC1: 20 35 E1
     JMP ShowTitleMenu  ; $EDC4: 4C 73 EC
 
 DrawTitleCursor:

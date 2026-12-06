@@ -92,3 +92,18 @@ TitleCursorY = $2F
 ; Pause temporarily stores the OAM page over the DESIGN encoder scratch page
 PauseOamBackup = DesignRecordBuffer
 OamBuffer = $0700
+
+; WorkPosition is pixel scratch in collision queries, cell coordinates after conversion and in DESIGN
+WorkPositionX = $28
+WorkPositionY = $29
+DesignBrushCode = $2A
+StageEnemyCount = $2B
+StageFruitCount = $2C
+StageSpringCount = $2D
+StagePlayerCount = $2E
+DesignMode = $8E
+DesignActionLatch = $9E
+DesignClearLatch = $9F
+
+; $9D is reused as a helicopter countdown outside native DESIGN
+DesignReplacedCell = $9D

@@ -53,7 +53,7 @@ WaitGameplayNmi:
     BNE WaitGameplayNmi  ; $C521: D0 FC
     LDX RoundComplete  ; $C523: A6 E5
     DEX  ; $C525: CA
-    CPX $2B  ; $C526: E4 2B
+    CPX StageEnemyCount  ; $C526: E4 2B
     BNE ProcessFrameControls  ; $C528: D0 03
     JMP FinishCurrentRound  ; $C52A: 4C 77 C2
 
