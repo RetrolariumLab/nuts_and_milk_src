@@ -25,12 +25,12 @@ Func_B00_C1AB:
     JSR SilenceAllAudio            ; $C1BF: 20 1B F3
     LDA #$01                     ; $C1C2: A9 01
     STA CurrentStage                      ; $C1C4: 85 20
-    JSR Func_B00_E984            ; $C1C6: 20 84 E9
+    JSR DecodeStageRecord            ; $C1C6: 20 84 E9
     LDX #$00                     ; $C1C9: A2 00
 
 Loc_B00_C1CB:
-    LDA a:$0600,X                ; $C1CB: BD 00 06
-    STA a:$0500,X                ; $C1CE: 9D 00 05
+    LDA a:StageCellBuffer,X                ; $C1CB: BD 00 06
+    STA a:DesignStageBuffer,X                ; $C1CE: 9D 00 05
     INX                          ; $C1D1: E8
     BNE Loc_B00_C1CB             ; $C1D2: D0 F7
     LDA #$00                     ; $C1D4: A9 00
@@ -282,7 +282,7 @@ Loc_B00_C353:
     JSR Func_B00_C60C            ; $C366: 20 0C C6
     JSR Func_B00_C262            ; $C369: 20 62 C2
     STA BonusModeStep                      ; $C36C: 85 8F
-    JSR Func_B00_E975            ; $C36E: 20 75 E9
+    JSR LoadCurrentStageCells            ; $C36E: 20 75 E9
     JSR Func_B00_E3CD            ; $C371: 20 CD E3
     LDA $0F                      ; $C374: A5 0F
     BEQ Loc_B00_C397             ; $C376: F0 1F
@@ -522,7 +522,7 @@ Loc_B00_C579:
 
 Loc_B00_C58A:
     LDA a:$0700,X                ; $C58A: BD 00 07
-    STA a:$0400,X                ; $C58D: 9D 00 04
+    STA a:DesignRecordBuffer,X                ; $C58D: 9D 00 04
     INX                          ; $C590: E8
     BNE Loc_B00_C58A             ; $C591: D0 F7
     LDX #$00                     ; $C593: A2 00
@@ -545,7 +545,7 @@ Loc_B00_C5A3:
     LDX #$00                     ; $C5A9: A2 00
 
 Loc_B00_C5AB:
-    LDA a:$0400,X                ; $C5AB: BD 00 04
+    LDA a:DesignRecordBuffer,X                ; $C5AB: BD 00 04
     STA a:$0700,X                ; $C5AE: 9D 00 07
     INX                          ; $C5B1: E8
     BNE Loc_B00_C5AB             ; $C5B2: D0 F7
@@ -2025,7 +2025,7 @@ Func_B00_D03E:
     LDX #$00                     ; $D03E: A2 00
 
 Loc_B00_D040:
-    LDA a:$0600,X                ; $D040: BD 00 06
+    LDA a:StageCellBuffer,X                ; $D040: BD 00 06
     CMP #$05                     ; $D043: C9 05
     BEQ Loc_B00_D053             ; $D045: F0 0C
     CMP #$06                     ; $D047: C9 06
@@ -2037,7 +2037,7 @@ Loc_B00_D040:
 
 Loc_B00_D053:
     LDA #$00                     ; $D053: A9 00
-    STA a:$0600,X                ; $D055: 9D 00 06
+    STA a:StageCellBuffer,X                ; $D055: 9D 00 06
 
 Loc_B00_D058:
     INX                          ; $D058: E8
@@ -4594,13 +4594,13 @@ Loc_B00_E137:
     LDA #$00                     ; $E156: A9 00
     STA $2A                      ; $E158: 85 2A
     JSR ClearNametableTiles            ; $E15A: 20 4D EF
-    JSR Func_B00_E975            ; $E15D: 20 75 E9
+    JSR LoadCurrentStageCells            ; $E15D: 20 75 E9
     JSR Func_B00_E3CD            ; $E160: 20 CD E3
     JSR Func_B00_E30F            ; $E163: 20 0F E3
     JSR Func_B00_E241            ; $E166: 20 41 E2
 
 Loc_B00_E169:
-    JSR Func_B00_E975            ; $E169: 20 75 E9
+    JSR LoadCurrentStageCells            ; $E169: 20 75 E9
     JSR Func_B00_E382            ; $E16C: 20 82 E3
     LDA $9E                      ; $E16F: A5 9E
     BNE Loc_B00_E1AE             ; $E171: D0 3B
@@ -4680,7 +4680,7 @@ DesignIncrementStageStore:
     STX CurrentStage  ; $E1E1: 86 20
     LDA #$01  ; $E1E3: A9 01
     STA $9F  ; $E1E5: 85 9F
-    JSR Func_B00_E975  ; $E1E7: 20 75 E9
+    JSR LoadCurrentStageCells  ; $E1E7: 20 75 E9
     JMP Loc_B00_E2B1  ; $E1EA: 4C B1 E2
 
 DesignDecrementStageUnused:
@@ -4693,16 +4693,16 @@ DesignDecrementStageStore:
     STX CurrentStage  ; $E1F6: 86 20
     LDA #$01  ; $E1F8: A9 01
     STA $9F  ; $E1FA: 85 9F
-    JSR Func_B00_E975  ; $E1FC: 20 75 E9
+    JSR LoadCurrentStageCells  ; $E1FC: 20 75 E9
     JMP Loc_B00_E2B1  ; $E1FF: 4C B1 E2
 
 Func_B00_E202:
-    JSR Func_B00_E975            ; $E202: 20 75 E9
+    JSR LoadCurrentStageCells            ; $E202: 20 75 E9
     LDX #$00                     ; $E205: A2 00
     TXA                          ; $E207: 8A
 
 Loc_B00_E208:
-    STA a:$0600,X                ; $E208: 9D 00 06
+    STA a:StageCellBuffer,X                ; $E208: 9D 00 06
     INX                          ; $E20B: E8
     BNE Loc_B00_E208             ; $E20C: D0 FA
     LDA #$01                     ; $E20E: A9 01
@@ -4801,7 +4801,7 @@ Func_B00_E29C:
     RTS                          ; $E29C: 60
 
 Loc_B00_E29D:
-    JSR Func_B00_E975            ; $E29D: 20 75 E9
+    JSR LoadCurrentStageCells            ; $E29D: 20 75 E9
     JSR Func_B00_E36D            ; $E2A0: 20 6D E3
     LDY #$00                     ; $E2A3: A0 00
     LDA ($00),Y                  ; $E2A5: B1 00
@@ -4824,7 +4824,7 @@ Loc_B00_E2B1:
 
 Loc_B00_E2CA:
     JSR Func_B00_E3CD            ; $E2CA: 20 CD E3
-    JSR Func_B00_EA13            ; $E2CD: 20 13 EA
+    JSR SaveDesignStage            ; $E2CD: 20 13 EA
     JSR Func_B00_E29C            ; $E2D0: 20 9C E2
     JSR Func_B00_C270            ; $E2D3: 20 70 C2
     RTS                          ; $E2D6: 60
@@ -5127,11 +5127,11 @@ Func_B00_E5B3:
     LDX #$00                     ; $E5B3: A2 00
 
 Loc_B00_E5B5:
-    LDA a:$0600,X                ; $E5B5: BD 00 06
+    LDA a:StageCellBuffer,X                ; $E5B5: BD 00 06
     CMP #$0A                     ; $E5B8: C9 0A
     BCC Loc_B00_E5C1             ; $E5BA: 90 05
     LDA #$00                     ; $E5BC: A9 00
-    STA a:$0600,X                ; $E5BE: 9D 00 06
+    STA a:StageCellBuffer,X                ; $E5BE: 9D 00 06
 
 Loc_B00_E5C1:
     INX                          ; $E5C1: E8
@@ -5636,397 +5636,8 @@ Func_B00_E953:
     STA $01                      ; $E972: 85 01
     RTS                          ; $E974: 60
 
-Func_B00_E975:
-    LDX CurrentStage                      ; $E975: A6 20
-    DEX                          ; $E977: CA
-    BNE Func_B00_E984            ; $E978: D0 0A
-
-Loc_B00_E97A:
-    LDA a:$0500,X                ; $E97A: BD 00 05
-    STA a:$0600,X                ; $E97D: 9D 00 06
-    INX                          ; $E980: E8
-    BNE Loc_B00_E97A             ; $E981: D0 F7
-    RTS                          ; $E983: 60
-
-; Level record reader: $20 selects one sequential 16x11 record from PRG $F600. Header positions at offsets 1..11 overlay marker codes on the RLE terrain.
-Func_B00_E984:
-    JSR Func_B00_EBB9            ; $E984: 20 B9 EB
-    LDX #$00                     ; $E987: A2 00
-    LDY #$B0                     ; $E989: A0 B0
-    STY $05                      ; $E98B: 84 05
-    LDY #$0D                     ; $E98D: A0 0D
-    STY $04                      ; $E98F: 84 04
-
-Loc_B00_E991:
-    LDY $04                      ; $E991: A4 04
-    LDA ($00),Y                  ; $E993: B1 00
-    STA $08                      ; $E995: 85 08
-    INC $04                      ; $E997: E6 04
-
-Loc_B00_E999:
-    LDA #$00                     ; $E999: A9 00
-    STA $07                      ; $E99B: 85 07
-    STA $06                      ; $E99D: 85 06
-    LSR $08                      ; $E99F: 46 08
-    ROR $06                      ; $E9A1: 66 06
-    LSR $08                      ; $E9A3: 46 08
-    ROL $06                      ; $E9A5: 26 06
-    ROL $06                      ; $E9A7: 26 06
-    LSR $08                      ; $E9A9: 46 08
-    ROR $07                      ; $E9AB: 66 07
-    LSR $08                      ; $E9AD: 46 08
-    ROL $07                      ; $E9AF: 26 07
-    ROL $07                      ; $E9B1: 26 07
-    INC $07                      ; $E9B3: E6 07
-
-Loc_B00_E9B5:
-    DEC $05                      ; $E9B5: C6 05
-    LDY $05                      ; $E9B7: A4 05
-    LDA $06                      ; $E9B9: A5 06
-    STA a:$0650,Y                ; $E9BB: 99 50 06
-    TYA                          ; $E9BE: 98
-    BEQ Loc_B00_E9CD             ; $E9BF: F0 0C
-    DEC $07                      ; $E9C1: C6 07
-    BNE Loc_B00_E9B5             ; $E9C3: D0 F0
-    INX                          ; $E9C5: E8
-    TXA                          ; $E9C6: 8A
-    AND #$01                     ; $E9C7: 29 01
-    BEQ Loc_B00_E991             ; $E9C9: F0 C6
-    BNE Loc_B00_E999             ; $E9CB: D0 CC
-
-Loc_B00_E9CD:
-    LDY #$01                     ; $E9CD: A0 01
-    STY $04                      ; $E9CF: 84 04
-    LDA #$00                     ; $E9D1: A9 00
-    STA $05                      ; $E9D3: 85 05
-    LDA #$09                     ; $E9D5: A9 09
-    STA $08                      ; $E9D7: 85 08
-    LDX #$01                     ; $E9D9: A2 01
-    JSR Func_B00_E9F8            ; $E9DB: 20 F8 E9
-    DEC $08                      ; $E9DE: C6 08
-    LDX #$03                     ; $E9E0: A2 03
-    JSR Func_B00_E9F8            ; $E9E2: 20 F8 E9
-    DEC $08                      ; $E9E5: C6 08
-    LDX #$02                     ; $E9E7: A2 02
-    JSR Func_B00_E9F8            ; $E9E9: 20 F8 E9
-    DEC $08                      ; $E9EC: C6 08
-    DEC $08                      ; $E9EE: C6 08
-    LDY #$0C                     ; $E9F0: A0 0C
-    LDA ($00),Y                  ; $E9F2: B1 00
-    STA $05                      ; $E9F4: 85 05
-    LDX #$05                     ; $E9F6: A2 05
-
-Func_B00_E9F8:
-    LDY $04                      ; $E9F8: A4 04
-    LDA ($00),Y                  ; $E9FA: B1 00
-    TAY                          ; $E9FC: A8
-    INY                          ; $E9FD: C8
-    BNE Loc_B00_EA06             ; $E9FE: D0 06
-
-Loc_B00_EA00:
-    INC $04                      ; $EA00: E6 04
-    DEX                          ; $EA02: CA
-    BNE Func_B00_E9F8            ; $EA03: D0 F3
-    RTS                          ; $EA05: 60
-
-Loc_B00_EA06:
-    DEY                          ; $EA06: 88
-    LDA $08                      ; $EA07: A5 08
-    ROL $05                      ; $EA09: 26 05
-    ADC #$00                     ; $EA0B: 69 00
-    STA a:$0650,Y                ; $EA0D: 99 50 06
-    JMP Loc_B00_EA00             ; $EA10: 4C 00 EA
-
-Func_B00_EA13:
-    LDX CurrentStage                      ; $EA13: A6 20
-    DEX                          ; $EA15: CA
-    BNE Loc_B00_EA22             ; $EA16: D0 0A
-
-Loc_B00_EA18:
-    LDA a:$0600,X                ; $EA18: BD 00 06
-    STA a:$0500,X                ; $EA1B: 9D 00 05
-    INX                          ; $EA1E: E8
-    BNE Loc_B00_EA18             ; $EA1F: D0 F7
-    RTS                          ; $EA21: 60
-
-Loc_B00_EA22:
-    LDY #$01                     ; $EA22: A0 01
-    LDA #$09                     ; $EA24: A9 09
-    LDX #$01                     ; $EA26: A2 01
-    JSR Func_B00_EB92            ; $EA28: 20 92 EB
-    LDA #$08                     ; $EA2B: A9 08
-    LDX #$03                     ; $EA2D: A2 03
-    JSR Func_B00_EB92            ; $EA2F: 20 92 EB
-    LDA #$07                     ; $EA32: A9 07
-    LDX #$02                     ; $EA34: A2 02
-    JSR Func_B00_EB92            ; $EA36: 20 92 EB
-    LDA #$B0                     ; $EA39: A9 B0
-    STA $05                      ; $EA3B: 85 05
-    LDA #$06                     ; $EA3D: A9 06
-    STA $06                      ; $EA3F: 85 06
-    LDA #$80                     ; $EA41: A9 80
-    STA $07                      ; $EA43: 85 07
-    LDA #$00                     ; $EA45: A9 00
-    STA a:$040C                  ; $EA47: 8D 0C 04
-    LDX #$05                     ; $EA4A: A2 05
-
-Loc_B00_EA4C:
-    LDA $06                      ; $EA4C: A5 06
-    JSR Func_B00_EB8A            ; $EA4E: 20 8A EB
-    BCS Loc_B00_EA66             ; $EA51: B0 13
-    STA a:$0400,Y                ; $EA53: 99 00 04
-    INY                          ; $EA56: C8
-    LDA $07                      ; $EA57: A5 07
-    ORA a:$040C                  ; $EA59: 0D 0C 04
-    STA a:$040C                  ; $EA5C: 8D 0C 04
-    LSR $07                      ; $EA5F: 46 07
-    DEX                          ; $EA61: CA
-    BNE Loc_B00_EA4C             ; $EA62: D0 E8
-    BEQ Loc_B00_EA7F             ; $EA64: F0 19
-
-Loc_B00_EA66:
-    LDA #$B0                     ; $EA66: A9 B0
-    STA $05                      ; $EA68: 85 05
-    LDA #$00                     ; $EA6A: A9 00
-    STA $07                      ; $EA6C: 85 07
-    DEC $06                      ; $EA6E: C6 06
-    LDA $06                      ; $EA70: A5 06
-    CMP #$04                     ; $EA72: C9 04
-    BNE Loc_B00_EA4C             ; $EA74: D0 D6
-
-Loc_B00_EA76:
-    LDA #$FF                     ; $EA76: A9 FF
-    STA a:$0400,Y                ; $EA78: 99 00 04
-    INY                          ; $EA7B: C8
-    DEX                          ; $EA7C: CA
-    BNE Loc_B00_EA76             ; $EA7D: D0 F7
-
-Loc_B00_EA7F:
-    INY                          ; $EA7F: C8
-    LDA #$00                     ; $EA80: A9 00
-    STA $06                      ; $EA82: 85 06
-    STA $08                      ; $EA84: 85 08
-    TAX                          ; $EA86: AA
-    LDA #$B0                     ; $EA87: A9 B0
-    STA $05                      ; $EA89: 85 05
-    STY $04                      ; $EA8B: 84 04
-    LDA #$00                     ; $EA8D: A9 00
-    STA $07                      ; $EA8F: 85 07
-
-Loc_B00_EA91:
-    DEC $05                      ; $EA91: C6 05
-    LDY $05                      ; $EA93: A4 05
-    LDA a:$0650,Y                ; $EA95: B9 50 06
-    TAY                          ; $EA98: A8
-    CMP #$04                     ; $EA99: C9 04
-    BCS Loc_B00_EAA5             ; $EA9B: B0 08
-    CMP $06                      ; $EA9D: C5 06
-    BEQ Loc_B00_EAA5             ; $EA9F: F0 04
-    INC $05                      ; $EAA1: E6 05
-    BNE Loc_B00_EAB3             ; $EAA3: D0 0E
-
-Loc_B00_EAA5:
-    INC $07                      ; $EAA5: E6 07
-    LDA $07                      ; $EAA7: A5 07
-    CMP #$04                     ; $EAA9: C9 04
-    BEQ Loc_B00_EABD             ; $EAAB: F0 10
-    LDY $05                      ; $EAAD: A4 05
-    BEQ Loc_B00_EABD             ; $EAAF: F0 0C
-    BNE Loc_B00_EA91             ; $EAB1: D0 DE
-
-Loc_B00_EAB3:
-    LDA $07                      ; $EAB3: A5 07
-    BNE Loc_B00_EABD             ; $EAB5: D0 06
-    STY $06                      ; $EAB7: 84 06
-    BEQ Loc_B00_EA91             ; $EAB9: F0 D6
-    INC $05                      ; $EABB: E6 05
-
-Loc_B00_EABD:
-    DEC $07                      ; $EABD: C6 07
-    LSR $06                      ; $EABF: 46 06
-    ROR $08                      ; $EAC1: 66 08
-    LSR $06                      ; $EAC3: 46 06
-    ROR $08                      ; $EAC5: 66 08
-    LSR $07                      ; $EAC7: 46 07
-    ROR $08                      ; $EAC9: 66 08
-    LSR $07                      ; $EACB: 46 07
-    ROR $08                      ; $EACD: 66 08
-    LDA #$00                     ; $EACF: A9 00
-    STA $07                      ; $EAD1: 85 07
-    INX                          ; $EAD3: E8
-    TXA                          ; $EAD4: 8A
-    AND #$01                     ; $EAD5: 29 01
-    BEQ Loc_B00_EADF             ; $EAD7: F0 06
-    LDY $05                      ; $EAD9: A4 05
-    BEQ Loc_B00_EABD             ; $EADB: F0 E0
-    BNE Loc_B00_EA91             ; $EADD: D0 B2
-
-Loc_B00_EADF:
-    LDY $04                      ; $EADF: A4 04
-    LDA $08                      ; $EAE1: A5 08
-    STA a:$0400,Y                ; $EAE3: 99 00 04
-    INC $04                      ; $EAE6: E6 04
-    LDY $05                      ; $EAE8: A4 05
-    BEQ Loc_B00_EAEE             ; $EAEA: F0 02
-    BNE Loc_B00_EA91             ; $EAEC: D0 A3
-
-Loc_B00_EAEE:
-    LDA $04                      ; $EAEE: A5 04
-    STA a:$0400                  ; $EAF0: 8D 00 04
-    JSR Func_B00_EBB9            ; $EAF3: 20 B9 EB
-    LDX #$00                     ; $EAF6: A2 00
-    LDA a:$0400                  ; $EAF8: AD 00 04
-    SEC                          ; $EAFB: 38
-    SBC ($00,X)                  ; $EAFC: E1 00
-    BEQ Loc_B00_EB79             ; $EAFE: F0 79
-    BCS Loc_B00_EB4B             ; $EB00: B0 49
-    STA $04                      ; $EB02: 85 04
-    LDA #$00                     ; $EB04: A9 00
-    SEC                          ; $EB06: 38
-    SBC $04                      ; $EB07: E5 04
-    STA $04                      ; $EB09: 85 04
-    LDA #$F8                     ; $EB0B: A9 F8
-    STA $02                      ; $EB0D: 85 02
-    LDA #$FF                     ; $EB0F: A9 FF
-    STA $03                      ; $EB11: 85 03
-    INC CurrentStage                      ; $EB13: E6 20
-    JSR Func_B00_EBB9            ; $EB15: 20 B9 EB
-    DEC CurrentStage                      ; $EB18: C6 20
-    LDA $00                      ; $EB1A: A5 00
-    SEC                          ; $EB1C: 38
-    SBC $04                      ; $EB1D: E5 04
-    STA $00                      ; $EB1F: 85 00
-    LDA $01                      ; $EB21: A5 01
-    SBC #$00                     ; $EB23: E9 00
-    STA $01                      ; $EB25: 85 01
-    LDY $04                      ; $EB27: A4 04
-    LDX #$00                     ; $EB29: A2 00
-    LDA $00                      ; $EB2B: A5 00
-    BNE Loc_B00_EB31             ; $EB2D: D0 02
-    DEC $01                      ; $EB2F: C6 01
-
-Loc_B00_EB31:
-    DEC $00                      ; $EB31: C6 00
-
-Loc_B00_EB33:
-    INC $00                      ; $EB33: E6 00
-    BNE Loc_B00_EB39             ; $EB35: D0 02
-    INC $01                      ; $EB37: E6 01
-
-Loc_B00_EB39:
-    LDA ($00),Y                  ; $EB39: B1 00
-    STA ($00,X)                  ; $EB3B: 81 00
-    LDA $01                      ; $EB3D: A5 01
-    CMP $03                      ; $EB3F: C5 03
-    BNE Loc_B00_EB33             ; $EB41: D0 F0
-    LDA $00                      ; $EB43: A5 00
-    CMP $02                      ; $EB45: C5 02
-    BNE Loc_B00_EB33             ; $EB47: D0 EA
-    BEQ Loc_B00_EB79             ; $EB49: F0 2E
-
-Loc_B00_EB4B:
-    STA $04                      ; $EB4B: 85 04
-    JSR Func_B00_EBB9            ; $EB4D: 20 B9 EB
-    LDA #$F8                     ; $EB50: A9 F8
-    SEC                          ; $EB52: 38
-    SBC $04                      ; $EB53: E5 04
-    STA $02                      ; $EB55: 85 02
-    LDA #$FF                     ; $EB57: A9 FF
-    SBC #$00                     ; $EB59: E9 00
-    STA $03                      ; $EB5B: 85 03
-    LDX #$00                     ; $EB5D: A2 00
-    LDY $04                      ; $EB5F: A4 04
-
-Loc_B00_EB61:
-    LDA ($02,X)                  ; $EB61: A1 02
-    STA ($02),Y                  ; $EB63: 91 02
-    LDA $02                      ; $EB65: A5 02
-    BNE Loc_B00_EB6B             ; $EB67: D0 02
-    DEC $03                      ; $EB69: C6 03
-
-Loc_B00_EB6B:
-    DEC $02                      ; $EB6B: C6 02
-    LDA $01                      ; $EB6D: A5 01
-    CMP $03                      ; $EB6F: C5 03
-    BNE Loc_B00_EB61             ; $EB71: D0 EE
-    LDA $00                      ; $EB73: A5 00
-    CMP $02                      ; $EB75: C5 02
-    BNE Loc_B00_EB61             ; $EB77: D0 E8
-
-Loc_B00_EB79:
-    JSR Func_B00_EBB9            ; $EB79: 20 B9 EB
-    LDY #$00                     ; $EB7C: A0 00
-
-Loc_B00_EB7E:
-    LDA a:$0400,Y                ; $EB7E: B9 00 04
-    STA ($00),Y                  ; $EB81: 91 00
-    INY                          ; $EB83: C8
-    CPY a:$0400                  ; $EB84: CC 00 04
-    BNE Loc_B00_EB7E             ; $EB87: D0 F5
-    RTS                          ; $EB89: 60
-
-Func_B00_EB8A:
-    STY $04                      ; $EB8A: 84 04
-    JSR Func_B00_EBA5            ; $EB8C: 20 A5 EB
-    LDY $04                      ; $EB8F: A4 04
-    RTS                          ; $EB91: 60
-
-Func_B00_EB92:
-    PHA                          ; $EB92: 48
-    LDA #$B0                     ; $EB93: A9 B0
-    STA $05                      ; $EB95: 85 05
-    PLA                          ; $EB97: 68
-
-Loc_B00_EB98:
-    PHA                          ; $EB98: 48
-    JSR Func_B00_EB8A            ; $EB99: 20 8A EB
-    STA a:$0400,Y                ; $EB9C: 99 00 04
-    INY                          ; $EB9F: C8
-    PLA                          ; $EBA0: 68
-    DEX                          ; $EBA1: CA
-    BNE Loc_B00_EB98             ; $EBA2: D0 F4
-    RTS                          ; $EBA4: 60
-
-Func_B00_EBA5:
-    LDY $05                      ; $EBA5: A4 05
-    BNE Loc_B00_EBAD             ; $EBA7: D0 04
-    LDA #$FF                     ; $EBA9: A9 FF
-    SEC                          ; $EBAB: 38
-    RTS                          ; $EBAC: 60
-
-Loc_B00_EBAD:
-    DEC $05                      ; $EBAD: C6 05
-    LDY $05                      ; $EBAF: A4 05
-    CMP a:$0650,Y                ; $EBB1: D9 50 06
-    BNE Func_B00_EBA5            ; $EBB4: D0 EF
-    TYA                          ; $EBB6: 98
-    CLC                          ; $EBB7: 18
-    RTS                          ; $EBB8: 60
-
-; Stage-selection path caps the one-based stage index at $32 (50 records). Level record pool starts at CPU $F600/file $3610; each record is size-prefixed, 13-byte header plus packed 4-bit RLE.
-Func_B00_EBB9:
-    LDY #$00                     ; $EBB9: A0 00
-    LDA #$00                     ; $EBBB: A9 00
-    STA $00                      ; $EBBD: 85 00
-    LDA #$F6                     ; $EBBF: A9 F6
-    STA $01                      ; $EBC1: 85 01
-    LDX CurrentStage                      ; $EBC3: A6 20
-
-Loc_B00_EBC5:
-    DEX                          ; $EBC5: CA
-    BNE Loc_B00_EBC9             ; $EBC6: D0 01
-    RTS                          ; $EBC8: 60
-
-Loc_B00_EBC9:
-    LDA ($00),Y                  ; $EBC9: B1 00
-    CLC                          ; $EBCB: 18
-    ADC $00                      ; $EBCC: 65 00
-    STA $00                      ; $EBCE: 85 00
-    BCC Loc_B00_EBD4             ; $EBD0: 90 02
-    INC $01                      ; $EBD2: E6 01
-
-Loc_B00_EBD4:
-    JMP Loc_B00_EBC5             ; $EBD4: 4C C5 EB
+.include "src/stage_codec.asm"
+.assert * = $EBD7, lderror, "Native stage codec span changed"
 
 .include "src/ppu_queue.asm"
 .assert * = $EC73, lderror, "Native ppu_queue span changed"

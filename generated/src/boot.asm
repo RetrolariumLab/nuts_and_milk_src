@@ -37,7 +37,7 @@ ClearZeroPageLoop:
 
 ClearRuntimePagesLoop:
     JSR ClearRuntimePagesAtX  ; $C0A4: 20 B0 C0
-    STA a:$0500,X  ; $C0A7: 9D 00 05
+    STA a:DesignStageBuffer,X  ; $C0A7: 9D 00 05
     INX  ; $C0AA: E8
     BNE ClearRuntimePagesLoop  ; $C0AB: D0 F7
     JMP Func_B00_C1AB  ; $C0AD: 4C AB C1
@@ -46,8 +46,8 @@ ClearRuntimePagesLoop:
 ClearRuntimePagesAtX:
     STA a:PpuQueueBuffer,X  ; $C0B0: 9D 00 02
     STA a:$0300,X  ; $C0B3: 9D 00 03
-    STA a:$0400,X  ; $C0B6: 9D 00 04
-    STA a:$0600,X  ; $C0B9: 9D 00 06
+    STA a:DesignRecordBuffer,X  ; $C0B6: 9D 00 04
+    STA a:StageCellBuffer,X  ; $C0B9: 9D 00 06
     STA a:$0700,X  ; $C0BC: 9D 00 07
     RTS  ; $C0BF: 60
 

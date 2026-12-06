@@ -44,3 +44,10 @@ TriangleActive = $3C
 TriangleFrameCounter = $3D
 InterleavedScoreMode = $3E
 TriangleResumeBlocked = $3F
+
+; Native working buffers; StageTerrain is the reversed 176-cell map at $0650
+; The first 80 bytes of StageCellBuffer are outside that 16x11 terrain window
+DesignRecordBuffer = $0400
+DesignStageBuffer = $0500
+StageCellBuffer = $0600
+StageTerrain = StageCellBuffer+$50
