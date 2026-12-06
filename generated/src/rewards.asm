@@ -50,7 +50,7 @@ EndingPackets:
 AwardExtraLife:
     LDA #$00  ; $C843: A9 00
     STA BonusModeStep  ; $C845: 85 8F
-    JSR Func_B00_C269  ; $C847: 20 69 C2
+    JSR RenderHudValues  ; $C847: 20 69 C2
     JSR Func_B00_CD21  ; $C84A: 20 21 CD
     JSR BeginPpuDrawing  ; $C84D: 20 6C EF
     LDA #$3F  ; $C850: A9 3F

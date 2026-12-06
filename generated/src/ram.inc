@@ -79,3 +79,16 @@ PlayerOneSpareLives = $BE
 PlayerTwoSpareLives = $BF
 SkipEndingPresentation = $CF
 DirectPpuDrawing = $E6
+
+; TitleVisitCycle wraps modulo four; hard mode also becomes active after clearing stage 50
+PlayerOneStage = $C4
+PlayerTwoStage = $C5
+RoundComplete = $E5
+PlayerOneHardMode = $E8
+PlayerTwoHardMode = $E9
+TitleVisitCycle = $EB
+TitleCursorY = $2F
+
+; Pause temporarily stores the OAM page over the DESIGN encoder scratch page
+PauseOamBackup = DesignRecordBuffer
+OamBuffer = $0700
