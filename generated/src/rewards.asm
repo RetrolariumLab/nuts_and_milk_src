@@ -25,10 +25,10 @@ ShowEndingPresentation:
     STA a:$072E  ; $C7F7: 8D 2E 07
     LDX #$7C  ; $C7FA: A2 7C
     LDY #$74  ; $C7FC: A0 74
-    JSR Func_B00_CD83  ; $C7FE: 20 83 CD
+    JSR DrawSingleRewardSprite  ; $C7FE: 20 83 CD
     LDX #$6C  ; $C801: A2 6C
     LDY #$70  ; $C803: A0 70
-    JSR Func_B00_CD4D  ; $C805: 20 4D CD
+    JSR DrawGoalMetasprite  ; $C805: 20 4D CD
     LDA #$01  ; $C808: A9 01
     JSR BusyDelayUnits  ; $C80A: 20 0C C6
     JSR EndPpuDrawing  ; $C80D: 20 76 EF
@@ -51,7 +51,7 @@ AwardExtraLife:
     LDA #$00  ; $C843: A9 00
     STA BonusModeStep  ; $C845: 85 8F
     JSR RenderHudValues  ; $C847: 20 69 C2
-    JSR Func_B00_CD21  ; $C84A: 20 21 CD
+    JSR PublishAndWaitNmi  ; $C84A: 20 21 CD
     JSR BeginPpuDrawing  ; $C84D: 20 6C EF
     LDA #$3F  ; $C850: A9 3F
     STA a:PPUADDR  ; $C852: 8D 06 20

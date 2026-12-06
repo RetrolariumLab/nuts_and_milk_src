@@ -143,25 +143,25 @@ WaitRoundTransitionNmi:
     LDA #$00  ; $C28A: A9 00
     STA BonusModeStep  ; $C28C: 85 8F
     JSR RenderHudValues  ; $C28E: 20 69 C2
-    JSR Func_B00_CD21  ; $C291: 20 21 CD
+    JSR PublishAndWaitNmi  ; $C291: 20 21 CD
     JSR GetCurrentBonusModeStep  ; $C294: 20 62 C2
     BNE DelayRoundClearPresentation  ; $C297: D0 29
-    JSR Func_B00_CCAF  ; $C299: 20 AF CC
+    JSR ShowCompletedGoalBanner  ; $C299: 20 AF CC
     JSR PublishPpuQueue  ; $C29C: 20 08 EC
     LDA #$20  ; $C29F: A9 20
-    JSR Func_B00_CD3D  ; $C2A1: 20 3D CD
+    JSR HideMetasprite  ; $C2A1: 20 3D CD
     LDA #$80  ; $C2A4: A9 80
-    JSR Func_B00_CD3D  ; $C2A6: 20 3D CD
-    JSR Func_B00_CE79  ; $C2A9: 20 79 CE
+    JSR HideMetasprite  ; $C2A6: 20 3D CD
+    JSR HideSingleRewardSprite  ; $C2A9: 20 79 CE
     LDY #$40  ; $C2AC: A0 40
     LDA #$20  ; $C2AE: A9 20
-    JSR Func_B00_D191  ; $C2B0: 20 91 D1
+    JSR SetMetaspriteY  ; $C2B0: 20 91 D1
     LDA #$08  ; $C2B3: A9 08
-    JSR Func_B00_D1A1  ; $C2B5: 20 A1 D1
+    JSR SetMetaspriteTiles  ; $C2B5: 20 A1 D1
     LDA #$01  ; $C2B8: A9 01
-    JSR Func_B00_D1B7  ; $C2BA: 20 B7 D1
+    JSR SetMetaspriteAttributes  ; $C2BA: 20 B7 D1
     LDA #$44  ; $C2BD: A9 44
-    JSR Func_B00_D1C4  ; $C2BF: 20 C4 D1
+    JSR SetMetaspriteX  ; $C2BF: 20 C4 D1
 
 DelayRoundClearPresentation:
     LDA #$0C  ; $C2C2: A9 0C
@@ -265,7 +265,7 @@ SetRoundTimer:
     LDA a:StageTimerUnits,X  ; $C353: BD 8C C4
     STA RoundTimerUnits  ; $C356: 85 21
     LDA #$00  ; $C358: A9 00
-    STA $E3  ; $C35A: 85 E3
+    STA RoundTimerPhase  ; $C35A: 85 E3
     STA ScreenShakePhase  ; $C35C: 85 CC
     JSR ShowBonusRoundIntro  ; $C35E: 20 10 C4
     JSR ClearNametableTiles  ; $C361: 20 4D EF
@@ -294,12 +294,12 @@ InitializeRoundActors:
     JSR Func_B00_DA7A  ; $C397: 20 7A DA
     JSR Func_B00_D539  ; $C39A: 20 39 D5
     JSR Func_B00_D1D4  ; $C39D: 20 D4 D1
-    JSR Func_B00_D05C  ; $C3A0: 20 5C D0
-    JSR Func_B00_CEBF  ; $C3A3: 20 BF CE
-    JSR Func_B00_CBA7  ; $C3A6: 20 A7 CB
-    JSR Func_B00_CAF0  ; $C3A9: 20 F0 CA
-    JSR Func_B00_C9A1  ; $C3AC: 20 A1 C9
-    JSR Func_B00_D03E  ; $C3AF: 20 3E D0
+    JSR ResetFruitState  ; $C3A0: 20 5C D0
+    JSR ResetBonusHazards  ; $C3A3: 20 BF CE
+    JSR ResetRoundGoal  ; $C3A6: 20 A7 CB
+    JSR ClearLandingContactSprite  ; $C3A9: 20 F0 CA
+    JSR ResetHelicopter  ; $C3AC: 20 A1 C9
+    JSR RemoveActiveTerrainMarkers  ; $C3AF: 20 3E D0
     LDA AttractMode  ; $C3B2: A5 A7
     BNE DelayBeforeRoundReveal  ; $C3B4: D0 16
     LDA RoundComplete  ; $C3B6: A5 E5

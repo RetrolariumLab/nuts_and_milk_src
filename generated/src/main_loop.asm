@@ -38,14 +38,14 @@ DispatchGameplayActors:
     JSR Func_B00_DAC9  ; $C4FB: 20 C9 DA
     JSR Func_B00_D55F  ; $C4FE: 20 5F D5
     JSR Func_B00_D1F3  ; $C501: 20 F3 D1
-    JSR Func_B00_D082  ; $C504: 20 82 D0
-    JSR Func_B00_CEEC  ; $C507: 20 EC CE
-    JSR Func_B00_C9AE  ; $C50A: 20 AE C9
-    JSR Func_B00_CBB9  ; $C50D: 20 B9 CB
-    JSR Func_B00_CD94  ; $C510: 20 94 CD
-    JSR Func_B00_CB6A  ; $C513: 20 6A CB
-    JSR Func_B00_D008  ; $C516: 20 08 D0
-    JSR Func_B00_CB5E  ; $C519: 20 5E CB
+    JSR UpdateAllFruit  ; $C504: 20 82 D0
+    JSR UpdateBonusHazards  ; $C507: 20 EC CE
+    JSR UpdateHelicopter  ; $C50A: 20 AE C9
+    JSR UpdateNormalRoundGoal  ; $C50D: 20 B9 CB
+    JSR UpdateBonusGoal  ; $C510: 20 94 CD
+    JSR UpdateRoundTimer  ; $C513: 20 6A CB
+    JSR UpdateTransientSpritePair  ; $C516: 20 08 D0
+    JSR UpdateLandingContactSprite  ; $C519: 20 5E CB
     JSR PublishHudValues  ; $C51C: 20 70 C2
 
 WaitGameplayNmi:

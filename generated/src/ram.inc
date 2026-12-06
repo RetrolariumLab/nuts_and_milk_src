@@ -105,5 +105,17 @@ DesignMode = $8E
 DesignActionLatch = $9E
 DesignClearLatch = $9F
 
-; $9D is reused as a helicopter countdown outside native DESIGN
+; $9D is reused as the landing-contact sprite countdown outside native DESIGN
 DesignReplacedCell = $9D
+
+; Helicopter state 0=waiting, 1=flying, 2=hit; its final byte is phase-dependent
+HelicopterState = $AC
+HelicopterDirection = $AD
+HelicopterMotionIndex = $AE
+HelicopterTimerOrFrame = $AF
+RoundTimerPhase = $E3
+CollectedFruitCount = $E4
+GoalState = $A8
+BonusGoalPhase = $A9
+GoalIndicatorPhase = $AA
+LandingContactActive = $9C
