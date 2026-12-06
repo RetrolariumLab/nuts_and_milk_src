@@ -171,10 +171,10 @@ ApplyScreenShakeScroll:
     STA a:PPUSCROLL  ; $C17A: 8D 05 20
 
 AdvanceAudioInNmi:
-    JSR Func_B00_F1A7  ; $C17D: 20 A7 F1
-    JSR Func_B00_F1F2  ; $C180: 20 F2 F1
-    JSR Func_B00_F23D  ; $C183: 20 3D F2
-    JSR Func_B00_F2A4  ; $C186: 20 A4 F2
+    JSR UpdatePulse1Stream  ; $C17D: 20 A7 F1
+    JSR UpdatePulse2Stream  ; $C180: 20 F2 F1
+    JSR UpdateTriangleStream  ; $C183: 20 3D F2
+    JSR UpdateDrowningNoise  ; $C186: 20 A4 F2
     LDA NmiSavedA  ; $C189: A5 1C
     LDX NmiSavedX  ; $C18B: A6 1D
     LDY NmiSavedY  ; $C18D: A4 1E

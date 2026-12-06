@@ -22,9 +22,9 @@ Func_B00_C1AB:
     LDA #$00                     ; $C1B7: A9 00
     STA a:PpuQueuePending                  ; $C1B9: 8D 00 02
     JSR HideAllSprites            ; $C1BC: 20 AA EF
-    JSR Func_B00_F31B            ; $C1BF: 20 1B F3
+    JSR SilenceAllAudio            ; $C1BF: 20 1B F3
     LDA #$01                     ; $C1C2: A9 01
-    STA $20                      ; $C1C4: 85 20
+    STA CurrentStage                      ; $C1C4: 85 20
     JSR Func_B00_E984            ; $C1C6: 20 84 E9
     LDX #$00                     ; $C1C9: A2 00
 
@@ -101,14 +101,14 @@ Loc_B00_C219:
     STA $E9                      ; $C238: 85 E9
     JSR Func_B00_EC73            ; $C23A: 20 73 EC
     LDA #$01                     ; $C23D: A9 01
-    LDX $A7                      ; $C23F: A6 A7
+    LDX AttractMode                      ; $C23F: A6 A7
     BEQ Loc_B00_C245             ; $C241: F0 02
     LDA #$0A                     ; $C243: A9 0A
 
 Loc_B00_C245:
     STA $C4                      ; $C245: 85 C4
     STA $C5                      ; $C247: 85 C5
-    STA $20                      ; $C249: 85 20
+    STA CurrentStage                      ; $C249: 85 20
     LDA #$02                     ; $C24B: A9 02
     STA $BE                      ; $C24D: 85 BE
     STA $BF                      ; $C24F: 85 BF
@@ -122,7 +122,7 @@ Loc_B00_C245:
     JMP Loc_B00_C30C             ; $C25F: 4C 0C C3
 
 Func_B00_C262:
-    LDX $20                      ; $C262: A6 20
+    LDX CurrentStage                      ; $C262: A6 20
     DEX                          ; $C264: CA
     LDA a:$C492,X                ; $C265: BD 92 C4
     RTS                          ; $C268: 60
@@ -150,7 +150,7 @@ Loc_B00_C283:
     BNE Loc_B00_C283             ; $C285: D0 FC
     JSR Func_B00_C6B5            ; $C287: 20 B5 C6
     LDA #$00                     ; $C28A: A9 00
-    STA $8F                      ; $C28C: 85 8F
+    STA BonusModeStep                      ; $C28C: 85 8F
     JSR Func_B00_C269            ; $C28E: 20 69 C2
     JSR Func_B00_CD21            ; $C291: 20 21 CD
     JSR Func_B00_C262            ; $C294: 20 62 C2
@@ -177,7 +177,7 @@ Loc_B00_C2C2:
     JSR Func_B00_C60C            ; $C2C4: 20 0C C6
 
 Loc_B00_C2C7:
-    LDA $34                      ; $C2C7: A5 34
+    LDA Pulse1Active                      ; $C2C7: A5 34
     BNE Loc_B00_C2C7             ; $C2C9: D0 FC
 
 Loc_B00_C2CB:
@@ -195,7 +195,7 @@ Loc_B00_C2CB:
 Loc_B00_C2E1:
     INX                          ; $C2E1: E8
     STX $C5                      ; $C2E2: 86 C5
-    STX $20                      ; $C2E4: 86 20
+    STX CurrentStage                      ; $C2E4: 86 20
     LDA $BF                      ; $C2E6: A5 BF
     STA $22                      ; $C2E8: 85 22
     JMP Loc_B00_C349             ; $C2EA: 4C 49 C3
@@ -212,7 +212,7 @@ Loc_B00_C2ED:
 Loc_B00_C2FC:
     INX                          ; $C2FC: E8
     STX $C4                      ; $C2FD: 86 C4
-    STX $20                      ; $C2FF: 86 20
+    STX CurrentStage                      ; $C2FF: 86 20
     LDA $BE                      ; $C301: A5 BE
     STA $22                      ; $C303: 85 22
     JMP Loc_B00_C349             ; $C305: 4C 49 C3
@@ -236,7 +236,7 @@ Loc_B00_C31E:
     LDA $BF                      ; $C31E: A5 BF
     STA $22                      ; $C320: 85 22
     LDA $C5                      ; $C322: A5 C5
-    STA $20                      ; $C324: 85 20
+    STA CurrentStage                      ; $C324: 85 20
     LDA #$01                     ; $C326: A9 01
     JMP Loc_B00_C339             ; $C328: 4C 39 C3
 
@@ -248,7 +248,7 @@ Loc_B00_C32F:
     LDA $BE                      ; $C32F: A5 BE
     STA $22                      ; $C331: 85 22
     LDA $C4                      ; $C333: A5 C4
-    STA $20                      ; $C335: 85 20
+    STA CurrentStage                      ; $C335: 85 20
     LDA #$00                     ; $C337: A9 00
 
 Loc_B00_C339:
@@ -260,11 +260,11 @@ Loc_B00_C341:
     LDA $BE                      ; $C341: A5 BE
     STA $22                      ; $C343: 85 22
     LDA $C4                      ; $C345: A5 C4
-    STA $20                      ; $C347: 85 20
+    STA CurrentStage                      ; $C347: 85 20
 
 Loc_B00_C349:
     LDX #$05                     ; $C349: A2 05
-    LDA $20                      ; $C34B: A5 20
+    LDA CurrentStage                      ; $C34B: A5 20
     CMP #$07                     ; $C34D: C9 07
     BCS Loc_B00_C353             ; $C34F: B0 02
     TAX                          ; $C351: AA
@@ -281,7 +281,7 @@ Loc_B00_C353:
     LDA #$01                     ; $C364: A9 01
     JSR Func_B00_C60C            ; $C366: 20 0C C6
     JSR Func_B00_C262            ; $C369: 20 62 C2
-    STA $8F                      ; $C36C: 85 8F
+    STA BonusModeStep                      ; $C36C: 85 8F
     JSR Func_B00_E975            ; $C36E: 20 75 E9
     JSR Func_B00_E3CD            ; $C371: 20 CD E3
     LDA $0F                      ; $C374: A5 0F
@@ -309,11 +309,11 @@ Loc_B00_C397:
     JSR Func_B00_CAF0            ; $C3A9: 20 F0 CA
     JSR Func_B00_C9A1            ; $C3AC: 20 A1 C9
     JSR Func_B00_D03E            ; $C3AF: 20 3E D0
-    LDA $A7                      ; $C3B2: A5 A7
+    LDA AttractMode                      ; $C3B2: A5 A7
     BNE Loc_B00_C3CC             ; $C3B4: D0 16
     LDA $E5                      ; $C3B6: A5 E5
     BEQ Loc_B00_C3C0             ; $C3B8: F0 06
-    LDA $8F                      ; $C3BA: A5 8F
+    LDA BonusModeStep                      ; $C3BA: A5 8F
     BNE Loc_B00_C3D1             ; $C3BC: D0 13
     BEQ Loc_B00_C3C4             ; $C3BE: F0 04
 
@@ -322,7 +322,7 @@ Loc_B00_C3C0:
     BEQ Loc_B00_C3CC             ; $C3C2: F0 08
 
 Loc_B00_C3C4:
-    JSR Func_B00_F163            ; $C3C4: 20 63 F1
+    JSR PlayRoundStartTheme            ; $C3C4: 20 63 F1
     LDA #$08                     ; $C3C7: A9 08
     JSR Func_B00_C60C            ; $C3C9: 20 0C C6
 
@@ -335,23 +335,23 @@ Loc_B00_C3D1:
     JSR Func_B00_DFE8            ; $C3D3: 20 E8 DF
     LDA #$02                     ; $C3D6: A9 02
     JSR Func_B00_C60C            ; $C3D8: 20 0C C6
-    LDA $8F                      ; $C3DB: A5 8F
+    LDA BonusModeStep                      ; $C3DB: A5 8F
     STA $CE                      ; $C3DD: 85 CE
     LDA #$01                     ; $C3DF: A9 01
     STA $24                      ; $C3E1: 85 24
     LDA #$00                     ; $C3E3: A9 00
     STA $E5                      ; $C3E5: 85 E5
-    STA $3F                      ; $C3E7: 85 3F
-    LDA $A7                      ; $C3E9: A5 A7
+    STA TriangleResumeBlocked                      ; $C3E7: 85 3F
+    LDA AttractMode                      ; $C3E9: A5 A7
     BNE Loc_B00_C3FD             ; $C3EB: D0 10
-    JSR Func_B00_F2DC            ; $C3ED: 20 DC F2
-    LDA $8F                      ; $C3F0: A5 8F
+    JSR InitGameplayAudio            ; $C3ED: 20 DC F2
+    LDA BonusModeStep                      ; $C3F0: A5 8F
     BNE Loc_B00_C3FA             ; $C3F2: D0 06
-    JSR Func_B00_F01B            ; $C3F4: 20 1B F0
+    JSR PlayStageTriangleTheme            ; $C3F4: 20 1B F0
     JMP Func_B00_C4C4            ; $C3F7: 4C C4 C4
 
 Loc_B00_C3FA:
-    JSR Func_B00_F039            ; $C3FA: 20 39 F0
+    JSR PlayBonusTriangleTheme            ; $C3FA: 20 39 F0
 
 Loc_B00_C3FD:
     JMP Func_B00_C4C4            ; $C3FD: 4C C4 C4
@@ -368,8 +368,8 @@ Func_B00_C410:
     STA $01                      ; $C424: 85 01
     JSR WritePpuPacketList            ; $C426: 20 28 EC
     JSR EndPpuDrawing            ; $C429: 20 76 EF
-    JSR Func_B00_F2D4            ; $C42C: 20 D4 F2
-    JSR Func_B00_F004            ; $C42F: 20 04 F0
+    JSR InitInterleavedScoreAudio            ; $C42C: 20 D4 F2
+    JSR PlayBonusIntroEffect            ; $C42F: 20 04 F0
     LDA #$07                     ; $C432: A9 07
     JSR Func_B00_C60C            ; $C434: 20 0C C6
 
@@ -409,7 +409,7 @@ Func_B00_C4C4:
     TXS                          ; $C4C6: 9A
     LDA #$01                     ; $C4C7: A9 01
     STA NmiFramePending                      ; $C4C9: 85 26
-    LDA $A7                      ; $C4CB: A5 A7
+    LDA AttractMode                      ; $C4CB: A5 A7
     BNE Loc_B00_C4F5             ; $C4CD: D0 26
     LDA Controller1Buttons                      ; $C4CF: A5 1A
     AND #$10                     ; $C4D1: 29 10
@@ -463,7 +463,7 @@ Loc_B00_C51F:
 Loc_B00_C52D:
     JSR Func_B00_C68C            ; $C52D: 20 8C C6
     JSR Func_B00_C549            ; $C530: 20 49 C5
-    LDA $A7                      ; $C533: A5 A7
+    LDA AttractMode                      ; $C533: A5 A7
     BEQ Loc_B00_C546             ; $C535: F0 0F
     LDA Controller1Buttons                      ; $C537: A5 1A
     AND #$10                     ; $C539: 29 10
@@ -479,10 +479,10 @@ Loc_B00_C546:
     JMP Func_B00_C4C4            ; $C546: 4C C4 C4
 
 Func_B00_C549:
-    LDA $A7                      ; $C549: A5 A7
+    LDA AttractMode                      ; $C549: A5 A7
     BNE Loc_B00_C55F             ; $C54B: D0 12
-    LDA $34                      ; $C54D: A5 34
-    ORA $38                      ; $C54F: 05 38
+    LDA Pulse1Active                      ; $C54D: A5 34
+    ORA Pulse2Active                      ; $C54F: 05 38
     BNE Loc_B00_C55F             ; $C551: D0 0C
     LDA Controller1Buttons                      ; $C553: A5 1A
     AND #$10                     ; $C555: 29 10
@@ -495,7 +495,7 @@ Loc_B00_C55F:
     RTS                          ; $C55F: 60
 
 Loc_B00_C560:
-    JSR Func_B00_F31B            ; $C560: 20 1B F3
+    JSR SilenceAllAudio            ; $C560: 20 1B F3
 
 Loc_B00_C563:
     LDA Controller1Buttons                      ; $C563: A5 1A
@@ -514,10 +514,10 @@ Loc_B00_C576:
 Loc_B00_C579:
     LDA $24                      ; $C579: A5 24
     BNE Loc_B00_C55F             ; $C57B: D0 E2
-    JSR Func_B00_F2D4            ; $C57D: 20 D4 F2
+    JSR InitInterleavedScoreAudio            ; $C57D: 20 D4 F2
     LDA #$07                     ; $C580: A9 07
     STA a:APUSTATUS                  ; $C582: 8D 15 40
-    JSR Func_B00_F08D            ; $C585: 20 8D F0
+    JSR PlayPauseEffect            ; $C585: 20 8D F0
     LDX #$00                     ; $C588: A2 00
 
 Loc_B00_C58A:
@@ -562,22 +562,22 @@ Loc_B00_C5B4:
     BEQ Loc_B00_C5DE             ; $C5C4: F0 18
 
 Loc_B00_C5C6:
-    JSR Func_B00_F08D            ; $C5C6: 20 8D F0
+    JSR PlayPauseEffect            ; $C5C6: 20 8D F0
     LDA #$05                     ; $C5C9: A9 05
     JSR Func_B00_C60C            ; $C5CB: 20 0C C6
-    JSR Func_B00_F2DC            ; $C5CE: 20 DC F2
+    JSR InitGameplayAudio            ; $C5CE: 20 DC F2
     LDA $E5                      ; $C5D1: A5 E5
     BNE Loc_B00_C5DD             ; $C5D3: D0 08
     LDA $57                      ; $C5D5: A5 57
     BNE Loc_B00_C5DD             ; $C5D7: D0 04
     LDA #$01                     ; $C5D9: A9 01
-    STA $3C                      ; $C5DB: 85 3C
+    STA TriangleActive                      ; $C5DB: 85 3C
 
 Loc_B00_C5DD:
     RTS                          ; $C5DD: 60
 
 Loc_B00_C5DE:
-    JSR Func_B00_F31B            ; $C5DE: 20 1B F3
+    JSR SilenceAllAudio            ; $C5DE: 20 1B F3
     JSR HideAllSprites            ; $C5E1: 20 AA EF
     JSR ClearNametableTiles            ; $C5E4: 20 4D EF
     JSR BeginPpuDrawing            ; $C5E7: 20 6C EF
@@ -619,7 +619,7 @@ Loc_B00_C619:
     RTS                          ; $C61F: 60
 
 Func_B00_C620:
-    LDA $A7                      ; $C620: A5 A7
+    LDA AttractMode                      ; $C620: A5 A7
     BEQ Loc_B00_C641             ; $C622: F0 1D
     TYA                          ; $C624: 98
     PHA                          ; $C625: 48
@@ -742,7 +742,7 @@ Func_B00_C6B5:
 
 Func_B00_C6BA:
     STA $A6                      ; $C6BA: 85 A6
-    LDA $A7                      ; $C6BC: A5 A7
+    LDA AttractMode                      ; $C6BC: A5 A7
     BNE Loc_B00_C6E4             ; $C6BE: D0 24
     LDA $E1                      ; $C6C0: A5 E1
     BEQ Loc_B00_C6D4             ; $C6C2: F0 10
@@ -939,11 +939,11 @@ Func_B00_C7C8:
     LDA #$01                     ; $C808: A9 01
     JSR Func_B00_C60C            ; $C80A: 20 0C C6
     JSR EndPpuDrawing            ; $C80D: 20 76 EF
-    JSR Func_B00_F2D4            ; $C810: 20 D4 F2
-    JSR Func_B00_F046            ; $C813: 20 46 F0
+    JSR InitInterleavedScoreAudio            ; $C810: 20 D4 F2
+    JSR PlayTitleOrEndingTheme            ; $C813: 20 46 F0
 
 Loc_B00_C816:
-    LDA $34                      ; $C816: A5 34
+    LDA Pulse1Active                      ; $C816: A5 34
     BNE Loc_B00_C816             ; $C818: D0 FC
     LDA #$04                     ; $C81A: A9 04
     JSR Func_B00_C60C            ; $C81C: 20 0C C6
@@ -954,7 +954,7 @@ Loc_B00_C822:
     .incbin "assets/ending-packets.bin", $0000, $0020
 Func_B00_C843:
     LDA #$00                     ; $C843: A9 00
-    STA $8F                      ; $C845: 85 8F
+    STA BonusModeStep                      ; $C845: 85 8F
     JSR Func_B00_C269            ; $C847: 20 69 C2
     JSR Func_B00_CD21            ; $C84A: 20 21 CD
     JSR BeginPpuDrawing            ; $C84D: 20 6C EF
@@ -966,7 +966,7 @@ Func_B00_C843:
     STA $44                      ; $C85C: 85 44
 
 Loc_B00_C85E:
-    LDA $20                      ; $C85E: A5 20
+    LDA CurrentStage                      ; $C85E: A5 20
     AND #$03                     ; $C860: 29 03
     ASL A                        ; $C862: 0A
     ASL A                        ; $C863: 0A
@@ -999,7 +999,7 @@ Loc_B00_C883:
     BNE Loc_B00_C881             ; $C88C: D0 F3
     LDA #$00                     ; $C88E: A9 00
     STA $44                      ; $C890: 85 44
-    LDA $20                      ; $C892: A5 20
+    LDA CurrentStage                      ; $C892: A5 20
     AND #$03                     ; $C894: 29 03
     ASL A                        ; $C896: 0A
     ASL A                        ; $C897: 0A
@@ -1069,7 +1069,7 @@ Loc_B00_C90E:
     LDA #$01                     ; $C90E: A9 01
     JSR Func_B00_C60C            ; $C910: 20 0C C6
     JSR EndPpuDrawing            ; $C913: 20 76 EF
-    JSR Func_B00_F064            ; $C916: 20 64 F0
+    JSR PlayExtraLifeTheme            ; $C916: 20 64 F0
     LDA #$14                     ; $C919: A9 14
     JSR Func_B00_C60C            ; $C91B: 20 0C C6
     LDX $22                      ; $C91E: A6 22
@@ -1270,7 +1270,7 @@ Loc_B00_CAA7:
     STA $AF                      ; $CAA9: 85 AF
     LDA #$02                     ; $CAAB: A9 02
     STA $AC                      ; $CAAD: 85 AC
-    JSR Func_B00_F0B1            ; $CAAF: 20 B1 F0
+    JSR PlayRewardOrActorHitEffect            ; $CAAF: 20 B1 F0
     JSR Func_B00_C6A6            ; $CAB2: 20 A6 C6
 
 Loc_B00_CAB5:
@@ -1364,7 +1364,7 @@ Loc_B00_CB6F:
     BNE Loc_B00_CBA0             ; $CB71: D0 2D
     LDA $57                      ; $CB73: A5 57
     BNE Loc_B00_CBA0             ; $CB75: D0 29
-    LDA $8F                      ; $CB77: A5 8F
+    LDA BonusModeStep                      ; $CB77: A5 8F
     BEQ Loc_B00_CB84             ; $CB79: F0 09
     LDX $E3                      ; $CB7B: A6 E3
     CPX #$0A                     ; $CB7D: E0 0A
@@ -1389,7 +1389,7 @@ Loc_B00_CB8C:
     BEQ Loc_B00_CBA1             ; $CB97: F0 08
     CMP #$0A                     ; $CB99: C9 0A
     BCS Loc_B00_CBA0             ; $CB9B: B0 03
-    JSR Func_B00_F080            ; $CB9D: 20 80 F0
+    JSR PlayTimerWarningEffect            ; $CB9D: 20 80 F0
 
 Loc_B00_CBA0:
     RTS                          ; $CBA0: 60
@@ -1416,7 +1416,7 @@ Func_B00_CBB9:
     RTS                          ; $CBBD: 60
 
 Loc_B00_CBBE:
-    LDA $8F                      ; $CBBE: A5 8F
+    LDA BonusModeStep                      ; $CBBE: A5 8F
     BEQ Loc_B00_CBC3             ; $CBC0: F0 01
 
 Loc_B00_CBC2:
@@ -1481,7 +1481,7 @@ Loc_B00_CBF4:
     JSR Func_B00_CC42            ; $CC37: 20 42 CC
     LDA #$01                     ; $CC3A: A9 01
     STA $E5                      ; $CC3C: 85 E5
-    JSR Func_B00_F144            ; $CC3E: 20 44 F1
+    JSR PlayRoundClearTheme            ; $CC3E: 20 44 F1
 
 Loc_B00_CC41:
     RTS                          ; $CC41: 60
@@ -1668,7 +1668,7 @@ Func_B00_CD94:
     RTS                          ; $CD98: 60
 
 Loc_B00_CD99:
-    LDA $8F                      ; $CD99: A5 8F
+    LDA BonusModeStep                      ; $CD99: A5 8F
     BNE Loc_B00_CD9E             ; $CD9B: D0 01
 
 Loc_B00_CD9D:
@@ -1724,7 +1724,7 @@ Loc_B00_CDDC:
     BCS Loc_B00_CE4E             ; $CDF4: B0 58
     CPY #$0E                     ; $CDF6: C0 0E
     BCS Loc_B00_CE4E             ; $CDF8: B0 54
-    JSR Func_B00_F2DC            ; $CDFA: 20 DC F2
+    JSR InitGameplayAudio            ; $CDFA: 20 DC F2
     LDA #$30                     ; $CDFD: A9 30
     JSR Func_B00_CD3D            ; $CDFF: 20 3D CD
     LDA #$70                     ; $CE02: A9 70
@@ -1746,14 +1746,14 @@ Loc_B00_CDDC:
     LDA #$02                     ; $CE2A: A9 02
     JSR Func_B00_C60C            ; $CE2C: 20 0C C6
     JSR Func_B00_CE5F            ; $CE2F: 20 5F CE
-    JSR Func_B00_F09A            ; $CE32: 20 9A F0
+    JSR PlayCollectRewardEffect            ; $CE32: 20 9A F0
     LDA #$03                     ; $CE35: A9 03
     JSR Func_B00_C60C            ; $CE37: 20 0C C6
     JSR Func_B00_CE88            ; $CE3A: 20 88 CE
-    JSR Func_B00_F0B1            ; $CE3D: 20 B1 F0
+    JSR PlayRewardOrActorHitEffect            ; $CE3D: 20 B1 F0
     LDA #$04                     ; $CE40: A9 04
     JSR Func_B00_C60C            ; $CE42: 20 0C C6
-    JSR Func_B00_F2D4            ; $CE45: 20 D4 F2
+    JSR InitInterleavedScoreAudio            ; $CE45: 20 D4 F2
     JSR Func_B00_C843            ; $CE48: 20 43 C8
     JMP Func_B00_C277            ; $CE4B: 4C 77 C2
 
@@ -1820,7 +1820,7 @@ Func_B00_CEEC:
     RTS                          ; $CEF0: 60
 
 Loc_B00_CEF1:
-    LDA $8F                      ; $CEF1: A5 8F
+    LDA BonusModeStep                      ; $CEF1: A5 8F
     BNE Loc_B00_CEF6             ; $CEF3: D0 01
     RTS                          ; $CEF5: 60
 
@@ -1831,7 +1831,7 @@ Loc_B00_CEF6:
     STA $44                      ; $CEFC: 85 44
     LDA #$00                     ; $CEFE: A9 00
     STA $45                      ; $CF00: 85 45
-    LDA $8F                      ; $CF02: A5 8F
+    LDA BonusModeStep                      ; $CF02: A5 8F
     STA $47                      ; $CF04: 85 47
 
 Loc_B00_CF06:
@@ -2148,7 +2148,7 @@ Func_B00_D0DB:
     STA $58                      ; $D108: 85 58
     LDA #$1E                     ; $D10A: A9 1E
     STA $59                      ; $D10C: 85 59
-    JSR Func_B00_F09A            ; $D10E: 20 9A F0
+    JSR PlayCollectRewardEffect            ; $D10E: 20 9A F0
     JSR Func_B00_C6AB            ; $D111: 20 AB C6
     INC $E4                      ; $D114: E6 E4
 
@@ -2197,13 +2197,13 @@ Loc_B00_D157:
     RTS                          ; $D15C: 60
 
 Func_B00_D15D:
-    LDA $8F                      ; $D15D: A5 8F
+    LDA BonusModeStep                      ; $D15D: A5 8F
     BEQ Loc_B00_D190             ; $D15F: F0 2F
     LDA $59                      ; $D161: A5 59
     BEQ Loc_B00_D17C             ; $D163: F0 17
     LDA $5A                      ; $D165: A5 5A
     CLC                          ; $D167: 18
-    ADC $8F                      ; $D168: 65 8F
+    ADC BonusModeStep                      ; $D168: 65 8F
     STA $5A                      ; $D16A: 85 5A
     LDY $08                      ; $D16C: A4 08
     JSR Func_B00_D191            ; $D16E: 20 91 D1
@@ -2216,7 +2216,7 @@ Func_B00_D15D:
 Loc_B00_D17C:
     LDA $5A                      ; $D17C: A5 5A
     SEC                          ; $D17E: 38
-    SBC $8F                      ; $D17F: E5 8F
+    SBC BonusModeStep                      ; $D17F: E5 8F
     STA $5A                      ; $D181: 85 5A
     LDY $08                      ; $D183: A4 08
     JSR Func_B00_D191            ; $D185: 20 91 D1
@@ -2279,7 +2279,7 @@ Loc_B00_D1D9:
     RTS                          ; $D1DF: 60
 
 Func_B00_D1E0:
-    LDA $8F                      ; $D1E0: A5 8F
+    LDA BonusModeStep                      ; $D1E0: A5 8F
     BEQ Loc_B00_D1F2             ; $D1E2: F0 0E
     LDA #$60                     ; $D1E4: A9 60
     LDY #$E0                     ; $D1E6: A0 E0
@@ -2395,7 +2395,7 @@ Func_B00_D267:
     JSR Func_B00_D1A1            ; $D296: 20 A1 D1
     LDA #$00                     ; $D299: A9 00
     STA $44                      ; $D29B: 85 44
-    JSR Func_B00_F0C8            ; $D29D: 20 C8 F0
+    JSR PlayStunEnemyEffect            ; $D29D: 20 C8 F0
 
 Loc_B00_D2A0:
     RTS                          ; $D2A0: 60
@@ -2795,7 +2795,7 @@ Func_B00_D539:
     RTS                          ; $D544: 60
 
 Func_B00_D545:
-    LDA $8F                      ; $D545: A5 8F
+    LDA BonusModeStep                      ; $D545: A5 8F
     BEQ Loc_B00_D55E             ; $D547: F0 15
     LDA #$60                     ; $D549: A9 60
     LDY #$40                     ; $D54B: A0 40
@@ -2944,7 +2944,7 @@ Func_B00_D5F3:
     STA $8C                      ; $D63A: 85 8C
     LDA #$00                     ; $D63C: A9 00
     STA $8D                      ; $D63E: 85 8D
-    JSR Func_B00_F0B1            ; $D640: 20 B1 F0
+    JSR PlayRewardOrActorHitEffect            ; $D640: 20 B1 F0
     JSR Func_B00_C69C            ; $D643: 20 9C C6
 
 Loc_B00_D646:
@@ -2976,7 +2976,7 @@ Loc_B00_D669:
     STA $51                      ; $D66F: 85 51
     LDA #$14                     ; $D671: A9 14
     STA $55                      ; $D673: 85 55
-    JSR Func_B00_F0E8            ; $D675: 20 E8 F0
+    JSR PlayHitDeathEffect            ; $D675: 20 E8 F0
 
 Loc_B00_D678:
     RTS                          ; $D678: 60
@@ -3567,7 +3567,7 @@ Loc_B00_DA44:
 
 Func_B00_DA45:
     PHA                          ; $DA45: 48
-    LDA $8F                      ; $DA46: A5 8F
+    LDA BonusModeStep                      ; $DA46: A5 8F
     BEQ Loc_B00_DA50             ; $DA48: F0 06
     PLA                          ; $DA4A: 68
     LDA #$60                     ; $DA4B: A9 60
@@ -3645,7 +3645,7 @@ Loc_B00_DAE5:
     CMP #$19                     ; $DAEF: C9 19
     BNE Loc_B00_DAF8             ; $DAF1: D0 05
     PHA                          ; $DAF3: 48
-    JSR Func_B00_F182            ; $DAF4: 20 82 F1
+    JSR PlayLifeLostTheme            ; $DAF4: 20 82 F1
     PLA                          ; $DAF7: 68
 
 Loc_B00_DAF8:
@@ -3703,12 +3703,12 @@ Loc_B00_DB51:
     RTS                          ; $DB51: 60
 
 Func_B00_DB52:
-    LDA $A7                      ; $DB52: A5 A7
+    LDA AttractMode                      ; $DB52: A5 A7
     BEQ Loc_B00_DB59             ; $DB54: F0 03
     JMP Func_B00_C1EF            ; $DB56: 4C EF C1
 
 Loc_B00_DB59:
-    LDA $8F                      ; $DB59: A5 8F
+    LDA BonusModeStep                      ; $DB59: A5 8F
     BEQ Loc_B00_DB76             ; $DB5B: F0 19
     JSR HideAllSprites            ; $DB5D: 20 AA EF
     LDA #$BC                     ; $DB60: A9 BC
@@ -3821,7 +3821,7 @@ Func_B00_DC17:
 Func_B00_DC26:
     JSR Func_B00_CD21            ; $DC26: 20 21 CD
     LDA #$00                     ; $DC29: A9 00
-    STA $8F                      ; $DC2B: 85 8F
+    STA BonusModeStep                      ; $DC2B: 85 8F
     JSR Func_B00_C270            ; $DC2D: 20 70 C2
     LDA #$07                     ; $DC30: A9 07
     JSR Func_B00_C60C            ; $DC32: 20 0C C6
@@ -3948,7 +3948,7 @@ Loc_B00_DD05:
     LDA $EC                      ; $DD0D: A5 EC
     CMP #$05                     ; $DD0F: C9 05
     BNE Loc_B00_DD16             ; $DD11: D0 03
-    JSR Func_B00_EFED            ; $DD13: 20 ED EF
+    JSR PlayLongFallEffect            ; $DD13: 20 ED EF
 
 Loc_B00_DD16:
     JMP Loc_B00_DD1B             ; $DD16: 4C 1B DD
@@ -3974,8 +3974,8 @@ Loc_B00_DD2C:
     LDY #$D8                     ; $DD37: A0 D8
     JSR Func_B00_DFFC            ; $DD39: 20 FC DF
     LDA #$00                     ; $DD3C: A9 00
-    STA $34                      ; $DD3E: 85 34
-    STA $3C                      ; $DD40: 85 3C
+    STA Pulse1Active                      ; $DD3E: 85 34
+    STA TriangleActive                      ; $DD40: 85 3C
     RTS                          ; $DD42: 60
 
 Loc_B00_DD43:
@@ -4151,7 +4151,7 @@ Loc_B00_DE85:
     LDX $52                      ; $DE85: A6 52
     LDA a:$DDB9,X                ; $DE87: BD B9 DD
     JSR Func_B00_DFE8            ; $DE8A: 20 E8 DF
-    JSR Func_B00_EFE8            ; $DE8D: 20 E8 EF
+    JSR StopPulse2Stream            ; $DE8D: 20 E8 EF
 
 Loc_B00_DE90:
     LDX a:$0723                  ; $DE90: AE 23 07
@@ -4162,7 +4162,7 @@ Loc_B00_DE90:
     BEQ Loc_B00_DEE9             ; $DE9D: F0 4A
     CMP #$03                     ; $DE9F: C9 03
     BEQ Loc_B00_DEA6             ; $DEA1: F0 03
-    JSR Func_B00_F128            ; $DEA3: 20 28 F1
+    JSR PlayLandingEffect            ; $DEA3: 20 28 F1
 
 Loc_B00_DEA6:
     LDA $51                      ; $DEA6: A5 51
@@ -4199,7 +4199,7 @@ Loc_B00_DED9:
     RTS                          ; $DED9: 60
 
 Loc_B00_DEDA:
-    JSR Func_B00_F10C            ; $DEDA: 20 0C F1
+    JSR PlayJumpEffect            ; $DEDA: 20 0C F1
     RTS                          ; $DEDD: 60
 
 Loc_B00_DEDE:
@@ -4336,7 +4336,7 @@ Loc_B00_DFC5:
     STA $51                      ; $DFCB: 85 51
     LDA #$01                     ; $DFCD: A9 01
     STA $48                      ; $DFCF: 85 48
-    JSR Func_B00_F10C            ; $DFD1: 20 0C F1
+    JSR PlayJumpEffect            ; $DFD1: 20 0C F1
 
 Loc_B00_DFD4:
     RTS                          ; $DFD4: 60
@@ -4586,7 +4586,7 @@ Loc_B00_E137:
     LDA #$01                     ; $E146: A9 01
     STA $E0                      ; $E148: 85 E0
     LDA #$01                     ; $E14A: A9 01
-    STA $20                      ; $E14C: 85 20
+    STA CurrentStage                      ; $E14C: 85 20
     LDA #$07                     ; $E14E: A9 07
     STA $28                      ; $E150: 85 28
     LDA #$05                     ; $E152: A9 05
@@ -4671,26 +4671,26 @@ Loc_B00_E1D1:
 ; These two native helpers are absent from the eight-entry DESIGN button table
 ; Keep the exact special case for stage index 1; do not infer a generic wrap rule
 DesignIncrementStageUnused:
-    LDX $20  ; $E1D8: A6 20
+    LDX CurrentStage  ; $E1D8: A6 20
     CPX #$01  ; $E1DA: E0 01
     BNE DesignIncrementStageStore  ; $E1DC: D0 02
     LDX #$00  ; $E1DE: A2 00
 DesignIncrementStageStore:
     INX  ; $E1E0: E8
-    STX $20  ; $E1E1: 86 20
+    STX CurrentStage  ; $E1E1: 86 20
     LDA #$01  ; $E1E3: A9 01
     STA $9F  ; $E1E5: 85 9F
     JSR Func_B00_E975  ; $E1E7: 20 75 E9
     JMP Loc_B00_E2B1  ; $E1EA: 4C B1 E2
 
 DesignDecrementStageUnused:
-    LDX $20  ; $E1ED: A6 20
+    LDX CurrentStage  ; $E1ED: A6 20
     CPX #$01  ; $E1EF: E0 01
     BNE DesignDecrementStageStore  ; $E1F1: D0 02
     LDX #$02  ; $E1F3: A2 02
 DesignDecrementStageStore:
     DEX  ; $E1F5: CA
-    STX $20  ; $E1F6: 86 20
+    STX CurrentStage  ; $E1F6: 86 20
     LDA #$01  ; $E1F8: A9 01
     STA $9F  ; $E1FA: 85 9F
     JSR Func_B00_E975  ; $E1FC: 20 75 E9
@@ -4977,7 +4977,7 @@ Loc_B00_E3DF:
     STA a:PPUADDR                  ; $E3EC: 8D 06 20
     LDX #$08                     ; $E3EF: A2 08
     STX a:PPUADDR                  ; $E3F1: 8E 06 20
-    LDX $20                      ; $E3F4: A6 20
+    LDX CurrentStage                      ; $E3F4: A6 20
     DEX                          ; $E3F6: CA
     TXA                          ; $E3F7: 8A
     AND #$03                     ; $E3F8: 29 03
@@ -5075,10 +5075,10 @@ Func_B00_E544:
     JSR Func_B00_E5AB            ; $E55B: 20 AB E5
     LDX #$19                     ; $E55E: A2 19
     LDY #$05                     ; $E560: A0 05
-    LDA $20                      ; $E562: A5 20
+    LDA CurrentStage                      ; $E562: A5 20
     STA $B6                      ; $E564: 85 B6
     JSR Func_B00_E5AB            ; $E566: 20 AB E5
-    LDA $8F                      ; $E569: A5 8F
+    LDA BonusModeStep                      ; $E569: A5 8F
     BEQ Loc_B00_E578             ; $E56B: F0 0B
     LDX #$0E                     ; $E56D: A2 0E
     LDY #$0F                     ; $E56F: A0 0F
@@ -5637,7 +5637,7 @@ Func_B00_E953:
     RTS                          ; $E974: 60
 
 Func_B00_E975:
-    LDX $20                      ; $E975: A6 20
+    LDX CurrentStage                      ; $E975: A6 20
     DEX                          ; $E977: CA
     BNE Func_B00_E984            ; $E978: D0 0A
 
@@ -5738,7 +5738,7 @@ Loc_B00_EA06:
     JMP Loc_B00_EA00             ; $EA10: 4C 00 EA
 
 Func_B00_EA13:
-    LDX $20                      ; $EA13: A6 20
+    LDX CurrentStage                      ; $EA13: A6 20
     DEX                          ; $EA15: CA
     BNE Loc_B00_EA22             ; $EA16: D0 0A
 
@@ -5889,9 +5889,9 @@ Loc_B00_EAEE:
     STA $02                      ; $EB0D: 85 02
     LDA #$FF                     ; $EB0F: A9 FF
     STA $03                      ; $EB11: 85 03
-    INC $20                      ; $EB13: E6 20
+    INC CurrentStage                      ; $EB13: E6 20
     JSR Func_B00_EBB9            ; $EB15: 20 B9 EB
-    DEC $20                      ; $EB18: C6 20
+    DEC CurrentStage                      ; $EB18: C6 20
     LDA $00                      ; $EB1A: A5 00
     SEC                          ; $EB1C: 38
     SBC $04                      ; $EB1D: E5 04
@@ -6010,7 +6010,7 @@ Func_B00_EBB9:
     STA $00                      ; $EBBD: 85 00
     LDA #$F6                     ; $EBBF: A9 F6
     STA $01                      ; $EBC1: 85 01
-    LDX $20                      ; $EBC3: A6 20
+    LDX CurrentStage                      ; $EBC3: A6 20
 
 Loc_B00_EBC5:
     DEX                          ; $EBC5: CA
@@ -6092,15 +6092,15 @@ Loc_B00_ECD6:
     STA $01                      ; $ECE4: 85 01
     JSR WritePpuPacketList            ; $ECE6: 20 28 EC
     JSR EndPpuDrawing            ; $ECE9: 20 76 EF
-    JSR Func_B00_F31B            ; $ECEC: 20 1B F3
+    JSR SilenceAllAudio            ; $ECEC: 20 1B F3
     LDA $EB                      ; $ECEF: A5 EB
     BNE Loc_B00_ECF9             ; $ECF1: D0 06
-    JSR Func_B00_F2D4            ; $ECF3: 20 D4 F2
-    JSR Func_B00_F046            ; $ECF6: 20 46 F0
+    JSR InitInterleavedScoreAudio            ; $ECF3: 20 D4 F2
+    JSR PlayTitleOrEndingTheme            ; $ECF6: 20 46 F0
 
 Loc_B00_ECF9:
     LDA #$00                     ; $ECF9: A9 00
-    STA $A7                      ; $ECFB: 85 A7
+    STA AttractMode                      ; $ECFB: 85 A7
     LDA #$04                     ; $ECFD: A9 04
     STA $A3                      ; $ECFF: 85 A3
     LDA #$00                     ; $ED01: A9 00
@@ -6132,7 +6132,7 @@ Loc_B00_ED23:
 Loc_B00_ED27:
     LDA $EB                      ; $ED27: A5 EB
     BNE Loc_B00_ED32             ; $ED29: D0 07
-    LDA $34                      ; $ED2B: A5 34
+    LDA Pulse1Active                      ; $ED2B: A5 34
     BEQ Loc_B00_ED3E             ; $ED2D: F0 0F
     JMP Loc_B00_ED5B             ; $ED2F: 4C 5B ED
 
@@ -6154,9 +6154,9 @@ Loc_B00_ED3E:
     LDA #$00                     ; $ED4C: A9 00
     STA $E0                      ; $ED4E: 85 E0
     LDA #$01                     ; $ED50: A9 01
-    STA $A7                      ; $ED52: 85 A7
+    STA AttractMode                      ; $ED52: 85 A7
     JSR HideAllSprites            ; $ED54: 20 AA EF
-    JSR Func_B00_F31B            ; $ED57: 20 1B F3
+    JSR SilenceAllAudio            ; $ED57: 20 1B F3
     RTS                          ; $ED5A: 60
 
 Loc_B00_ED5B:
@@ -6193,7 +6193,7 @@ Loc_B00_ED82:
 
 Loc_B00_ED8F:
     JSR HideAllSprites            ; $ED8F: 20 AA EF
-    JSR Func_B00_F31B            ; $ED92: 20 1B F3
+    JSR SilenceAllAudio            ; $ED92: 20 1B F3
     LDA $E0                      ; $ED95: A5 E0
     CMP #$04                     ; $ED97: C9 04
     BEQ Loc_B00_EDC1             ; $ED99: F0 26
@@ -6211,7 +6211,7 @@ Loc_B00_ED8F:
     LDA #$00                     ; $EDAE: A9 00
     STA $A2                      ; $EDB0: 85 A2
     LDA #$00                     ; $EDB2: A9 00
-    STA $A7                      ; $EDB4: 85 A7
+    STA AttractMode                      ; $EDB4: 85 A7
     LDA #$00                     ; $EDB6: A9 00
     STA $B8                      ; $EDB8: 85 B8
     STA $B9                      ; $EDBA: 85 B9
@@ -6240,614 +6240,10 @@ TitleScreenPackets:
 .include "src/ppu_control.asm"
 .assert * = $EFE3, lderror, "Native ppu_control span changed"
 
-; Counterpart of the pulse-2 stop below; no static caller has been identified
-StopPulse1StreamUnused:
-    LDA #$00  ; $EFE3: A9 00
-    STA $34  ; $EFE5: 85 34
-    RTS  ; $EFE7: 60
+.include "src/audio.asm"
+.assert * = $F600, lderror, "Native audio span changed"
 
-Func_B00_EFE8:
-    LDA #$00                     ; $EFE8: A9 00
-    STA $38                      ; $EFEA: 85 38
-    RTS                          ; $EFEC: 60
-
-Func_B00_EFED:
-    PHA                          ; $EFED: 48
-    LDA $A7                      ; $EFEE: A5 A7
-    BNE Loc_B00_F002             ; $EFF0: D0 10
-    LDA #$DA                     ; $EFF2: A9 DA
-    STA $36                      ; $EFF4: 85 36
-    LDA #$F5                     ; $EFF6: A9 F5
-    STA $37                      ; $EFF8: 85 37
-    LDA #$01                     ; $EFFA: A9 01
-    STA $38                      ; $EFFC: 85 38
-    LDA #$02                     ; $EFFE: A9 02
-    STA $39                      ; $F000: 85 39
-
-Loc_B00_F002:
-    PLA                          ; $F002: 68
-    RTS                          ; $F003: 60
-
-Func_B00_F004:
-    LDA #$B9                     ; $F004: A9 B9
-    STA $32                      ; $F006: 85 32
-    LDA #$F5                     ; $F008: A9 F5
-    STA $33                      ; $F00A: 85 33
-    LDA #$BA                     ; $F00C: A9 BA
-    STA $36                      ; $F00E: 85 36
-    LDA #$F5                     ; $F010: A9 F5
-    STA $37                      ; $F012: 85 37
-
-Func_B00_F014:
-    LDA #$01                     ; $F014: A9 01
-    STA $34                      ; $F016: 85 34
-    STA $38                      ; $F018: 85 38
-    RTS                          ; $F01A: 60
-
-Func_B00_F01B:
-    LDA $20                      ; $F01B: A5 20
-    AND #$01                     ; $F01D: 29 01
-    BNE Loc_B00_F02C             ; $F01F: D0 0B
-    LDA #$44                     ; $F021: A9 44
-    STA $3A                      ; $F023: 85 3A
-    LDA #$F5                     ; $F025: A9 F5
-    STA $3B                      ; $F027: 85 3B
-    JMP Loc_B00_F034             ; $F029: 4C 34 F0
-
-Loc_B00_F02C:
-    LDA #$03                     ; $F02C: A9 03
-    STA $3A                      ; $F02E: 85 3A
-    LDA #$F5                     ; $F030: A9 F5
-    STA $3B                      ; $F032: 85 3B
-
-Loc_B00_F034:
-    LDA #$01                     ; $F034: A9 01
-    STA $3C                      ; $F036: 85 3C
-    RTS                          ; $F038: 60
-
-Func_B00_F039:
-    LDA #$7B                     ; $F039: A9 7B
-    STA $3A                      ; $F03B: 85 3A
-    LDA #$F3                     ; $F03D: A9 F3
-    STA $3B                      ; $F03F: 85 3B
-    LDA #$01                     ; $F041: A9 01
-    STA $3C                      ; $F043: 85 3C
-    RTS                          ; $F045: 60
-
-Func_B00_F046:
-    LDA #$7A                     ; $F046: A9 7A
-    STA $32                      ; $F048: 85 32
-    LDA #$F3                     ; $F04A: A9 F3
-    STA $33                      ; $F04C: 85 33
-    LDA #$7B                     ; $F04E: A9 7B
-    STA $36                      ; $F050: 85 36
-    LDA #$F3                     ; $F052: A9 F3
-    STA $37                      ; $F054: 85 37
-    LDA #$7C                     ; $F056: A9 7C
-    STA $3A                      ; $F058: 85 3A
-    LDA #$F3                     ; $F05A: A9 F3
-    STA $3B                      ; $F05C: 85 3B
-
-Func_B00_F05E:
-    JSR Func_B00_F014            ; $F05E: 20 14 F0
-    STA $3C                      ; $F061: 85 3C
-    RTS                          ; $F063: 60
-
-Func_B00_F064:
-    LDA #$DA                     ; $F064: A9 DA
-    STA $32                      ; $F066: 85 32
-    LDA #$F3                     ; $F068: A9 F3
-    STA $33                      ; $F06A: 85 33
-    LDA #$DB                     ; $F06C: A9 DB
-    STA $36                      ; $F06E: 85 36
-    LDA #$F3                     ; $F070: A9 F3
-    STA $37                      ; $F072: 85 37
-    LDA #$DC                     ; $F074: A9 DC
-    STA $3A                      ; $F076: 85 3A
-    LDA #$F3                     ; $F078: A9 F3
-    STA $3B                      ; $F07A: 85 3B
-    JSR Func_B00_F05E            ; $F07C: 20 5E F0
-    RTS                          ; $F07F: 60
-
-Func_B00_F080:
-    LDA #$B6                     ; $F080: A9 B6
-    STA $32                      ; $F082: 85 32
-    LDA #$F5                     ; $F084: A9 F5
-    STA $33                      ; $F086: 85 33
-    LDA #$01                     ; $F088: A9 01
-    STA $34                      ; $F08A: 85 34
-    RTS                          ; $F08C: 60
-
-Func_B00_F08D:
-    LDA #$AA                     ; $F08D: A9 AA
-    STA $32                      ; $F08F: 85 32
-    LDA #$F5                     ; $F091: A9 F5
-    STA $33                      ; $F093: 85 33
-    LDA #$01                     ; $F095: A9 01
-    STA $34                      ; $F097: 85 34
-    RTS                          ; $F099: 60
-
-Func_B00_F09A:
-    PHA                          ; $F09A: 48
-    LDA $A7                      ; $F09B: A5 A7
-    BNE Loc_B00_F0AF             ; $F09D: D0 10
-    LDA #$85                     ; $F09F: A9 85
-    STA $32                      ; $F0A1: 85 32
-    LDA #$F5                     ; $F0A3: A9 F5
-    STA $33                      ; $F0A5: 85 33
-    LDA #$01                     ; $F0A7: A9 01
-    STA $34                      ; $F0A9: 85 34
-    LDA #$04                     ; $F0AB: A9 04
-    STA $35                      ; $F0AD: 85 35
-
-Loc_B00_F0AF:
-    PLA                          ; $F0AF: 68
-    RTS                          ; $F0B0: 60
-
-Func_B00_F0B1:
-    PHA                          ; $F0B1: 48
-    LDA $A7                      ; $F0B2: A5 A7
-    BNE Loc_B00_F0C6             ; $F0B4: D0 10
-    LDA #$8B                     ; $F0B6: A9 8B
-    STA $32                      ; $F0B8: 85 32
-    LDA #$F5                     ; $F0BA: A9 F5
-    STA $33                      ; $F0BC: 85 33
-    LDA #$01                     ; $F0BE: A9 01
-    STA $34                      ; $F0C0: 85 34
-    LDA #$04                     ; $F0C2: A9 04
-    STA $35                      ; $F0C4: 85 35
-
-Loc_B00_F0C6:
-    PLA                          ; $F0C6: 68
-    RTS                          ; $F0C7: 60
-
-Func_B00_F0C8:
-    PHA                          ; $F0C8: 48
-    LDA $A7                      ; $F0C9: A5 A7
-    BNE Loc_B00_F0E6             ; $F0CB: D0 19
-    LDA $38                      ; $F0CD: A5 38
-    BNE Loc_B00_F0E6             ; $F0CF: D0 15
-    LDA #$94                     ; $F0D1: A9 94
-    STA $36                      ; $F0D3: 85 36
-    LDA #$F5                     ; $F0D5: A9 F5
-    STA $37                      ; $F0D7: 85 37
-    LDA #$01                     ; $F0D9: A9 01
-    STA $38                      ; $F0DB: 85 38
-    LDA #$02                     ; $F0DD: A9 02
-    STA $39                      ; $F0DF: 85 39
-    LDA #$AC                     ; $F0E1: A9 AC
-    STA a:PULSE2_SWEEP                  ; $F0E3: 8D 05 40
-
-Loc_B00_F0E6:
-    PLA                          ; $F0E6: 68
-    RTS                          ; $F0E7: 60
-
-Func_B00_F0E8:
-    PHA                          ; $F0E8: 48
-    LDA $A7                      ; $F0E9: A5 A7
-    BNE Loc_B00_F10A             ; $F0EB: D0 1D
-    LDA #$00                     ; $F0ED: A9 00
-    STA $3C                      ; $F0EF: 85 3C
-    LDA #$01                     ; $F0F1: A9 01
-    STA $3F                      ; $F0F3: 85 3F
-    LDA #$99                     ; $F0F5: A9 99
-    STA $36                      ; $F0F7: 85 36
-    LDA #$F5                     ; $F0F9: A9 F5
-    STA $37                      ; $F0FB: 85 37
-    LDA #$01                     ; $F0FD: A9 01
-    STA $38                      ; $F0FF: 85 38
-    LDA #$02                     ; $F101: A9 02
-    STA $39                      ; $F103: 85 39
-    LDA #$AC                     ; $F105: A9 AC
-    STA a:PULSE2_SWEEP                  ; $F107: 8D 05 40
-
-Loc_B00_F10A:
-    PLA                          ; $F10A: 68
-    RTS                          ; $F10B: 60
-
-Func_B00_F10C:
-    PHA                          ; $F10C: 48
-    LDA $A7                      ; $F10D: A5 A7
-    BNE Loc_B00_F126             ; $F10F: D0 15
-    LDA #$91                     ; $F111: A9 91
-    STA $36                      ; $F113: 85 36
-    LDA #$F5                     ; $F115: A9 F5
-    STA $37                      ; $F117: 85 37
-    LDA #$01                     ; $F119: A9 01
-    STA $38                      ; $F11B: 85 38
-    LDA #$02                     ; $F11D: A9 02
-    STA $39                      ; $F11F: 85 39
-    LDA #$AC                     ; $F121: A9 AC
-    STA a:PULSE2_SWEEP                  ; $F123: 8D 05 40
-
-Loc_B00_F126:
-    PLA                          ; $F126: 68
-    RTS                          ; $F127: 60
-
-Func_B00_F128:
-    PHA                          ; $F128: 48
-    LDA $A7                      ; $F129: A5 A7
-    BNE Loc_B00_F142             ; $F12B: D0 15
-    LDA #$97                     ; $F12D: A9 97
-    STA $36                      ; $F12F: 85 36
-    LDA #$F5                     ; $F131: A9 F5
-    STA $37                      ; $F133: 85 37
-    LDA #$01                     ; $F135: A9 01
-    STA $38                      ; $F137: 85 38
-    LDA #$02                     ; $F139: A9 02
-    STA $39                      ; $F13B: 85 39
-    LDA #$B3                     ; $F13D: A9 B3
-    STA a:PULSE2_SWEEP                  ; $F13F: 8D 05 40
-
-Loc_B00_F142:
-    PLA                          ; $F142: 68
-    RTS                          ; $F143: 60
-
-Func_B00_F144:
-    JSR Func_B00_F2D4            ; $F144: 20 D4 F2
-    LDA #$3D                     ; $F147: A9 3D
-    STA $32                      ; $F149: 85 32
-    LDA #$F4                     ; $F14B: A9 F4
-    STA $33                      ; $F14D: 85 33
-    LDA #$3E                     ; $F14F: A9 3E
-    STA $36                      ; $F151: 85 36
-    LDA #$F4                     ; $F153: A9 F4
-    STA $37                      ; $F155: 85 37
-    LDA #$3F                     ; $F157: A9 3F
-    STA $3A                      ; $F159: 85 3A
-    LDA #$F4                     ; $F15B: A9 F4
-    STA $3B                      ; $F15D: 85 3B
-    JSR Func_B00_F05E            ; $F15F: 20 5E F0
-    RTS                          ; $F162: 60
-
-Func_B00_F163:
-    JSR Func_B00_F2D4            ; $F163: 20 D4 F2
-    LDA #$9D                     ; $F166: A9 9D
-    STA $32                      ; $F168: 85 32
-    LDA #$F4                     ; $F16A: A9 F4
-    STA $33                      ; $F16C: 85 33
-    LDA #$9E                     ; $F16E: A9 9E
-    STA $36                      ; $F170: 85 36
-    LDA #$F4                     ; $F172: A9 F4
-    STA $37                      ; $F174: 85 37
-    LDA #$9F                     ; $F176: A9 9F
-    STA $3A                      ; $F178: 85 3A
-    LDA #$F4                     ; $F17A: A9 F4
-    STA $3B                      ; $F17C: 85 3B
-    JSR Func_B00_F05E            ; $F17E: 20 5E F0
-    RTS                          ; $F181: 60
-
-Func_B00_F182:
-    PHA                          ; $F182: 48
-    LDA $A7                      ; $F183: A5 A7
-    BNE Loc_B00_F1A5             ; $F185: D0 1E
-    JSR Func_B00_F2D4            ; $F187: 20 D4 F2
-    LDA #$D0                     ; $F18A: A9 D0
-    STA $32                      ; $F18C: 85 32
-    LDA #$F4                     ; $F18E: A9 F4
-    STA $33                      ; $F190: 85 33
-    LDA #$D1                     ; $F192: A9 D1
-    STA $36                      ; $F194: 85 36
-    LDA #$F4                     ; $F196: A9 F4
-    STA $37                      ; $F198: 85 37
-    LDA #$D2                     ; $F19A: A9 D2
-    STA $3A                      ; $F19C: 85 3A
-    LDA #$F4                     ; $F19E: A9 F4
-    STA $3B                      ; $F1A0: 85 3B
-    JSR Func_B00_F05E            ; $F1A2: 20 5E F0
-
-Loc_B00_F1A5:
-    PLA                          ; $F1A5: 68
-    RTS                          ; $F1A6: 60
-
-Func_B00_F1A7:
-    LDA $34                      ; $F1A7: A5 34
-    BNE Loc_B00_F1AC             ; $F1A9: D0 01
-    RTS                          ; $F1AB: 60
-
-Loc_B00_F1AC:
-    LDX #$05                     ; $F1AC: A2 05
-    LDA $3E                      ; $F1AE: A5 3E
-    BEQ Loc_B00_F1B4             ; $F1B0: F0 02
-    LDX #$09                     ; $F1B2: A2 09
-
-Loc_B00_F1B4:
-    INC $35                      ; $F1B4: E6 35
-    CPX $35                      ; $F1B6: E4 35
-    BEQ Loc_B00_F1BB             ; $F1B8: F0 01
-    RTS                          ; $F1BA: 60
-
-Loc_B00_F1BB:
-    LDA #$00                     ; $F1BB: A9 00
-    STA $35                      ; $F1BD: 85 35
-    LDY #$00                     ; $F1BF: A0 00
-    LDA ($32),Y                  ; $F1C1: B1 32
-    BNE Loc_B00_F1CA             ; $F1C3: D0 05
-    LDA #$00                     ; $F1C5: A9 00
-    STA $34                      ; $F1C7: 85 34
-    RTS                          ; $F1C9: 60
-
-Loc_B00_F1CA:
-    JSR Func_B00_F329            ; $F1CA: 20 29 F3
-    BEQ Loc_B00_F1DB             ; $F1CD: F0 0C
-    LDA $30                      ; $F1CF: A5 30
-    STA a:PULSE1_TIMER_LO                  ; $F1D1: 8D 02 40
-    LDA $31                      ; $F1D4: A5 31
-    ORA #$20                     ; $F1D6: 09 20
-    STA a:PULSE1_TIMER_HI                  ; $F1D8: 8D 03 40
-
-Loc_B00_F1DB:
-    LDA $3E                      ; $F1DB: A5 3E
-    BEQ Loc_B00_F1EB             ; $F1DD: F0 0C
-    INC $32                      ; $F1DF: E6 32
-    BNE Loc_B00_F1E5             ; $F1E1: D0 02
-    INC $33                      ; $F1E3: E6 33
-
-Loc_B00_F1E5:
-    INC $32                      ; $F1E5: E6 32
-    BNE Loc_B00_F1EB             ; $F1E7: D0 02
-    INC $33                      ; $F1E9: E6 33
-
-Loc_B00_F1EB:
-    INC $32                      ; $F1EB: E6 32
-    BNE Loc_B00_F1F1             ; $F1ED: D0 02
-    INC $33                      ; $F1EF: E6 33
-
-Loc_B00_F1F1:
-    RTS                          ; $F1F1: 60
-
-Func_B00_F1F2:
-    LDA $38                      ; $F1F2: A5 38
-    BNE Loc_B00_F1F7             ; $F1F4: D0 01
-    RTS                          ; $F1F6: 60
-
-Loc_B00_F1F7:
-    LDX #$03                     ; $F1F7: A2 03
-    LDA $3E                      ; $F1F9: A5 3E
-    BEQ Loc_B00_F1FF             ; $F1FB: F0 02
-    LDX #$09                     ; $F1FD: A2 09
-
-Loc_B00_F1FF:
-    INC $39                      ; $F1FF: E6 39
-    CPX $39                      ; $F201: E4 39
-    BEQ Loc_B00_F206             ; $F203: F0 01
-    RTS                          ; $F205: 60
-
-Loc_B00_F206:
-    LDA #$00                     ; $F206: A9 00
-    STA $39                      ; $F208: 85 39
-    LDY #$00                     ; $F20A: A0 00
-    LDA ($36),Y                  ; $F20C: B1 36
-    BNE Loc_B00_F215             ; $F20E: D0 05
-    LDA #$00                     ; $F210: A9 00
-    STA $38                      ; $F212: 85 38
-    RTS                          ; $F214: 60
-
-Loc_B00_F215:
-    JSR Func_B00_F329            ; $F215: 20 29 F3
-    BEQ Loc_B00_F226             ; $F218: F0 0C
-    LDA $30                      ; $F21A: A5 30
-    STA a:PULSE2_TIMER_LO                  ; $F21C: 8D 06 40
-    LDA $31                      ; $F21F: A5 31
-    ORA #$20                     ; $F221: 09 20
-    STA a:PULSE2_TIMER_HI                  ; $F223: 8D 07 40
-
-Loc_B00_F226:
-    LDA $3E                      ; $F226: A5 3E
-    BEQ Loc_B00_F236             ; $F228: F0 0C
-    INC $36                      ; $F22A: E6 36
-    BNE Loc_B00_F230             ; $F22C: D0 02
-    INC $37                      ; $F22E: E6 37
-
-Loc_B00_F230:
-    INC $36                      ; $F230: E6 36
-    BNE Loc_B00_F236             ; $F232: D0 02
-    INC $37                      ; $F234: E6 37
-
-Loc_B00_F236:
-    INC $36                      ; $F236: E6 36
-    BNE Loc_B00_F23C             ; $F238: D0 02
-    INC $37                      ; $F23A: E6 37
-
-Loc_B00_F23C:
-    RTS                          ; $F23C: 60
-
-Func_B00_F23D:
-    LDA $3C                      ; $F23D: A5 3C
-    BNE Loc_B00_F242             ; $F23F: D0 01
-    RTS                          ; $F241: 60
-
-Loc_B00_F242:
-    LDX #$09                     ; $F242: A2 09
-    INC $3D                      ; $F244: E6 3D
-    CPX $3D                      ; $F246: E4 3D
-    BEQ Loc_B00_F24B             ; $F248: F0 01
-    RTS                          ; $F24A: 60
-
-Loc_B00_F24B:
-    LDA #$00                     ; $F24B: A9 00
-    STA $3D                      ; $F24D: 85 3D
-
-Loc_B00_F24F:
-    LDY #$00                     ; $F24F: A0 00
-    LDA ($3A),Y                  ; $F251: B1 3A
-    BNE Loc_B00_F26F             ; $F253: D0 1A
-    LDA $8F                      ; $F255: A5 8F
-    BNE Loc_B00_F25F             ; $F257: D0 06
-    JSR Func_B00_F01B            ; $F259: 20 1B F0
-    JMP Loc_B00_F262             ; $F25C: 4C 62 F2
-
-Loc_B00_F25F:
-    JSR Func_B00_F039            ; $F25F: 20 39 F0
-
-Loc_B00_F262:
-    LDA $3F                      ; $F262: A5 3F
-    BNE Loc_B00_F26A             ; $F264: D0 04
-    LDA $3E                      ; $F266: A5 3E
-    BEQ Loc_B00_F24F             ; $F268: F0 E5
-
-Loc_B00_F26A:
-    LDA #$00                     ; $F26A: A9 00
-    STA $3C                      ; $F26C: 85 3C
-    RTS                          ; $F26E: 60
-
-Loc_B00_F26F:
-    JSR Func_B00_F329            ; $F26F: 20 29 F3
-    BEQ Loc_B00_F289             ; $F272: F0 15
-    LDA $30                      ; $F274: A5 30
-    STA a:TRIANGLE_TIMER_LO                  ; $F276: 8D 0A 40
-    LDA $31                      ; $F279: A5 31
-    ORA #$10                     ; $F27B: 09 10
-    STA a:TRIANGLE_TIMER_HI                  ; $F27D: 8D 0B 40
-    LDA $57                      ; $F280: A5 57
-    BNE Loc_B00_F289             ; $F282: D0 05
-    LDA #$01                     ; $F284: A9 01
-    STA a:NOISE_LENGTH                  ; $F286: 8D 0F 40
-
-Loc_B00_F289:
-    LDA $8F                      ; $F289: A5 8F
-    BNE Loc_B00_F291             ; $F28B: D0 04
-    LDA $3E                      ; $F28D: A5 3E
-    BEQ Loc_B00_F29D             ; $F28F: F0 0C
-
-Loc_B00_F291:
-    INC $3A                      ; $F291: E6 3A
-    BNE Loc_B00_F297             ; $F293: D0 02
-    INC $3B                      ; $F295: E6 3B
-
-Loc_B00_F297:
-    INC $3A                      ; $F297: E6 3A
-    BNE Loc_B00_F29D             ; $F299: D0 02
-    INC $3B                      ; $F29B: E6 3B
-
-Loc_B00_F29D:
-    INC $3A                      ; $F29D: E6 3A
-    BNE Loc_B00_F2A3             ; $F29F: D0 02
-    INC $3B                      ; $F2A1: E6 3B
-
-Loc_B00_F2A3:
-    RTS                          ; $F2A3: 60
-
-Func_B00_F2A4:
-    LDA $A7                      ; $F2A4: A5 A7
-    BNE Loc_B00_F2D0             ; $F2A6: D0 28
-    LDX $57                      ; $F2A8: A6 57
-    DEX                          ; $F2AA: CA
-    BNE Loc_B00_F2D0             ; $F2AB: D0 23
-    LDA $55                      ; $F2AD: A5 55
-    LDX #$02                     ; $F2AF: A2 02
-    CMP #$31                     ; $F2B1: C9 31
-    BEQ Loc_B00_F2C0             ; $F2B3: F0 0B
-    DEX                          ; $F2B5: CA
-    CMP #$2E                     ; $F2B6: C9 2E
-    BEQ Loc_B00_F2C0             ; $F2B8: F0 06
-    DEX                          ; $F2BA: CA
-    CMP #$2B                     ; $F2BB: C9 2B
-    BEQ Loc_B00_F2C0             ; $F2BD: F0 01
-    RTS                          ; $F2BF: 60
-
-Loc_B00_F2C0:
-    LDA #$0A                     ; $F2C0: A9 0A
-    STA a:NOISE_CTRL                  ; $F2C2: 8D 0C 40
-    LDA a:$F2D1,X                ; $F2C5: BD D1 F2
-    STA a:NOISE_PERIOD                  ; $F2C8: 8D 0E 40
-    LDA #$40                     ; $F2CB: A9 40
-    STA a:NOISE_LENGTH                  ; $F2CD: 8D 0F 40
-
-Loc_B00_F2D0:
-    RTS                          ; $F2D0: 60
-    .incbin "assets/noise-splash-periods.bin", $0000, $0003
-Func_B00_F2D4:
-    JSR Func_B00_F2E4            ; $F2D4: 20 E4 F2
-    LDA #$01                     ; $F2D7: A9 01
-    STA $3E                      ; $F2D9: 85 3E
-    RTS                          ; $F2DB: 60
-
-Func_B00_F2DC:
-    JSR Func_B00_F2E4            ; $F2DC: 20 E4 F2
-    LDA #$00                     ; $F2DF: A9 00
-    STA $3E                      ; $F2E1: 85 3E
-    RTS                          ; $F2E3: 60
-
-Func_B00_F2E4:
-    LDA #$0F                     ; $F2E4: A9 0F
-    STA a:APUSTATUS                  ; $F2E6: 8D 15 40
-    LDA #$00                     ; $F2E9: A9 00
-    STA $35                      ; $F2EB: 85 35
-    STA $34                      ; $F2ED: 85 34
-    STA $39                      ; $F2EF: 85 39
-    STA $38                      ; $F2F1: 85 38
-    STA $3D                      ; $F2F3: 85 3D
-    STA $3C                      ; $F2F5: 85 3C
-    LDA #$CA                     ; $F2F7: A9 CA
-    STA a:PULSE1_CTRL                  ; $F2F9: 8D 00 40
-    LDA #$00                     ; $F2FC: A9 00
-    STA a:PULSE1_SWEEP                  ; $F2FE: 8D 01 40
-    LDA #$C4                     ; $F301: A9 C4
-    STA a:PULSE2_CTRL                  ; $F303: 8D 04 40
-    LDA #$00                     ; $F306: A9 00
-    STA a:PULSE2_SWEEP                  ; $F308: 8D 05 40
-    LDA #$20                     ; $F30B: A9 20
-    STA a:TRIANGLE_LINEAR                  ; $F30D: 8D 08 40
-    LDA #$00                     ; $F310: A9 00
-    STA a:NOISE_CTRL                  ; $F312: 8D 0C 40
-    LDA #$00                     ; $F315: A9 00
-    STA a:NOISE_PERIOD                  ; $F317: 8D 0E 40
-    RTS                          ; $F31A: 60
-
-Func_B00_F31B:
-    LDA #$00                     ; $F31B: A9 00
-    STA a:APUSTATUS                  ; $F31D: 8D 15 40
-    LDA #$00                     ; $F320: A9 00
-    STA $34                      ; $F322: 85 34
-    STA $38                      ; $F324: 85 38
-    STA $3C                      ; $F326: 85 3C
-    RTS                          ; $F328: 60
-
-Func_B00_F329:
-    LDX #$00                     ; $F329: A2 00
-    STX $30                      ; $F32B: 86 30
-    STX $31                      ; $F32D: 86 31
-    CMP #$81                     ; $F32F: C9 81
-    BEQ Loc_B00_F35D             ; $F331: F0 2A
-    PHA                          ; $F333: 48
-    AND #$0F                     ; $F334: 29 0F
-    ASL A                        ; $F336: 0A
-    CLC                          ; $F337: 18
-    ADC #$62                     ; $F338: 69 62
-    STA $30                      ; $F33A: 85 30
-    LDA #$F3                     ; $F33C: A9 F3
-    ADC #$00                     ; $F33E: 69 00
-    STA $31                      ; $F340: 85 31
-    LDY #$00                     ; $F342: A0 00
-    LDA ($30),Y                  ; $F344: B1 30
-    TAX                          ; $F346: AA
-    INY                          ; $F347: C8
-    LDA ($30),Y                  ; $F348: B1 30
-    STA $31                      ; $F34A: 85 31
-    STX $30                      ; $F34C: 86 30
-    PLA                          ; $F34E: 68
-    LSR A                        ; $F34F: 4A
-    LSR A                        ; $F350: 4A
-    LSR A                        ; $F351: 4A
-    LSR A                        ; $F352: 4A
-    TAX                          ; $F353: AA
-    BEQ Loc_B00_F35D             ; $F354: F0 07
-
-Loc_B00_F356:
-    LSR $31                      ; $F356: 46 31
-    ROR $30                      ; $F358: 66 30
-    DEX                          ; $F35A: CA
-    BNE Loc_B00_F356             ; $F35B: D0 F9
-
-Loc_B00_F35D:
-    LDA $30                      ; $F35D: A5 30
-    ORA $31                      ; $F35F: 05 31
-    RTS                          ; $F361: 60
-    .incbin "assets/audio-base-periods.bin", $0000, $0018
-AudioScoreData:
-    .incbin "assets/music.bin", $0000, $0269
-    .res $1D, $FF
+; Manifest-backed levels; original CPU $F600-$FFAA.
 StageRecords:
     .incbin "assets/levels.bin", $0000, $02F0
 Data_B00_F8F0:

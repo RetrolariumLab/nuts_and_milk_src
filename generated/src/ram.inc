@@ -19,3 +19,28 @@ ScreenShakeY = $CD
 ; $0200 is a published-queue flag; commands begin at buffer offset 1
 PpuQueueBuffer = $0200
 PpuQueuePending = PpuQueueBuffer
+
+; Shared stage/mode state: stage is one-based; bonus value also selects Y step
+CurrentStage = $20
+BonusModeStep = $8F
+AttractMode = $A7
+
+; Native audio state; $30/$31 first hold a lookup pointer, then the timer word
+; InterleavedScoreMode selects three-byte score lanes and nine-frame pulse ticks
+; Gameplay pulse cadence is five/three NMI frames; triangle cadence is nine
+AudioWorkLo = $30
+AudioWorkHi = $31
+Pulse1DataLo = $32
+Pulse1DataHi = $33
+Pulse1Active = $34
+Pulse1FrameCounter = $35
+Pulse2DataLo = $36
+Pulse2DataHi = $37
+Pulse2Active = $38
+Pulse2FrameCounter = $39
+TriangleDataLo = $3A
+TriangleDataHi = $3B
+TriangleActive = $3C
+TriangleFrameCounter = $3D
+InterleavedScoreMode = $3E
+TriangleResumeBlocked = $3F
