@@ -60,3 +60,22 @@ InputRandomSeed = $23
 InputFilterScratch = $EA
 TwoPlayerMode = $E0
 ActivePlayer = $E1
+
+; Scores are binary units of ten; spare lives start at two and become $FF on game over
+RoundTimerUnits = $21
+SpareLivesCounter = $22
+ScoreIncrement = $A6
+DecimalDigitBuffer = $B0
+DecimalStringTerminator = $B5
+DecimalValueLo = $B6
+DecimalValueHi = $B7
+PlayerOneScoreLo = $B8
+PlayerOneScoreHi = $B9
+HighScoreLo = $BA
+HighScoreHi = $BB
+PlayerTwoScoreLo = $BC
+PlayerTwoScoreHi = $BD
+PlayerOneSpareLives = $BE
+PlayerTwoSpareLives = $BF
+SkipEndingPresentation = $CF
+DirectPpuDrawing = $E6

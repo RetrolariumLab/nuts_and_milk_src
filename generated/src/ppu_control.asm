@@ -20,13 +20,13 @@ ClearNametableByte:
 
 BeginPpuDrawing:
     LDA #$01  ; $EF6C: A9 01
-    STA $E6  ; $EF6E: 85 E6
+    STA DirectPpuDrawing  ; $EF6E: 85 E6
     JSR ClearPpuQueueAndDisableNmi  ; $EF70: 20 D0 EF
     JMP HidePictureAtVblank  ; $EF73: 4C A1 EF
 
 EndPpuDrawing:
     LDA #$00  ; $EF76: A9 00
-    STA $E6  ; $EF78: 85 E6
+    STA DirectPpuDrawing  ; $EF78: 85 E6
     JSR RestoreDefaultScroll  ; $EF7A: 20 83 EF
     JSR UploadOamAndShowPicture  ; $EF7D: 20 8E EF
     JMP EnableNmiAtVblank  ; $EF80: 4C C7 EF
