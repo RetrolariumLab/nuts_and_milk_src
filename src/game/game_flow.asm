@@ -100,7 +100,7 @@ SetSessionStartStage:
     STA PlayerOneStage
     STA PlayerTwoStage
     STA CurrentStage
-    LDA #$02
+    LDA #InitialSpareLives
     STA PlayerOneSpareLives
     STA PlayerTwoSpareLives
     STA SpareLivesCounter
@@ -176,7 +176,7 @@ AdvanceActivePlayerStage:
     LDA ActivePlayer
     BEQ AdvancePlayerOneStage
     LDX PlayerTwoStage
-    CPX #$32
+    CPX #StageCount
     BNE StorePlayerTwoNextStage
     JSR ShowEndingPresentation
     LDX #$00
@@ -193,7 +193,7 @@ StorePlayerTwoNextStage:
 
 AdvancePlayerOneStage:
     LDX PlayerOneStage
-    CPX #$32
+    CPX #StageCount
     BNE StorePlayerOneNextStage
     JSR ShowEndingPresentation
     LDX #$00

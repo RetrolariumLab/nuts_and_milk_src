@@ -8,8 +8,8 @@ ChooseEnemyRoute:
     STX EnemyRouteSavedX
     STY EnemyRouteSavedY
     LDA #$00
-    STA $0F
-    LDA $5F
+    STA EnemyRouteButtons
+    LDA EnemyLifeState
     BNE Loc_B00_D2DA
     LDX EnemyWorkX
     LDY EnemyWorkOam
@@ -24,7 +24,7 @@ Loc_B00_D2DA:
     JMP ReturnEnemyRoute
 
 Loc_B00_D2DD:
-    LDA $5C
+    LDA EnemyForcedDescent
     BEQ ChooseEnemyPursuit
     LDA EnemyWorkOam
     CMP #$D0
@@ -35,29 +35,29 @@ Loc_B00_D2DD:
     LDX EnemyWorkX
     LDY EnemyWorkOam
     JSR ReadCenteredSupportCell
-    CMP #$03
+    CMP #TerrainLadder
     BNE Loc_B00_D2FF
 
 Loc_B00_D2F8:
-    LDA #$04
-    STA $0F
+    LDA #RouteDown
+    STA EnemyRouteButtons
     JMP ReturnEnemyRoute
 
 Loc_B00_D2FF:
     LDA #$00
-    STA $5C
+    STA EnemyForcedDescent
     JMP ChooseEnemyPursuit
 
 EnemyAtBottomBoundary:
     JSR BeginEnemySinking
     LDA #$00
-    STA $0F
+    STA EnemyRouteButtons
     JMP ReturnEnemyRoute
 
 CompareEnemyPlayerRows:
     LDA EnemyWorkOam
     SEC
-    SBC a:$0720
+    SBC a:PlayerOamY
     JSR AbsoluteByteMagnitude
     CMP #$02
     RTS
@@ -69,18 +69,18 @@ ChooseEnemyPursuit:
 
 Loc_B00_D324:
     LDA EnemyWorkX
-    CMP a:$0723
+    CMP a:PlayerOamX
     BCC Loc_B00_D371
     LDX EnemyWorkX
     LDY EnemyWorkOam
     JSR ReadCenteredBodyCell
     BEQ Loc_B00_D338
-    CMP #$03
+    CMP #TerrainLadder
     BNE BeginEnemyForcedDescent
 
 Loc_B00_D338:
-    LDA #$02
-    STA $0F
+    LDA #RouteLeft
+    STA EnemyRouteButtons
     LDA EnemyWorkX
     CMP #$10
     BCC RememberEnemyLeftDirection
@@ -97,16 +97,16 @@ Loc_B00_D338:
     LDA EnemyWorkX
     AND #$0F
     BNE RememberEnemyLeftDirection
-    LDA #$82
-    STA $0F
+    LDA #(RouteJump|RouteLeft)
+    STA EnemyRouteButtons
     LDA #$02
-    STA $5B
+    STA EnemyHorizontalSpeed
     LDA #$02
-    STA $5A
+    STA EnemyDirection
 
 RememberEnemyLeftDirection:
     LDA #$00
-    STA $5E
+    STA EnemySearchDirection
     JMP ReturnEnemyRoute
 
 Loc_B00_D371:
@@ -114,12 +114,12 @@ Loc_B00_D371:
     LDY EnemyWorkOam
     JSR ReadCenteredBodyCell
     BEQ Loc_B00_D37E
-    CMP #$03
+    CMP #TerrainLadder
     BNE BeginEnemyForcedDescent
 
 Loc_B00_D37E:
-    LDA #$01
-    STA $0F
+    LDA #RouteRight
+    STA EnemyRouteButtons
     LDA #$E0
     CMP EnemyWorkX
     BCC RememberEnemyRightDirection
@@ -136,37 +136,37 @@ Loc_B00_D37E:
     LDA EnemyWorkX
     AND #$0F
     BNE RememberEnemyRightDirection
-    LDA #$81
-    STA $0F
+    LDA #(RouteJump|RouteRight)
+    STA EnemyRouteButtons
     LDA #$02
-    STA $5B
+    STA EnemyHorizontalSpeed
     LDA #$01
-    STA $5A
+    STA EnemyDirection
 
 RememberEnemyRightDirection:
     LDA #$01
-    STA $5E
+    STA EnemySearchDirection
     JMP ReturnEnemyRoute
 
 BeginEnemyForcedDescent:
     LDA #$01
-    STA $5C
-    LDA #$04
-    STA $0F
+    STA EnemyForcedDescent
+    LDA #RouteDown
+    STA EnemyRouteButtons
     JMP ReturnEnemyRoute
 
 ChooseEnemyVerticalPursuit:
     LDA EnemyWorkOam
-    CMP a:$0720
+    CMP a:PlayerOamY
     BCC ChooseEnemyDescent
     LDX EnemyWorkX
     LDY EnemyWorkOam
     JSR ReadCenteredBodyCell
-    CMP #$03
+    CMP #TerrainLadder
     BNE Loc_B00_D40D
     LDA EnemyWorkX
     SEC
-    SBC a:$0723
+    SBC a:PlayerOamX
     JSR AbsoluteByteMagnitude
     CMP #$10
     BCC AlignEnemyForClimb
@@ -174,12 +174,12 @@ ChooseEnemyVerticalPursuit:
     LDY EnemyWorkOam
     JSR ReadActorAboveCell
     BEQ ChooseEnemyClimbUp
-    CMP #$03
+    CMP #TerrainLadder
     BEQ AlignEnemyForClimb
     LDA #$01
-    STA $5C
-    LDA #$04
-    STA $0F
+    STA EnemyForcedDescent
+    LDA #RouteDown
+    STA EnemyRouteButtons
     JMP ReturnEnemyRoute
 
 AlignEnemyForClimb:
@@ -192,20 +192,20 @@ AlignEnemyForClimb:
     JSR SetEnemyWorkPosition
 
 ChooseEnemyClimbUp:
-    LDA #$08
-    STA $0F
+    LDA #RouteUp
+    STA EnemyRouteButtons
     JMP ReturnEnemyRoute
 
 Loc_B00_D40D:
     LDX EnemyWorkX
     LDY EnemyWorkOam
     JSR ReadActorAboveCell
-    CMP #$03
+    CMP #TerrainLadder
     BNE ChooseEnemyHorizontalSearch
     LDX EnemyWorkX
     LDY EnemyWorkOam
     JSR ReadCenteredSupportCell
-    CMP #$03
+    CMP #TerrainLadder
     BEQ ChooseEnemyHorizontalSearch
     LDA PlayerAirborne
     BEQ Loc_B00_D42A
@@ -216,31 +216,31 @@ Loc_B00_D42A:
     AND #$0F
     BNE ChooseEnemyHorizontalSearch
     LDA #$00
-    STA $5B
+    STA EnemyHorizontalSpeed
     LDA #$08
-    STA $5A
+    STA EnemyDirection
     LDA #$8E
     JSR SetEnemyWorkTiles
-    LDA #$80
-    STA $0F
+    LDA #RouteJump
+    STA EnemyRouteButtons
     JMP ReturnEnemyRoute
 
 ChooseEnemyDescent:
     LDX EnemyWorkX
     LDY EnemyWorkOam
     JSR ReadCenteredBodyCell
-    CMP #$03
+    CMP #TerrainLadder
     BNE Loc_B00_D463
     LDX EnemyWorkX
     LDY EnemyWorkOam
     JSR ReadCenteredSupportCell
     BEQ Loc_B00_D45C
-    CMP #$03
+    CMP #TerrainLadder
     BNE ChooseEnemyHorizontalSearch
 
 Loc_B00_D45C:
-    LDA #$04
-    STA $0F
+    LDA #RouteDown
+    STA EnemyRouteButtons
     JMP ReturnEnemyRoute
 
 Loc_B00_D463:
@@ -250,17 +250,17 @@ Loc_B00_D463:
     LDX EnemyWorkX
     LDY EnemyWorkOam
     JSR ReadCenteredSupportCell
-    CMP #$03
+    CMP #TerrainLadder
     BNE ChooseEnemyHorizontalSearch
-    LDA #$04
-    STA $0F
+    LDA #RouteDown
+    STA EnemyRouteButtons
     JMP ReturnEnemyRoute
 
 ChooseEnemyHorizontalSearch:
-    LDA $5E
+    LDA EnemySearchDirection
     BNE SearchEnemyRight
-    LDA #$02
-    STA $0F
+    LDA #RouteLeft
+    STA EnemyRouteButtons
     LDA EnemyWorkX
     CMP #$08
     BCS Loc_B00_D48C
@@ -280,12 +280,12 @@ Loc_B00_D48C:
     LDA EnemyWorkX
     AND #$0F
     BNE Loc_B00_D4C7
-    LDA #$82
-    STA $0F
+    LDA #(RouteJump|RouteLeft)
+    STA EnemyRouteButtons
     LDA #$02
-    STA $5B
+    STA EnemyHorizontalSpeed
     LDA #$02
-    STA $5A
+    STA EnemyDirection
 
 Loc_B00_D4B4:
     LDA EnemyWorkX
@@ -295,7 +295,7 @@ Loc_B00_D4B4:
     LDY EnemyWorkOam
     JSR ReadActorLeftCell
     BEQ Loc_B00_D4C7
-    CMP #$03
+    CMP #TerrainLadder
     BNE ReverseEnemySearchDirection
 
 Loc_B00_D4C7:
@@ -307,14 +307,14 @@ Loc_B00_D4C7:
     JMP ReturnEnemyRoute
 
 ReverseEnemySearchDirection:
-    LDA $5E
+    LDA EnemySearchDirection
     EOR #$01
-    STA $5E
+    STA EnemySearchDirection
     JMP ReturnEnemyRoute
 
 SearchEnemyRight:
-    LDA #$01
-    STA $0F
+    LDA #RouteRight
+    STA EnemyRouteButtons
     LDA EnemyWorkX
     CMP #$E8
     BCC Loc_B00_D4EA
@@ -334,12 +334,12 @@ Loc_B00_D4EA:
     LDA EnemyWorkX
     AND #$0F
     BNE Loc_B00_D525
-    LDA #$81
-    STA $0F
+    LDA #(RouteJump|RouteRight)
+    STA EnemyRouteButtons
     LDA #$02
-    STA $5B
+    STA EnemyHorizontalSpeed
     LDA #$01
-    STA $5A
+    STA EnemyDirection
 
 Loc_B00_D512:
     LDA EnemyWorkX
@@ -349,7 +349,7 @@ Loc_B00_D512:
     LDY EnemyWorkOam
     JSR ReadActorRightCell
     BEQ Loc_B00_D525
-    CMP #$03
+    CMP #TerrainLadder
     BNE ReverseEnemySearchDirection
 
 Loc_B00_D525:
@@ -363,5 +363,5 @@ Loc_B00_D525:
 ReturnEnemyRoute:
     LDX EnemyRouteSavedX
     LDY EnemyRouteSavedY
-    LDA $0F
+    LDA EnemyRouteButtons
     RTS

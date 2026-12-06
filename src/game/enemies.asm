@@ -6,7 +6,7 @@
 ; Shared work bytes have phase-dependent roles outside this module
 
 ResetEnemyStates:
-    LDX #$58
+    LDX #<EnemyStateWork
     LDY #$20
     JSR ClearZeroPageRange
     LDA #$00
@@ -50,39 +50,39 @@ ResetEnemyThirdRatePhase:
     STA EnemyThirdRatePhase
 
 SelectEnemyStateArray:
-    LDA #$60
-    STA $06
+    LDA #<EnemyStates
+    STA EnemyStatePtrLo
     LDA #$00
-    STA $07
+    STA EnemyStatePtrHi
     LDA #$40
-    STA $08
+    STA EnemyOamPtrLo
     LDA #$07
-    STA $09
+    STA EnemyOamPtrHi
     LDA #$00
-    STA $0D
+    STA EnemySpawnOffset
     LDA StageEnemyCount
-    STA $49
+    STA EnemySlotsRemaining
     LDA #$00
-    STA $E7
+    STA EnemyPairCollisionLatch
 
 UpdateNextEnemySlot:
     LDX #$00
     LDY #$00
 
 CopyEnemyStateToWork:
-    LDA ($06),Y
-    STA $58,X
+    LDA (EnemyStatePtrLo),Y
+    STA EnemyStateWork,X
     INY
     INX
-    CPY #$08
+    CPY #EnemyStateSize
     BNE CopyEnemyStateToWork
     LDY #$00
 
 CopyEnemyOamToWork:
-    LDA ($08),Y
+    LDA (EnemyOamPtrLo),Y
     STA a:EnemyWorkOam,Y
     INY
-    CPY #$10
+    CPY #EnemyOamSize
     BNE CopyEnemyOamToWork
     LDA EnemyWorkX
     STA EnemyPreviousX
@@ -96,36 +96,36 @@ CopyEnemyOamToWork:
     LDY #$00
 
 CopyEnemyStateFromWork:
-    LDA $58,X
-    STA ($06),Y
+    LDA EnemyStateWork,X
+    STA (EnemyStatePtrLo),Y
     INY
     INX
-    CPY #$08
+    CPY #EnemyStateSize
     BNE CopyEnemyStateFromWork
     LDY #$00
 
 CopyEnemyOamFromWork:
     LDA a:EnemyWorkOam,Y
-    STA ($08),Y
+    STA (EnemyOamPtrLo),Y
     INY
-    CPY #$10
+    CPY #EnemyOamSize
     BNE CopyEnemyOamFromWork
-    LDA $06
+    LDA EnemyStatePtrLo
     CLC
     ADC #$08
-    STA $06
-    LDA $08
+    STA EnemyStatePtrLo
+    LDA EnemyOamPtrLo
     CLC
     ADC #$10
-    STA $08
-    INC $0D
-    INC $0D
-    DEC $49
+    STA EnemyOamPtrLo
+    INC EnemySpawnOffset
+    INC EnemySpawnOffset
+    DEC EnemySlotsRemaining
     BNE UpdateNextEnemySlot
     RTS
 
 CheckPlayerOverEnemyReward:
-    LDA $5F
+    LDA EnemyLifeState
     ORA PlayerDeathState
     BNE EnemyRewardReturn
     LDA PlayerAirborne
@@ -134,19 +134,19 @@ CheckPlayerOverEnemyReward:
     BNE EnemyRewardReturn
     LDA EnemyWorkX
     SEC
-    SBC a:$0723
+    SBC a:PlayerOamX
     JSR AbsoluteByteMagnitude
     TAX
     LDA EnemyWorkOam
     SEC
-    SBC a:$0720
+    SBC a:PlayerOamY
     SEC
     SBC #$10
     JSR AbsoluteByteMagnitude
     TAY
     CPX #$0C
     BCS EnemyRewardReturn
-    CPY #$08
+    CPY #EnemyStateSize
     BCS EnemyRewardReturn
     LDX EnemyWorkX
     LDA EnemyWorkOam
@@ -170,17 +170,17 @@ EnemyRewardReturn:
     RTS
 
 CheckEnemyPlayerCollision:
-    LDA $5F
+    LDA EnemyLifeState
     ORA PlayerDeathState
     BNE EnemyPlayerCollisionReturn
     LDA EnemyWorkX
     SEC
-    SBC a:$0723
+    SBC a:PlayerOamX
     JSR AbsoluteByteMagnitude
     TAX
     LDA EnemyWorkOam
     SEC
-    SBC a:$0720
+    SBC a:PlayerOamY
     JSR AbsoluteByteMagnitude
     TAY
     CPX #$0A
@@ -201,9 +201,9 @@ EnemyPlayerCollisionReturn:
     RTS
 
 CheckEnemyPairCollision:
-    LDA $E7
-    ORA $5F
-    ORA $58
+    LDA EnemyPairCollisionLatch
+    ORA EnemyLifeState
+    ORA EnemyAirborne
     BNE EnemyPairCollisionReturn
     LDA #$40
     STA $0A
@@ -218,7 +218,7 @@ CheckEnemyPairCollision:
 
 CompareNextEnemyPair:
     LDA $0C
-    CMP $49
+    CMP EnemySlotsRemaining
     BEQ AdvanceEnemyPairCursor
     LDY #$07
     LDA ($10),Y
@@ -245,11 +245,11 @@ CompareNextEnemyPair:
     LDX EnemyPreviousX
     LDY EnemyPreviousY
     JSR SetEnemyWorkPosition
-    LDX $5A
+    LDX EnemyDirection
     LDA a:EnemyOppositeDirections,X
-    STA $5A
+    STA EnemyDirection
     LDA #$01
-    STA $E7
+    STA EnemyPairCollisionLatch
     RTS
 
 AdvanceEnemyPairCursor:
@@ -270,16 +270,16 @@ EnemyOppositeDirections:
     .incbin "../../assets/generated/enemy-direction-opposites.bin"
 
 UpdateOneEnemyMotion:
-    LDA $5F
+    LDA EnemyLifeState
     BNE Loc_B00_D6FB
     JMP Loc_B00_D7A9
 
 Loc_B00_D6FB:
     CMP #$02
     BEQ Loc_B00_D779
-    DEC $5D
+    DEC EnemyStateCountdown
     BEQ Loc_B00_D751
-    LDA $5D
+    LDA EnemyStateCountdown
     LDX #$66
     CMP #$0A
     BCC Loc_B00_D730
@@ -336,32 +336,32 @@ Loc_B00_D75A:
     LDA a:MarkerDescriptors+32
     JSR SetEnemyWorkTiles
     LDA #$00
-    STA $58
+    STA EnemyAirborne
     LDA #$00
-    STA $59
+    STA EnemyVerticalMotionIndex
     LDA #$04
-    STA $5A
+    STA EnemyDirection
     LDA #$00
-    STA $5B
+    STA EnemyHorizontalSpeed
     LDA #$00
-    STA $5C
+    STA EnemyForcedDescent
     LDA #$00
-    STA $5F
+    STA EnemyLifeState
 
 Loc_B00_D778:
     RTS
 
 Loc_B00_D779:
-    LDA $5D
+    LDA EnemyStateCountdown
     BEQ Loc_B00_D782
-    DEC $5D
+    DEC EnemyStateCountdown
     JMP Loc_B00_D794
 
 Loc_B00_D782:
-    LDX $59
+    LDX EnemyVerticalMotionIndex
     CPX #$12
     BEQ Loc_B00_D78A
-    INC $59
+    INC EnemyVerticalMotionIndex
 
 Loc_B00_D78A:
     LDA EnemyWorkOam
@@ -375,7 +375,7 @@ Loc_B00_D794:
     LDA EnemyWorkOam
     CMP #$D8
     BCC Loc_B00_D7A8
-    LDA $59
+    LDA EnemyVerticalMotionIndex
     CMP #$0B
     BCC Loc_B00_D7A8
     JMP Loc_B00_D840
@@ -392,7 +392,7 @@ Loc_B00_D7A9:
     LDY EnemyWorkOam
     STX $4A
     STY $4B
-    LDA $58
+    LDA EnemyAirborne
     BNE Loc_B00_D829
     CPY #$D0
     BCC Loc_B00_D7C8
@@ -405,11 +405,11 @@ Loc_B00_D7C8:
     AND #$0F
     BEQ Loc_B00_D81B
     PHA
-    STA $5A
+    STA EnemyDirection
     CMP #$03
     BCC Loc_B00_D80F
     LDA #$00
-    STA $5B
+    STA EnemyHorizontalSpeed
     LDX EnemyWorkX
     LDY EnemyWorkOam
     JSR ReadCenteredBodyCell
@@ -441,10 +441,10 @@ Loc_B00_D808:
     JMP Loc_B00_D817
 
 Loc_B00_D80F:
-    LDA $5B
+    LDA EnemyHorizontalSpeed
     CMP #$02
     BEQ Loc_B00_D817
-    INC $5B
+    INC EnemyHorizontalSpeed
 
 Loc_B00_D817:
     PLA
@@ -452,7 +452,7 @@ Loc_B00_D817:
 
 Loc_B00_D81B:
     LDA #$00
-    STA $5B
+    STA EnemyHorizontalSpeed
     LDA EnemyWorkTile
     AND #$F8
     CLC
@@ -460,10 +460,10 @@ Loc_B00_D81B:
     JMP Loc_B00_D89C
 
 Loc_B00_D829:
-    LDX $59
+    LDX EnemyVerticalMotionIndex
     CPX #$12
     BEQ Loc_B00_D831
-    INC $59
+    INC EnemyVerticalMotionIndex
 
 Loc_B00_D831:
     LDA EnemyWorkOam
@@ -475,15 +475,15 @@ Loc_B00_D831:
     BCS Loc_B00_D856
 
 Loc_B00_D840:
-    LDA $59
+    LDA EnemyVerticalMotionIndex
     CMP #$0F
     BCC Loc_B00_D855
 
 BeginEnemySinking:
     LDA #$01
-    STA $5F
+    STA EnemyLifeState
     LDA #$32
-    STA $5D
+    STA EnemyStateCountdown
     LDX EnemyWorkX
     LDY #$D8
     JSR SetEnemyWorkPosition
@@ -494,19 +494,19 @@ Loc_B00_D855:
 Loc_B00_D856:
     LDA #$01
     STA $48
-    LDA $5A
+    LDA EnemyDirection
 
 Loc_B00_D85C:
     STA $44
     LDA EnemyWorkTile
     STA $45
-    LDA $5A
+    LDA EnemyDirection
     STA $46
     LDA #$02
     STA $47
-    LDA $58
+    LDA EnemyAirborne
     BEQ Loc_B00_D872
-    LDA $5B
+    LDA EnemyHorizontalSpeed
     STA $47
 
 Loc_B00_D872:
@@ -514,9 +514,9 @@ Loc_B00_D872:
     LDA $45
     STA EnemyWorkTile
     LDA $46
-    STA $5A
+    STA EnemyDirection
     JSR SetEnemyWorkPosition
-    LDA $58
+    LDA EnemyAirborne
     BEQ Loc_B00_D88D
     LDA EnemyWorkTile
     AND #$FB
@@ -542,7 +542,7 @@ Loc_B00_D89C:
     RTS
 
 CheckEnemyFloorSupport:
-    LDA $58
+    LDA EnemyAirborne
     BNE Loc_B00_D8E3
     LDX EnemyWorkX
     LDY EnemyWorkOam
@@ -555,7 +555,7 @@ CheckEnemyFloorSupport:
     JSR ReadEnemyBodyCell
     CMP #$03
     BEQ Loc_B00_D8D9
-    LDA $5A
+    LDA EnemyDirection
     CMP #$04
     BNE Loc_B00_D8D9
     LDX $4A
@@ -581,7 +581,7 @@ Loc_B00_D8E4:
     JSR ReadEnemyBodyCell
     CMP #$03
     BEQ Loc_B00_D8E3
-    LDA $5A
+    LDA EnemyDirection
     CMP #$03
     BCS Loc_B00_D909
     LDX EnemyWorkX
@@ -595,24 +595,24 @@ Loc_B00_D8E4:
     JMP SetEnemyWorkPosition
 
 Loc_B00_D909:
-    LDA $5B
+    LDA EnemyHorizontalSpeed
     CMP #$02
     BCS Loc_B00_D919
-    LDA $5A
+    LDA EnemyDirection
     CMP #$08
     BEQ Loc_B00_D919
     LDA #$04
-    STA $5A
+    STA EnemyDirection
 
 Loc_B00_D919:
     LDA #$01
-    STA $58
+    STA EnemyAirborne
     LDA #$0B
-    STA $59
+    STA EnemyVerticalMotionIndex
     RTS
 
 ResolveEnemyLanding:
-    LDA $58
+    LDA EnemyAirborne
     BEQ Loc_B00_D984
     LDX EnemyWorkX
     LDY EnemyWorkOam
@@ -632,9 +632,9 @@ ResolveEnemyLanding:
     ORA #$02
     JSR SetEnemyWorkTiles
     LDA #$01
-    STA $58
+    STA EnemyAirborne
     LDA #$0B
-    STA $59
+    STA EnemyVerticalMotionIndex
     JMP Loc_B00_D980
 
 Loc_B00_D957:
@@ -644,7 +644,7 @@ Loc_B00_D957:
     BEQ Loc_B00_D984
     CMP #$07
     BEQ Loc_B00_D985
-    LDA $59
+    LDA EnemyVerticalMotionIndex
     CMP #$0B
     BCC Loc_B00_D974
 
@@ -657,7 +657,7 @@ Loc_B00_D96A:
 
 Loc_B00_D974:
     LDA #$00
-    STA $58
+    STA EnemyAirborne
     JSR ChooseEnemyRoute
     AND #$80
     BEQ Loc_B00_D980
@@ -665,7 +665,7 @@ Loc_B00_D974:
 
 Loc_B00_D980:
     LDA #$00
-    STA $5B
+    STA EnemyHorizontalSpeed
 
 Loc_B00_D984:
     RTS
@@ -698,7 +698,7 @@ Loc_B00_D9AD:
     LDX #$01
 
 Loc_B00_D9B9:
-    STX $5A
+    STX EnemyDirection
     LDX #$03
     JSR ChooseEnemyRoute
     AND #$80
@@ -706,7 +706,7 @@ Loc_B00_D9B9:
     LDX #$00
 
 Loc_B00_D9C6:
-    STX $59
+    STX EnemyVerticalMotionIndex
     LDX EnemyWorkX
     LDA EnemyWorkOam
     CLC
@@ -718,16 +718,16 @@ Loc_B00_D9D3:
     RTS
 
 EnsureEnemyHorizontalSpeed:
-    LDA $5B
+    LDA EnemyHorizontalSpeed
     BNE Loc_B00_D9DC
     LDA #$01
-    STA $5B
+    STA EnemyHorizontalSpeed
 
 Loc_B00_D9DC:
     RTS
 
 ResolveEnemyBlockedMotion:
-    LDA $58
+    LDA EnemyAirborne
     BNE Loc_B00_DA19
     LDX EnemyWorkX
     LDY EnemyWorkOam
@@ -738,9 +738,9 @@ ResolveEnemyBlockedMotion:
     LDX $4A
     LDY $4B
     JSR SetEnemyWorkPosition
-    LDA $5E
+    LDA EnemySearchDirection
     EOR #$01
-    STA $5E
+    STA EnemySearchDirection
     LDX EnemyWorkX
     LDY EnemyWorkOam
     JSR ReadCenteredSupportCell
@@ -750,17 +750,17 @@ ResolveEnemyBlockedMotion:
     ORA #$02
     JSR SetEnemyWorkTiles
     LDA #$01
-    STA $58
+    STA EnemyAirborne
     LDA #$0B
-    STA $59
+    STA EnemyVerticalMotionIndex
     LDA #$00
-    STA $5B
+    STA EnemyHorizontalSpeed
 
 Loc_B00_DA19:
     RTS
 
 StartEnemyRouteJump:
-    LDA $58
+    LDA EnemyAirborne
     BNE Loc_B00_DA44
     JSR ChooseEnemyRoute
     AND #$80
@@ -777,9 +777,9 @@ StartEnemyRouteJump:
 
 Loc_B00_DA38:
     LDA #$01
-    STA $58
+    STA EnemyAirborne
     LDA #$03
-    STA $59
+    STA EnemyVerticalMotionIndex
     LDA #$01
     STA $48
 

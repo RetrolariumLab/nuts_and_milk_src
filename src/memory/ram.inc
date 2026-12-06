@@ -158,3 +158,30 @@ EnemyRouteSavedX = $C0
 EnemyRouteSavedY = $C1
 EnemyPreviousX = $C2
 EnemyPreviousY = $C3
+
+; Enemy state offsets apply only while a slot is copied into $58-$5F
+; Three persistent eight-byte slots are copied in/out by UpdateAllEnemies
+; State countdown is used by disabled/sinking and hit/fall phases;
+; vertical motion indexes the same native delta table as player motion
+EnemyAirborne = EnemyStateWork
+EnemyVerticalMotionIndex = EnemyStateWork+1
+EnemyDirection = EnemyStateWork+2
+EnemyHorizontalSpeed = EnemyStateWork+3
+EnemyForcedDescent = EnemyStateWork+4
+EnemyStateCountdown = EnemyStateWork+5
+EnemySearchDirection = EnemyStateWork+6
+EnemyLifeState = EnemyStateWork+7
+
+; Shared scratch aliases are valid only during the named enemy routines
+EnemyRouteButtons = $0F
+EnemyStatePtrLo = $06
+EnemyStatePtrHi = $07
+EnemyOamPtrLo = $08
+EnemyOamPtrHi = $09
+EnemySpawnOffset = $0D
+EnemySlotsRemaining = $49
+EnemyPairCollisionLatch = $E7
+
+; Player's first OAM entry: Y, tile, attributes, X (absolute addressing)
+PlayerOamY = OamBuffer+$20
+PlayerOamX = OamBuffer+$23

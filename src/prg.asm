@@ -6,6 +6,7 @@
 
 .include "memory/hardware.inc"
 .include "memory/ram.inc"
+.include "memory/constants.inc"
 
 .segment "PRG"
 
