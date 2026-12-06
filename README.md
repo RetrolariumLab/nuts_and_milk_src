@@ -1,7 +1,8 @@
 # Nuts & Milk (Japan): maintained source
 
-This is the local source checkout for the Japan NROM release: 16 KiB PRG and 8
-KiB CHR. It is being prepared for its first `source-1.0` release, under the
+This is the maintained-source checkout for the Japan NROM release: 16 KiB PRG
+and 8 KiB CHR. It is being prepared for its first `source-1.0` release, under
+the
 [maintained-source standard](https://github.com/Retrolarium/retrolarium-studio/blob/main/docs/source_project_standard.md).
 That release is not qualified or tagged yet. Only Japan is declared; other ROM
 revisions are not implied.
@@ -100,7 +101,7 @@ private split preserves the native program exactly.
 
 ## Qualified limits and release work
 
-The local source has semantic routine entries, organized native modules,
+The maintained source has semantic routine entries, organized native modules,
 manifest-backed data and exact Japan builds. This is preparation for a source
 release, not a tagged or published acceptance claim.
 
@@ -115,15 +116,16 @@ release, not a tagged or published acceptance claim.
   and bounded silent MAME Playtest. It does not imply a longplay of all 50
   stages or every-platform acceptance. Permanent output baselines require manual
   review and three clean repeats; the runner never approves them automatically.
-- The 19 local historical states have been cleaned of embedded payload tables
+- The initial 19 historical states have been cleaned of embedded payload tables
   and each rebuilds exactly. The private backup and rewrite evidence stay
   outside this repository. Do not restore them as publication branches or tags.
 - Before publication, resolve the permission/licensing scope described in
   [NOTICE](NOTICE.md); this technical cleanup does not establish a
   redistribution license for the reconstructed original game program.
-- Create a remote game repository only when authorized, then coordinate
-  immutable source/catalog commit and content pins, final acceptance and
-  `source-1.0`.
+- Coordinate immutable source/catalog commit and content pins with Kit and
+  Studio, final acceptance and `source-1.0`. The latest integration corrections
+  are still local; publishing this work-in-progress source does not release
+  those Kit/Studio changes or qualify existing application packages.
 
 Private GUI evidence remains outside this repository. Functional roundtrips are
 verified separately from permanent baseline approval. Security/ACL/race and
