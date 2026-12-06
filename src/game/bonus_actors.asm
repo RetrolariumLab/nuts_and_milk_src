@@ -101,7 +101,7 @@ Loc_B00_CDDC:
 Loc_B00_CE4E:
     RTS
 BonusGoalBobDeltas:
-    .incbin "assets/bonus-goal-bob-deltas.bin"
+    .incbin "../../assets/generated/bonus-goal-bob-deltas.bin"
 
 DrawBonusReward:
     JSR HideSingleRewardSprite
@@ -146,7 +146,7 @@ Loc_B00_CE8C:
     BNE Loc_B00_CE8C
     RTS
 BonusRewardOamFields:
-    .incbin "assets/bonus-reward-oam.bin"
+    .incbin "../../assets/generated/bonus-reward-oam.bin"
 
 ResetBonusHazards:
     LDX #$00
@@ -159,7 +159,7 @@ Loc_B00_CEC1:
     BNE Loc_B00_CEC1
     RTS
 BonusHazardConfiguration:
-    .incbin "assets/bonus-hazard-config.bin"
+    .incbin "../../assets/generated/bonus-hazard-config.bin"
 
 UpdateBonusHazards:
     LDA PlayerHalfRatePhase

@@ -3,11 +3,11 @@
   "schema_version": 1,
   "assembly": {
     "dialect": "ca65",
-    "paths": ["generated"],
+    "paths": ["src"],
     "label_length": true
   },
   "text": {
     "json": "valid",
-    "skip": ["generated/assets"]
+    "skip": ["assets/generated"]
   }
 }

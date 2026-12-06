@@ -539,7 +539,7 @@ WriteDrowningNoise:
 DrowningNoiseDone:
     RTS
 NoiseSplashPeriods:
-    .incbin "assets/noise-splash-periods.bin"
+    .incbin "../../assets/generated/noise-splash-periods.bin"
 
 InitInterleavedScoreAudio:
     JSR ResetApuStreams
@@ -629,10 +629,10 @@ ReturnNotePeriod:
     ORA AudioWorkHi
     RTS
 AudioBasePeriods:
-    .incbin "assets/audio-base-periods.bin"
+    .incbin "../../assets/generated/audio-base-periods.bin"
 
 ; Manifest-backed music; original CPU $F37A-$F5E2
 AudioScoreData:
-    .incbin "assets/music.bin", $0000, $0269
+    .incbin "../../assets/generated/music.bin", $0000, $0269
 ; Unused all-$FF alignment region before the fixed stage owner
     .res $1D, $FF

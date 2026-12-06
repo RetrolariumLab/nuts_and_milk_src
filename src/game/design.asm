@@ -390,4 +390,4 @@ SetDesignCursorBlink:
     STX a:$028D
     RTS
 DesignCursorInitialOam:
-    .incbin "assets/design-cursor-oam.bin"
+    .incbin "../../assets/generated/design-cursor-oam.bin"

@@ -1,6 +1,5 @@
 # Local-only data and outputs
 /inputs/
-/generated/assets/*.bin
 /generated/build/
 /build/
 /.retrolarium/
@@ -11,14 +10,10 @@
 *.fds
 *.rom
 *.bin
-/inputs/
 /assets/generated/
 /generated/assets/
 
 # Prepared projects, builds and local evidence
-/.retrolarium/
-/build/
-/generated/build/
 /evidence/
 /reports/
 /captures/
@@ -31,6 +26,8 @@
 *.lib
 *.map
 *.lst
+*.dbg
+*.lbl
 *.log
 *.wav
 *.pyc

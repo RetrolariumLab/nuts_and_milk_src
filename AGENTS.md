@@ -4,16 +4,15 @@ This checkout follows Retrolarium's maintained-source standard. Its first
 qualified source release will be `source-1.0`, independently of the historical
 Source Reconstruction 3.1 numbering. It is not qualified yet.
 
-- `generated/src/prg.asm` and its included modules are authoritative assembly
-  despite the legacy directory name. Do not regenerate over hand edits. Change
-  confirmed source in small steps and retain byte-exact Japan builds after each
-  step.
+- `src/prg.asm` and its included modules are authoritative assembly are
+  maintained directly. Do not regenerate over hand edits. Change confirmed
+  source in small steps and retain byte-exact Japan builds after each step.
 - Split assets through `assets/manifest.json`; keep private inputs, extracted
   payloads, prepared projects, audio, captures and reports outside tracked
   files.
 - Use `rltool lint` / `make format` for shared ca65/Core style; keep labels
   within 40 characters. The module map and exact placement assertions live in
-  `generated/src/prg.asm`; README names the maintained areas.
+  `src/prg.asm`; README names the maintained areas.
 - Keep native ownership, pointer bases, units and capacities explicit in the
   source/profile. Use semantic labels up to 40 characters and keep unknowns
   honest. Do not infer identity or write support from a plausible sprite alone.

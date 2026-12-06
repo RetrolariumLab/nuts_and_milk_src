@@ -295,7 +295,7 @@ ShowCompletedGoalBanner:
     JSR PublishAndWaitNmi
     RTS
 GoalBannerRows:
-    .incbin "assets/goal-banner-rows.bin"
+    .incbin "../../assets/generated/goal-banner-rows.bin"
 
 ClearGoalBanner:
     JSR PublishAndWaitNmi
@@ -330,4 +330,4 @@ WaitPublishedNmi:
     BNE WaitPublishedNmi
     RTS
 BlankBannerRow:
-    .incbin "assets/blank-banner-row.bin"
+    .incbin "../../assets/generated/blank-banner-row.bin"

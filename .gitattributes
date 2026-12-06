@@ -1,0 +1,10 @@
+* text=auto eol=lf
+
+*.nes binary
+*.rom binary
+*.bin binary
+*.chr binary
+*.o binary
+*.png binary
+*.wav binary
+*.zip binary

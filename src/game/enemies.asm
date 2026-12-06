@@ -267,7 +267,7 @@ AdvanceEnemyPairCursor:
 EnemyPairCollisionReturn:
     RTS
 EnemyOppositeDirections:
-    .incbin "assets/enemy-direction-opposites.bin"
+    .incbin "../../assets/generated/enemy-direction-opposites.bin"
 
 UpdateOneEnemyMotion:
     LDA $5F

@@ -347,7 +347,7 @@ StartBonusRoundMusic:
 EnterRoundMainLoop:
     JMP RunGameplayFrame
 RoundErrorPackets:
-    .incbin "assets/round-error-packets.bin"
+    .incbin "../../assets/generated/round-error-packets.bin"
 
 ShowBonusRoundIntro:
     JSR GetCurrentBonusModeStep
@@ -391,12 +391,12 @@ WritePlayerTransition:
     JSR BusyDelayUnits
     RTS
 RoundTransitionPackets:
-    .incbin "assets/round-transition-packets.bin"
+    .incbin "../../assets/generated/round-transition-packets.bin"
 
 ; Manifest-backed stage-timers; original CPU $C48C-$C491
 StageTimerUnits:
-    .incbin "assets/stage-timers.bin", $0000, $0006
+    .incbin "../../assets/generated/stage-timers.bin", $0000, $0006
 
 ; Manifest-backed stage-bonus-steps; original CPU $C492-$C4C3
 StageBonusSteps:
-    .incbin "assets/stage-bonus-steps.bin", $0000, $0032
+    .incbin "../../assets/generated/stage-bonus-steps.bin", $0000, $0032

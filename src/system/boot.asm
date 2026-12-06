@@ -6,7 +6,7 @@ ResetEntry:
 
 ; Original program credit/version bytes; private extraction
 ProgramCredit:
-    .incbin "assets/program-credit.bin"
+    .incbin "../../assets/generated/program-credit.bin"
 
 WritePpuDataAndReturn:
     STA a:PPUDATA
@@ -15,16 +15,16 @@ WritePpuDataAndReturn:
 
 ; Manifest-backed palette-base; original CPU $C030-$C04F
 MainPaletteData:
-    .incbin "assets/palette-base.bin", $0000, $0020
+    .incbin "../../assets/generated/palette-base.bin", $0000, $0020
 
 ; Manifest-backed palette-stages; original CPU $C050-$C06F
 StagePaletteData:
-    .incbin "assets/palette-stages.bin", $0000, $0020
+    .incbin "../../assets/generated/palette-stages.bin", $0000, $0020
 
 ; Eighteen (button mask, read countdown) records, not an algorithmic demo
 ; Countdown zero underflows to 255 and therefore lasts 256 control reads
 AttractInputProgram:
-    .incbin "assets/attract-input-program.bin"
+    .incbin "../../assets/generated/attract-input-program.bin"
 
 ; Reset enters with no stack assumptions; clear zero page and runtime pages
 InitializeRamAfterReset:

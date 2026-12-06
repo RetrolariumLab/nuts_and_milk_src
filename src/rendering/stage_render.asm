@@ -110,7 +110,7 @@ FinishStageHud:
     JMP EndPpuDrawing
 ; Packet lists: HUD +0, player-two HUD +71, bonus +84, normal +152
 StageScreenPackets:
-    .incbin "assets/stage-screen-packets.bin"
+    .incbin "../../assets/generated/stage-screen-packets.bin"
 
 RenderLivesTimerAndStage:
     LDX #$0E
@@ -654,11 +654,11 @@ WorkPixelsToCellCoordinates:
     STA WorkPositionY
     RTS
 DesignEmptyDescriptor:
-    .incbin "assets/design-empty-descriptor.bin"
+    .incbin "../../assets/generated/design-empty-descriptor.bin"
 
 ; Manifest-backed terrain-metatiles; original CPU $E8F5-$E914
 TerrainMetatileDescriptors:
-    .incbin "assets/terrain-metatiles.bin", $0000, $0020
+    .incbin "../../assets/generated/terrain-metatiles.bin", $0000, $0020
 ; Six descriptors for codes 4..9; native DESIGN skips code 4, whose role remains unqualified
 MarkerDescriptors:
-    .incbin "assets/marker-descriptors.bin"
+    .incbin "../../assets/generated/marker-descriptors.bin"

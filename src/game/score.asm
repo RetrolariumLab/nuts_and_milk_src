@@ -198,4 +198,4 @@ AdvanceDecimalPlace:
     STA $03
     RTS
 DecimalDivisors:
-    .incbin "assets/decimal-divisors.bin"
+    .incbin "../../assets/generated/decimal-divisors.bin"

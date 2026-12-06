@@ -4,99 +4,99 @@
 
 .setcpu "6502"
 
-.include "src/hardware.inc"
-.include "src/ram.inc"
+.include "memory/hardware.inc"
+.include "memory/ram.inc"
 
 .segment "PRG"
 
-.include "src/boot.asm"
+.include "system/boot.asm"
 .assert * = $C1AB, lderror, "Native boot span changed"
 
-.include "src/game_flow.asm"
+.include "game/game_flow.asm"
 .assert * = $C4C4, lderror, "Native game_flow.asm span changed"
 
-.include "src/main_loop.asm"
+.include "game/main_loop.asm"
 .assert * = $C60C, lderror, "Native main_loop.asm span changed"
 
-.include "src/controls.asm"
+.include "game/controls.asm"
 .assert * = $C69C, lderror, "Native controls span changed"
 
-.include "src/score.asm"
+.include "game/score.asm"
 .assert * = $C7C8, lderror, "Native score.asm span changed"
 
-.include "src/rewards.asm"
+.include "game/rewards.asm"
 .assert * = $C9A1, lderror, "Native rewards.asm span changed"
 
-.include "src/helicopter.asm"
+.include "game/helicopter.asm"
 .assert * = $CAF0, lderror, "Native helicopter.asm span changed"
 
-.include "src/round_goal.asm"
+.include "game/round_goal.asm"
 .assert * = $CD34, lderror, "Native round_goal.asm span changed"
 
-.include "src/oam_helpers.asm"
+.include "rendering/oam_helpers.asm"
 .assert * = $CD94, lderror, "Native oam_helpers.asm span changed"
 
-.include "src/bonus_actors.asm"
+.include "game/bonus_actors.asm"
 .assert * = $D03E, lderror, "Native bonus_actors.asm span changed"
 
-.include "src/fruit.asm"
+.include "game/fruit.asm"
 .assert * = $D191, lderror, "Native fruit.asm span changed"
 
-.include "src/metasprite.asm"
+.include "rendering/metasprite.asm"
 .assert * = $D1D4, lderror, "Native metasprite.asm span changed"
 
-.include "src/springs_motion.asm"
+.include "game/springs_motion.asm"
 .assert * = $D2BC, lderror, "Native springs_motion.asm span changed"
 
-.include "src/enemy_ai.asm"
+.include "game/enemy_ai.asm"
 .assert * = $D539, lderror, "Native enemy_ai.asm span changed"
 
-.include "src/enemies.asm"
+.include "game/enemies.asm"
 .assert * = $DA7A, lderror, "Native enemies.asm span changed"
 
-.include "src/player_lives.asm"
+.include "game/player_lives.asm"
 .assert * = $DC52, lderror, "Native player_lives.asm span changed"
 
-.include "src/player_motion.asm"
+.include "game/player_motion.asm"
 .assert * = $DFE8, lderror, "Native player_motion.asm span changed"
 
-.include "src/player_oam.asm"
+.include "game/player_oam.asm"
 .assert * = $E01D, lderror, "Native player_oam.asm span changed"
 
-.include "src/collision.asm"
+.include "game/collision.asm"
 .assert * = $E135, lderror, "Native collision span changed"
 
-.include "src/design.asm"
+.include "game/design.asm"
 .assert * = $E3CD, lderror, "Native design.asm span changed"
 
-.include "src/stage_render.asm"
+.include "rendering/stage_render.asm"
 .assert * = $E945, lderror, "Native stage_render.asm span changed"
 
-.include "src/ppu_coordinates.asm"
+.include "rendering/ppu_coordinates.asm"
 .assert * = $E975, lderror, "Native PPU coordinate span changed"
 
-.include "src/stage_codec.asm"
+.include "data/stage_codec.asm"
 .assert * = $EBD7, lderror, "Native stage codec span changed"
 
-.include "src/ppu_queue.asm"
+.include "rendering/ppu_queue.asm"
 .assert * = $EC73, lderror, "Native ppu_queue span changed"
 
-.include "src/title.asm"
+.include "game/title.asm"
 .assert * = $EF4D, lderror, "Native title.asm span changed"
 
-.include "src/ppu_control.asm"
+.include "rendering/ppu_control.asm"
 .assert * = $EFE3, lderror, "Native ppu_control span changed"
 
-.include "src/audio.asm"
+.include "audio/audio.asm"
 .assert * = $F600, lderror, "Native audio span changed"
 
 ; Manifest-backed levels; original CPU $F600-$FFAA
 StageRecords:
-    .incbin "assets/levels.bin"
+    .incbin "../assets/generated/levels.bin"
 ; $FFAB-$FFF8 is outside the 50-stage editable owner and has no confirmed reader
 ; Preserve these record-like bytes without claiming valid extra stages or padding
 UnclassifiedPrgTail:
-    .incbin "assets/reserved-prg-tail.bin"
+    .incbin "../assets/generated/reserved-prg-tail.bin"
 
 IrqReturn:
     RTI

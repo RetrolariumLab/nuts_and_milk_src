@@ -13,7 +13,7 @@ ResetPlayerState:
     STA PlayerLongFallTicks
     RTS
 GameOverStrings:
-    .incbin "assets/game-over-strings.bin"
+    .incbin "../../assets/generated/game-over-strings.bin"
 
 UpdatePlayer:
     LDA PlayerHalfRatePhase

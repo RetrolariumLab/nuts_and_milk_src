@@ -173,8 +173,8 @@ Loc_B00_CAB5:
 
 ; Manifest-backed actor-configurations; original CPU $CAB6-$CABF
 HelicopterConfigurations:
-    .incbin "assets/actor-configurations.bin", $0000, $000A
+    .incbin "../../assets/generated/actor-configurations.bin", $0000, $000A
 
 ; Manifest-backed actor-motion; original CPU $CAC0-$CAEF
 HelicopterMotionDeltas:
-    .incbin "assets/actor-motion.bin", $0000, $0030
+    .incbin "../../assets/generated/actor-motion.bin", $0000, $0030

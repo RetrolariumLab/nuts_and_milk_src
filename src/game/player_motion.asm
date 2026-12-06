@@ -206,7 +206,7 @@ ResolvePlayerMotion:
     JSR TryPlayerJump
     RTS
 PlayerPoseMaps:
-    .incbin "assets/player-pose-maps.bin"
+    .incbin "../../assets/generated/player-pose-maps.bin"
 
 CheckPlayerFloorSupport:
     LDA ScreenShakePhase
@@ -509,4 +509,4 @@ Loc_B00_DFD4:
 ; Nineteen signed Y deltas, indexed as bytes by shared player/enemy motion
 ; The earlier structural pointer guess linked unrelated compressed level bytes
 VerticalMotionDeltas:
-    .incbin "assets/vertical-motion-deltas.bin"
+    .incbin "../../assets/generated/vertical-motion-deltas.bin"

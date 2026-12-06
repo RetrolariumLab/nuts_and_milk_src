@@ -30,8 +30,8 @@ assets-check: _revision
 # Always assemble the current source and assets; never prepare a Studio snapshot here.
 build: assets-check
 	$(PYTHON) -c "from pathlib import Path; Path('$(OUT)').mkdir(parents=True, exist_ok=True)"
-	"$(CA65)" -I generated -g -o "$(OUT)/nuts-milk.o" -l "$(OUT)/nuts-milk.lst" generated/main.asm
-	"$(LD65)" -C generated/linker.cfg -o "$(ROM)" "$(OUT)/nuts-milk.o" \
+	"$(CA65)" -I . -g -o "$(OUT)/nuts-milk.o" -l "$(OUT)/nuts-milk.lst" src/revisions/jp.asm
+	"$(LD65)" -C config/linker/nrom128.cfg -o "$(ROM)" "$(OUT)/nuts-milk.o" \
 		-Ln "$(OUT)/nuts-milk.lbl" -m "$(OUT)/nuts-milk.map" --dbgfile "$(OUT)/nuts-milk.dbg"
 
 # Exact reconstruction is separate from checking a Studio project's currentness.

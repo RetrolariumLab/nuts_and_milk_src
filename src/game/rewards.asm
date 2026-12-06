@@ -45,7 +45,7 @@ WaitEndingTheme:
 EndingPresentationReturn:
     RTS
 EndingPackets:
-    .incbin "assets/ending-packets.bin"
+    .incbin "../../assets/generated/ending-packets.bin"
 
 AwardExtraLife:
     LDA #$00
@@ -183,11 +183,11 @@ StorePlayerTwoExtraLife:
     STX PlayerTwoSpareLives
     RTS
 ExtraLifeTiles:
-    .incbin "assets/extra-life-tiles.bin"
+    .incbin "../../assets/generated/extra-life-tiles.bin"
 ExtraLifePalettes:
-    .incbin "assets/extra-life-palettes.bin"
+    .incbin "../../assets/generated/extra-life-palettes.bin"
 ExtraLifeLayout:
-    .incbin "assets/extra-life-layout.bin"
+    .incbin "../../assets/generated/extra-life-layout.bin"
 
 WriteZeroTerminatedTiles:
     LDA $03

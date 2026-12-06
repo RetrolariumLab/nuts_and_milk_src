@@ -44,10 +44,10 @@ compatible.
 
 ## Source and resources
 
-Despite its historical directory name, `generated/src/prg.asm` is the
-authoritative module/linker map. Its 27 included assembly modules are maintained
-directly; never regenerate over them. Native-span assertions retain the original
-`$C000-$FFFF` layout. Builds currently promise fixed placement, not relocation.
+`src/prg.asm` is the authoritative module/linker map. Its 27 included assembly
+modules are maintained directly; never regenerate over them. Native-span
+assertions retain the original `$C000-$FFFF` layout. Builds currently promise
+fixed placement, not relocation.
 
 | Area                      | Source modules                                                                 |
 | ------------------------- | ------------------------------------------------------------------------------ |
@@ -57,19 +57,19 @@ directly; never regenerate over them. Native-span assertions retain the original
 | Scenes and drawing        | `round_goal`, `rewards`, `stage_render`, `metasprite`, `oam_helpers`           |
 | Shared services           | `score`, `stage_codec`, `ppu_coordinates`, `ppu_queue`, `ppu_control`, `audio` |
 
-Files are under `generated/src/` with `.asm` extensions. `hardware.inc` names
-NES registers; `ram.inc` names confirmed persistent state and qualified aliases
-for reused scratch. Important units, native entry/ownership boundaries and
-remaining uncertainties are documented beside the consuming routines. Some local
-branch labels retain CPU addresses; these are navigation anchors, not claims of
-full engine understanding.
+Files are under `src/` with `.asm` extensions. `hardware.inc` names NES
+registers; `ram.inc` names confirmed persistent state and qualified aliases for
+reused scratch. Important units, native entry/ownership boundaries and remaining
+uncertainties are documented beside the consuming routines. Some local branch
+labels retain CPU addresses; these are navigation anchors, not claims of full
+engine understanding.
 
 `assets/manifest.json` extracts 37 ranges (header, CHR and 35 PRG ranges), each
 with original offsets, sizes and SHA-1. Assembly consumes the private payloads
 with `incbin`; original asset byte tables are not embedded in source. The split
 includes levels, palettes, screen/goal/reward packets, descriptors, audio and
 motion parameters, the attract input program and the unclassified PRG tail.
-`generated/assets/` stays ignored. Alignment fill remains ordinary assembly.
+`assets/generated/` stays ignored. Alignment fill remains ordinary assembly.
 
 `rltool lint` applies the shared ca65, label-length, text and Core format
 checks. `make format` applies those shared formatters and `make format-check`

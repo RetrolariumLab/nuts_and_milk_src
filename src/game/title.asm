@@ -207,4 +207,4 @@ DrawTitleCursor:
 
 ; Manifest-backed title-screen; original CPU $EDDC-$EF4C
 TitleScreenPackets:
-    .incbin "assets/title-screen.bin", $0000, $0171
+    .incbin "../../assets/generated/title-screen.bin", $0000, $0171
