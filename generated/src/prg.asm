@@ -4,13 +4,16 @@
 
 .setcpu "6502"
 
+.include "src/hardware.inc"
+.include "src/ram.inc"
+
 .segment "PRG"
 
 ResetEntry:
     JMP InitializeRamAfterReset            ; $C000: 4C 94 C0
     .incbin "assets/program-credit.bin", $0000, $0023
 WritePpuDataAndReturn:
-    STA a:$2007                  ; $C026: 8D 07 20
+    STA a:PPUDATA                  ; $C026: 8D 07 20
     RTS                          ; $C029: 60
     .res $06, $00
 MainPaletteData:
@@ -26,19 +29,19 @@ InitializeRamAfterReset:
     LDA #$00                     ; $C097: A9 00
     TAX                          ; $C099: AA
 
-Loc_B00_C09A:
+ClearZeroPageLoop:
     STA $00,X                    ; $C09A: 95 00
     INX                          ; $C09C: E8
     CPX #$E8                     ; $C09D: E0 E8
-    BNE Loc_B00_C09A             ; $C09F: D0 F9
+    BNE ClearZeroPageLoop             ; $C09F: D0 F9
     LDA #$00                     ; $C0A1: A9 00
     TAX                          ; $C0A3: AA
 
-Loc_B00_C0A4:
+ClearRuntimePagesLoop:
     JSR ClearRuntimePagesAtX            ; $C0A4: 20 B0 C0
     STA a:$0500,X                ; $C0A7: 9D 00 05
     INX                          ; $C0AA: E8
-    BNE Loc_B00_C0A4             ; $C0AB: D0 F7
+    BNE ClearRuntimePagesLoop             ; $C0AB: D0 F7
     JMP Func_B00_C1AB            ; $C0AD: 4C AB C1
 
 ; Called by reset with A=0; X selects one offset in each runtime page.
@@ -52,158 +55,158 @@ ClearRuntimePagesAtX:
 
 ; Save A/X/Y, upload OAM and pending PPU packets, then poll controllers.
 NmiInterrupt:
-    STA $1C                      ; $C0C0: 85 1C
-    STX $1D                      ; $C0C2: 86 1D
-    STY $1E                      ; $C0C4: 84 1E
+    STA NmiSavedA                      ; $C0C0: 85 1C
+    STX NmiSavedX                      ; $C0C2: 86 1D
+    STY NmiSavedY                      ; $C0C4: 84 1E
     LDA #$00                     ; $C0C6: A9 00
-    STA a:$2003                  ; $C0C8: 8D 03 20
+    STA a:OAMADDR                  ; $C0C8: 8D 03 20
     LDA #$07                     ; $C0CB: A9 07
-    STA a:$4014                  ; $C0CD: 8D 14 40
+    STA a:OAMDMA                  ; $C0CD: 8D 14 40
     LDA #$00                     ; $C0D0: A9 00
-    STA $26                      ; $C0D2: 85 26
+    STA NmiFramePending                      ; $C0D2: 85 26
     LDA #$00                     ; $C0D4: A9 00
-    STA $14                      ; $C0D6: 85 14
+    STA NmiPacketPtrLo                      ; $C0D6: 85 14
     LDA #$02                     ; $C0D8: A9 02
-    STA $15                      ; $C0DA: 85 15
+    STA NmiPacketPtrHi                      ; $C0DA: 85 15
     LDY #$00                     ; $C0DC: A0 00
-    LDA ($14),Y                  ; $C0DE: B1 14
-    BEQ Loc_B00_C109             ; $C0E0: F0 27
+    LDA (NmiPacketPtrLo),Y                  ; $C0DE: B1 14
+    BEQ PollControllersInNmi             ; $C0E0: F0 27
     LDA #$00                     ; $C0E2: A9 00
-    STA ($14),Y                  ; $C0E4: 91 14
+    STA (NmiPacketPtrLo),Y                  ; $C0E4: 91 14
     INY                          ; $C0E6: C8
 
-Loc_B00_C0E7:
-    LDA ($14),Y                  ; $C0E7: B1 14
+NextNmiPpuCommand:
+    LDA (NmiPacketPtrLo),Y                  ; $C0E7: B1 14
     TAX                          ; $C0E9: AA
     AND #$C0                     ; $C0EA: 29 C0
-    BEQ Loc_B00_C105             ; $C0EC: F0 17
+    BEQ MarkPpuQueueComplete             ; $C0EC: F0 17
     CMP #$80                     ; $C0EE: C9 80
-    BEQ Loc_B00_C0F5             ; $C0F0: F0 03
-    JMP Loc_B00_C105             ; $C0F2: 4C 05 C1
+    BEQ ReadNmiPpuWriteHeader             ; $C0F0: F0 03
+    JMP MarkPpuQueueComplete             ; $C0F2: 4C 05 C1
 
-Loc_B00_C0F5:
-    JSR Func_B00_C190            ; $C0F5: 20 90 C1
+ReadNmiPpuWriteHeader:
+    JSR ReadNmiPpuPacketHeader            ; $C0F5: 20 90 C1
     TAX                          ; $C0F8: AA
 
-Loc_B00_C0F9:
-    LDA ($14),Y                  ; $C0F9: B1 14
+CopyNmiPpuBytes:
+    LDA (NmiPacketPtrLo),Y                  ; $C0F9: B1 14
     JSR WritePpuDataAndReturn            ; $C0FB: 20 26 C0
     INY                          ; $C0FE: C8
     DEX                          ; $C0FF: CA
-    BNE Loc_B00_C0F9             ; $C100: D0 F7
-    JMP Loc_B00_C0E7             ; $C102: 4C E7 C0
+    BNE CopyNmiPpuBytes             ; $C100: D0 F7
+    JMP NextNmiPpuCommand             ; $C102: 4C E7 C0
 
-Loc_B00_C105:
+MarkPpuQueueComplete:
     LDA #$01                     ; $C105: A9 01
-    STA $27                      ; $C107: 85 27
+    STA PpuQueueComplete                      ; $C107: 85 27
 
-Loc_B00_C109:
+PollControllersInNmi:
     LDA #$01                     ; $C109: A9 01
-    STA a:$4016                  ; $C10B: 8D 16 40
+    STA a:PAD1                  ; $C10B: 8D 16 40
     LDA #$00                     ; $C10E: A9 00
-    STA a:$4016                  ; $C110: 8D 16 40
+    STA a:PAD1                  ; $C110: 8D 16 40
     LDX #$00                     ; $C113: A2 00
     LDY #$08                     ; $C115: A0 08
 
-Loc_B00_C117:
+ReadController1Bit:
     TXA                          ; $C117: 8A
     ASL A                        ; $C118: 0A
     TAX                          ; $C119: AA
-    LDA a:$4016                  ; $C11A: AD 16 40
+    LDA a:PAD1                  ; $C11A: AD 16 40
     AND #$01                     ; $C11D: 29 01
-    BEQ Loc_B00_C122             ; $C11F: F0 01
+    BEQ NextController1Bit             ; $C11F: F0 01
     INX                          ; $C121: E8
 
-Loc_B00_C122:
+NextController1Bit:
     DEY                          ; $C122: 88
-    BNE Loc_B00_C117             ; $C123: D0 F2
-    STX $1A                      ; $C125: 86 1A
+    BNE ReadController1Bit             ; $C123: D0 F2
+    STX Controller1Buttons                      ; $C125: 86 1A
     LDX #$00                     ; $C127: A2 00
     LDY #$08                     ; $C129: A0 08
 
-Loc_B00_C12B:
+ReadController2Bit:
     TXA                          ; $C12B: 8A
     ASL A                        ; $C12C: 0A
     TAX                          ; $C12D: AA
-    LDA a:$4017                  ; $C12E: AD 17 40
+    LDA a:PAD2                  ; $C12E: AD 17 40
     AND #$01                     ; $C131: 29 01
-    BEQ Loc_B00_C136             ; $C133: F0 01
+    BEQ NextController2Bit             ; $C133: F0 01
     INX                          ; $C135: E8
 
-Loc_B00_C136:
+NextController2Bit:
     DEY                          ; $C136: 88
-    BNE Loc_B00_C12B             ; $C137: D0 F2
-    STX $1B                      ; $C139: 86 1B
-    LDA $CC                      ; $C13B: A5 CC
-    BEQ Loc_B00_C17D             ; $C13D: F0 3E
+    BNE ReadController2Bit             ; $C137: D0 F2
+    STX Controller2Buttons                      ; $C139: 86 1B
+    LDA ScreenShakePhase                      ; $C13B: A5 CC
+    BEQ AdvanceAudioInNmi             ; $C13D: F0 3E
     CMP #$02                     ; $C13F: C9 02
-    BEQ Loc_B00_C15D             ; $C141: F0 1A
+    BEQ ReturnScreenShakeScroll             ; $C141: F0 1A
     LDX a:$0723                  ; $C143: AE 23 07
     LDY a:$0720                  ; $C146: AC 20 07
     INY                          ; $C149: C8
     INY                          ; $C14A: C8
     JSR Func_B00_DFFC            ; $C14B: 20 FC DF
-    DEC $CD                      ; $C14E: C6 CD
-    DEC $CD                      ; $C150: C6 CD
-    LDA $CD                      ; $C152: A5 CD
+    DEC ScreenShakeY                      ; $C14E: C6 CD
+    DEC ScreenShakeY                      ; $C150: C6 CD
+    LDA ScreenShakeY                      ; $C152: A5 CD
     CMP #$F9                     ; $C154: C9 F9
-    BNE Loc_B00_C173             ; $C156: D0 1B
-    INC $CC                      ; $C158: E6 CC
-    JMP Loc_B00_C173             ; $C15A: 4C 73 C1
+    BNE ApplyScreenShakeScroll             ; $C156: D0 1B
+    INC ScreenShakePhase                      ; $C158: E6 CC
+    JMP ApplyScreenShakeScroll             ; $C15A: 4C 73 C1
 
-Loc_B00_C15D:
+ReturnScreenShakeScroll:
     LDX a:$0723                  ; $C15D: AE 23 07
     LDY a:$0720                  ; $C160: AC 20 07
     DEY                          ; $C163: 88
     JSR Func_B00_DFFC            ; $C164: 20 FC DF
-    INC $CD                      ; $C167: E6 CD
-    LDA $CD                      ; $C169: A5 CD
+    INC ScreenShakeY                      ; $C167: E6 CD
+    LDA ScreenShakeY                      ; $C169: A5 CD
     CMP #$FF                     ; $C16B: C9 FF
-    BNE Loc_B00_C173             ; $C16D: D0 04
+    BNE ApplyScreenShakeScroll             ; $C16D: D0 04
     LDA #$00                     ; $C16F: A9 00
-    STA $CC                      ; $C171: 85 CC
+    STA ScreenShakePhase                      ; $C171: 85 CC
 
-Loc_B00_C173:
+ApplyScreenShakeScroll:
     LDA #$00                     ; $C173: A9 00
-    STA a:$2005                  ; $C175: 8D 05 20
-    LDA $CD                      ; $C178: A5 CD
-    STA a:$2005                  ; $C17A: 8D 05 20
+    STA a:PPUSCROLL                  ; $C175: 8D 05 20
+    LDA ScreenShakeY                      ; $C178: A5 CD
+    STA a:PPUSCROLL                  ; $C17A: 8D 05 20
 
-Loc_B00_C17D:
+AdvanceAudioInNmi:
     JSR Func_B00_F1A7            ; $C17D: 20 A7 F1
     JSR Func_B00_F1F2            ; $C180: 20 F2 F1
     JSR Func_B00_F23D            ; $C183: 20 3D F2
     JSR Func_B00_F2A4            ; $C186: 20 A4 F2
-    LDA $1C                      ; $C189: A5 1C
-    LDX $1D                      ; $C18B: A6 1D
-    LDY $1E                      ; $C18D: A4 1E
+    LDA NmiSavedA                      ; $C189: A5 1C
+    LDX NmiSavedX                      ; $C18B: A6 1D
+    LDY NmiSavedY                      ; $C18D: A4 1E
     RTI                          ; $C18F: 40
 
-Func_B00_C190:
+ReadNmiPpuPacketHeader:
     TXA                          ; $C190: 8A
     AND #$3F                     ; $C191: 29 3F
-    STA $1F                      ; $C193: 85 1F
+    STA NmiPacketLength                      ; $C193: 85 1F
     INY                          ; $C195: C8
-    LDA ($14),Y                  ; $C196: B1 14
+    LDA (NmiPacketPtrLo),Y                  ; $C196: B1 14
     PHA                          ; $C198: 48
     INY                          ; $C199: C8
-    LDA ($14),Y                  ; $C19A: B1 14
+    LDA (NmiPacketPtrLo),Y                  ; $C19A: B1 14
     TAX                          ; $C19C: AA
     PLA                          ; $C19D: 68
     INY                          ; $C19E: C8
-    STA a:$2006                  ; $C19F: 8D 06 20
-    STX a:$2006                  ; $C1A2: 8E 06 20
+    STA a:PPUADDR                  ; $C19F: 8D 06 20
+    STX a:PPUADDR                  ; $C1A2: 8E 06 20
     JSR Func_B00_EF83            ; $C1A5: 20 83 EF
-    LDA $1F                      ; $C1A8: A5 1F
+    LDA NmiPacketLength                      ; $C1A8: A5 1F
     RTS                          ; $C1AA: 60
 
 Func_B00_C1AB:
     LDX #$FF                     ; $C1AB: A2 FF
     TXS                          ; $C1AD: 9A
     LDA #$10                     ; $C1AE: A9 10
-    STA a:$2000                  ; $C1B0: 8D 00 20
+    STA a:PPUCTRL                  ; $C1B0: 8D 00 20
     LDA #$01                     ; $C1B3: A9 01
-    STA $27                      ; $C1B5: 85 27
+    STA PpuQueueComplete                      ; $C1B5: 85 27
     LDA #$00                     ; $C1B7: A9 00
     STA a:$0200                  ; $C1B9: 8D 00 02
     JSR Func_B00_EFAA            ; $C1BC: 20 AA EF
@@ -236,7 +239,7 @@ Func_B00_C1EF:
     LDX #$FF                     ; $C1EF: A2 FF
     TXS                          ; $C1F1: 9A
     LDA #$10                     ; $C1F2: A9 10
-    STA a:$2000                  ; $C1F4: 8D 00 20
+    STA a:PPUCTRL                  ; $C1F4: 8D 00 20
     LDA #$00                     ; $C1F7: A9 00
     TAX                          ; $C1F9: AA
 
@@ -272,7 +275,7 @@ Loc_B00_C219:
     INX                          ; $C21C: E8
     BNE Loc_B00_C219             ; $C21D: D0 FA
     LDA #$01                     ; $C21F: A9 01
-    STA $27                      ; $C221: 85 27
+    STA PpuQueueComplete                      ; $C221: 85 27
     LDA #$00                     ; $C223: A9 00
     STA a:$0200                  ; $C225: 8D 00 02
     JSR Func_B00_EFAA            ; $C228: 20 AA EF
@@ -327,11 +330,11 @@ Func_B00_C277:
     TXS                          ; $C279: 9A
     JSR Func_B00_EC08            ; $C27A: 20 08 EC
     LDA #$01                     ; $C27D: A9 01
-    STA $26                      ; $C27F: 85 26
+    STA NmiFramePending                      ; $C27F: 85 26
     STA $E5                      ; $C281: 85 E5
 
 Loc_B00_C283:
-    LDA $26                      ; $C283: A5 26
+    LDA NmiFramePending                      ; $C283: A5 26
     BNE Loc_B00_C283             ; $C285: D0 FC
     JSR Func_B00_C6B5            ; $C287: 20 B5 C6
     LDA #$00                     ; $C28A: A9 00
@@ -460,7 +463,7 @@ Loc_B00_C353:
     STA $21                      ; $C356: 85 21
     LDA #$00                     ; $C358: A9 00
     STA $E3                      ; $C35A: 85 E3
-    STA $CC                      ; $C35C: 85 CC
+    STA ScreenShakePhase                      ; $C35C: 85 CC
     JSR Func_B00_C410            ; $C35E: 20 10 C4
     JSR Func_B00_EF4D            ; $C361: 20 4D EF
     LDA #$01                     ; $C364: A9 01
@@ -593,16 +596,16 @@ Func_B00_C4C4:
     LDX #$FF                     ; $C4C4: A2 FF
     TXS                          ; $C4C6: 9A
     LDA #$01                     ; $C4C7: A9 01
-    STA $26                      ; $C4C9: 85 26
+    STA NmiFramePending                      ; $C4C9: 85 26
     LDA $A7                      ; $C4CB: A5 A7
     BNE Loc_B00_C4F5             ; $C4CD: D0 26
-    LDA $1A                      ; $C4CF: A5 1A
+    LDA Controller1Buttons                      ; $C4CF: A5 1A
     AND #$10                     ; $C4D1: 29 10
     BNE Loc_B00_C4FB             ; $C4D3: D0 26
     LDA $E1                      ; $C4D5: A5 E1
     BNE Loc_B00_C4E8             ; $C4D7: D0 0F
-    LDA $1A                      ; $C4D9: A5 1A
-    ORA $1B                      ; $C4DB: 05 1B
+    LDA Controller1Buttons                      ; $C4D9: A5 1A
+    ORA Controller2Buttons                      ; $C4DB: 05 1B
     AND #$C0                     ; $C4DD: 29 C0
     BNE Loc_B00_C4FB             ; $C4DF: D0 1A
     LDA #$00                     ; $C4E1: A9 00
@@ -610,7 +613,7 @@ Func_B00_C4C4:
     JMP Loc_B00_C4FB             ; $C4E5: 4C FB C4
 
 Loc_B00_C4E8:
-    LDA $1B                      ; $C4E8: A5 1B
+    LDA Controller2Buttons                      ; $C4E8: A5 1B
     AND #$C0                     ; $C4EA: 29 C0
     BNE Loc_B00_C4FB             ; $C4EC: D0 0D
     LDA #$00                     ; $C4EE: A9 00
@@ -637,7 +640,7 @@ Loc_B00_C4FB:
     JSR Func_B00_C270            ; $C51C: 20 70 C2
 
 Loc_B00_C51F:
-    LDA $26                      ; $C51F: A5 26
+    LDA NmiFramePending                      ; $C51F: A5 26
     BNE Loc_B00_C51F             ; $C521: D0 FC
     LDX $E5                      ; $C523: A6 E5
     DEX                          ; $C525: CA
@@ -650,10 +653,10 @@ Loc_B00_C52D:
     JSR Func_B00_C549            ; $C530: 20 49 C5
     LDA $A7                      ; $C533: A5 A7
     BEQ Loc_B00_C546             ; $C535: F0 0F
-    LDA $1A                      ; $C537: A5 1A
+    LDA Controller1Buttons                      ; $C537: A5 1A
     AND #$10                     ; $C539: 29 10
     BNE Loc_B00_C543             ; $C53B: D0 06
-    LDA $1A                      ; $C53D: A5 1A
+    LDA Controller1Buttons                      ; $C53D: A5 1A
     AND #$20                     ; $C53F: 29 20
     BEQ Loc_B00_C546             ; $C541: F0 03
 
@@ -669,10 +672,10 @@ Func_B00_C549:
     LDA $34                      ; $C54D: A5 34
     ORA $38                      ; $C54F: 05 38
     BNE Loc_B00_C55F             ; $C551: D0 0C
-    LDA $1A                      ; $C553: A5 1A
+    LDA Controller1Buttons                      ; $C553: A5 1A
     AND #$10                     ; $C555: 29 10
     BNE Loc_B00_C579             ; $C557: D0 20
-    LDA $1A                      ; $C559: A5 1A
+    LDA Controller1Buttons                      ; $C559: A5 1A
     AND #$20                     ; $C55B: 29 20
     BNE Loc_B00_C560             ; $C55D: D0 01
 
@@ -683,10 +686,10 @@ Loc_B00_C560:
     JSR Func_B00_F31B            ; $C560: 20 1B F3
 
 Loc_B00_C563:
-    LDA $1A                      ; $C563: A5 1A
+    LDA Controller1Buttons                      ; $C563: A5 1A
     AND #$10                     ; $C565: 29 10
     BNE Loc_B00_C576             ; $C567: D0 0D
-    LDA $1A                      ; $C569: A5 1A
+    LDA Controller1Buttons                      ; $C569: A5 1A
     AND #$20                     ; $C56B: 29 20
     BNE Loc_B00_C563             ; $C56D: D0 F4
     LDA #$01                     ; $C56F: A9 01
@@ -701,7 +704,7 @@ Loc_B00_C579:
     BNE Loc_B00_C55F             ; $C57B: D0 E2
     JSR Func_B00_F2D4            ; $C57D: 20 D4 F2
     LDA #$07                     ; $C580: A9 07
-    STA a:$4015                  ; $C582: 8D 15 40
+    STA a:APUSTATUS                  ; $C582: 8D 15 40
     JSR Func_B00_F08D            ; $C585: 20 8D F0
     LDX #$00                     ; $C588: A2 00
 
@@ -719,12 +722,12 @@ Loc_B00_C595:
     BNE Loc_B00_C595             ; $C59B: D0 F8
 
 Loc_B00_C59D:
-    LDA $1A                      ; $C59D: A5 1A
+    LDA Controller1Buttons                      ; $C59D: A5 1A
     AND #$10                     ; $C59F: 29 10
     BNE Loc_B00_C59D             ; $C5A1: D0 FA
 
 Loc_B00_C5A3:
-    LDA $1A                      ; $C5A3: A5 1A
+    LDA Controller1Buttons                      ; $C5A3: A5 1A
     AND #$10                     ; $C5A5: 29 10
     BEQ Loc_B00_C5A3             ; $C5A7: F0 FA
     LDX #$00                     ; $C5A9: A2 00
@@ -736,13 +739,13 @@ Loc_B00_C5AB:
     BNE Loc_B00_C5AB             ; $C5B2: D0 F7
 
 Loc_B00_C5B4:
-    LDA $1A                      ; $C5B4: A5 1A
+    LDA Controller1Buttons                      ; $C5B4: A5 1A
     AND #$10                     ; $C5B6: 29 10
     BNE Loc_B00_C5B4             ; $C5B8: D0 FA
-    LDA $1A                      ; $C5BA: A5 1A
+    LDA Controller1Buttons                      ; $C5BA: A5 1A
     CMP #$E2                     ; $C5BC: C9 E2
     BNE Loc_B00_C5C6             ; $C5BE: D0 06
-    LDA $1B                      ; $C5C0: A5 1B
+    LDA Controller2Buttons                      ; $C5C0: A5 1B
     CMP #$41                     ; $C5C2: C9 41
     BEQ Loc_B00_C5DE             ; $C5C4: F0 18
 
@@ -767,9 +770,9 @@ Loc_B00_C5DE:
     JSR Func_B00_EF4D            ; $C5E4: 20 4D EF
     JSR Func_B00_EF6C            ; $C5E7: 20 6C EF
     LDA #$21                     ; $C5EA: A9 21
-    STA a:$2006                  ; $C5EC: 8D 06 20
+    STA a:PPUADDR                  ; $C5EC: 8D 06 20
     LDX #$E0                     ; $C5EF: A2 E0
-    STX a:$2006                  ; $C5F1: 8E 06 20
+    STX a:PPUADDR                  ; $C5F1: 8E 06 20
     LDX #$00                     ; $C5F4: A2 00
 
 Loc_B00_C5F6:
@@ -832,7 +835,7 @@ Loc_B00_C641:
     BEQ Loc_B00_C689             ; $C645: F0 42
     LDA $E0                      ; $C647: A5 E0
     BNE Loc_B00_C652             ; $C649: D0 07
-    LDA $1A                      ; $C64B: A5 1A
+    LDA Controller1Buttons                      ; $C64B: A5 1A
     BNE Loc_B00_C65B             ; $C64D: D0 0C
     JMP Loc_B00_C656             ; $C64F: 4C 56 C6
 
@@ -841,11 +844,11 @@ Loc_B00_C652:
     BEQ Loc_B00_C65B             ; $C654: F0 05
 
 Loc_B00_C656:
-    LDA $1B                      ; $C656: A5 1B
+    LDA Controller2Buttons                      ; $C656: A5 1B
     JMP Loc_B00_C65D             ; $C658: 4C 5D C6
 
 Loc_B00_C65B:
-    LDA $1A                      ; $C65B: A5 1A
+    LDA Controller1Buttons                      ; $C65B: A5 1A
 
 Loc_B00_C65D:
     STA $EA                      ; $C65D: 85 EA
@@ -887,8 +890,8 @@ Loc_B00_C689:
     RTS                          ; $C68B: 60
 
 Func_B00_C68C:
-    LDA $1A                      ; $C68C: A5 1A
-    ORA $1B                      ; $C68E: 05 1B
+    LDA Controller1Buttons                      ; $C68C: A5 1A
+    ORA Controller2Buttons                      ; $C68E: 05 1B
     BEQ Loc_B00_C699             ; $C690: F0 07
     LDA $23                      ; $C692: A5 23
     CLC                          ; $C694: 18
@@ -1138,9 +1141,9 @@ Func_B00_C843:
     JSR Func_B00_CD21            ; $C84A: 20 21 CD
     JSR Func_B00_EF6C            ; $C84D: 20 6C EF
     LDA #$3F                     ; $C850: A9 3F
-    STA a:$2006                  ; $C852: 8D 06 20
+    STA a:PPUADDR                  ; $C852: 8D 06 20
     LDX #$00                     ; $C855: A2 00
-    STX a:$2006                  ; $C857: 8E 06 20
+    STX a:PPUADDR                  ; $C857: 8E 06 20
     LDA #$04                     ; $C85A: A9 04
     STA $44                      ; $C85C: 85 44
 
@@ -1161,9 +1164,9 @@ Loc_B00_C867:
     DEC $44                      ; $C871: C6 44
     BNE Loc_B00_C85E             ; $C873: D0 E9
     LDA #$20                     ; $C875: A9 20
-    STA a:$2006                  ; $C877: 8D 06 20
+    STA a:PPUADDR                  ; $C877: 8D 06 20
     LDX #$C0                     ; $C87A: A2 C0
-    STX a:$2006                  ; $C87C: 8E 06 20
+    STX a:PPUADDR                  ; $C87C: 8E 06 20
     LDY #$18                     ; $C87F: A0 18
 
 Loc_B00_C881:
@@ -1271,9 +1274,9 @@ Loc_B00_C92E:
     .incbin "assets/extra-life-layout.bin", $0000, $0028
 Func_B00_C989:
     LDA $03                      ; $C989: A5 03
-    STA a:$2006                  ; $C98B: 8D 06 20
+    STA a:PPUADDR                  ; $C98B: 8D 06 20
     LDA $02                      ; $C98E: A5 02
-    STA a:$2006                  ; $C990: 8D 06 20
+    STA a:PPUADDR                  ; $C990: 8D 06 20
     LDY #$00                     ; $C993: A0 00
 
 Loc_B00_C995:
@@ -1780,10 +1783,10 @@ Func_B00_CD15:
 Func_B00_CD21:
     JSR Func_B00_EC08            ; $CD21: 20 08 EC
     LDA #$01                     ; $CD24: A9 01
-    STA $26                      ; $CD26: 85 26
+    STA NmiFramePending                      ; $CD26: 85 26
 
 Loc_B00_CD28:
-    LDA $26                      ; $CD28: A5 26
+    LDA NmiFramePending                      ; $CD28: A5 26
     BNE Loc_B00_CD28             ; $CD2A: D0 FC
     RTS                          ; $CD2C: 60
     .incbin "assets/blank-banner-row.bin", $0000, $0007
@@ -4223,7 +4226,7 @@ Loc_B00_DDA4:
     RTS                          ; $DDB4: 60
     .incbin "assets/player-pose-maps.bin", $0000, $000D
 Func_B00_DDC2:
-    LDA $CC                      ; $DDC2: A5 CC
+    LDA ScreenShakePhase                      ; $DDC2: A5 CC
     BNE Loc_B00_DE04             ; $DDC4: D0 3E
     LDA $50                      ; $DDC6: A5 50
     BNE Loc_B00_DE04             ; $DDC8: D0 3A
@@ -4383,9 +4386,9 @@ Loc_B00_DEDA:
 
 Loc_B00_DEDE:
     LDA #$FF                     ; $DEDE: A9 FF
-    STA $CD                      ; $DEE0: 85 CD
+    STA ScreenShakeY                      ; $DEE0: 85 CD
     LDA #$01                     ; $DEE2: A9 01
-    STA $CC                      ; $DEE4: 85 CC
+    STA ScreenShakePhase                      ; $DEE4: 85 CC
     JMP Loc_B00_DED5             ; $DEE6: 4C D5 DE
 
 Loc_B00_DEE9:
@@ -4790,7 +4793,7 @@ Loc_B00_E169:
     LDY #$00                     ; $E17B: A0 00
 
 Loc_B00_E17D:
-    LDA $1A                      ; $E17D: A5 1A
+    LDA Controller1Buttons                      ; $E17D: A5 1A
     AND $00                      ; $E17F: 25 00
     BNE Loc_B00_E18C             ; $E181: D0 09
     INY                          ; $E183: C8
@@ -4811,18 +4814,18 @@ Func_B00_E19C:
     JMP ($00)                    ; $E19C: 6C 00 00
 
 Func_B00_E19F:
-    LDA $1B                      ; $E19F: A5 1B
+    LDA Controller2Buttons                      ; $E19F: A5 1B
     AND #$80                     ; $E1A1: 29 80
     BEQ Loc_B00_E1AE             ; $E1A3: F0 09
-    LDA $1B                      ; $E1A5: A5 1B
+    LDA Controller2Buttons                      ; $E1A5: A5 1B
     AND #$40                     ; $E1A7: 29 40
     BEQ Loc_B00_E1AE             ; $E1A9: F0 03
     JSR Func_B00_E202            ; $E1AB: 20 02 E2
 
 Loc_B00_E1AE:
-    LDA $1A                      ; $E1AE: A5 1A
+    LDA Controller1Buttons                      ; $E1AE: A5 1A
     BNE Loc_B00_E169             ; $E1B0: D0 B7
-    LDA $1B                      ; $E1B2: A5 1B
+    LDA Controller2Buttons                      ; $E1B2: A5 1B
     BNE Loc_B00_E169             ; $E1B4: D0 B3
     LDA #$00                     ; $E1B6: A9 00
     STA $9E                      ; $E1B8: 85 9E
@@ -4882,7 +4885,7 @@ Loc_B00_E208:
     JMP Loc_B00_E2B1             ; $E212: 4C B1 E2
 
 Loc_B00_E215:
-    LDA $1A                      ; $E215: A5 1A
+    LDA Controller1Buttons                      ; $E215: A5 1A
     AND #$0F                     ; $E217: 29 0F
     BNE Loc_B00_E22E             ; $E219: D0 13
     LDX $2A                      ; $E21B: A6 2A
@@ -5134,9 +5137,9 @@ Func_B00_E3CD:
     JSR Func_B00_EFAA            ; $E3CD: 20 AA EF
     JSR Func_B00_EF6C            ; $E3D0: 20 6C EF
     LDA #$3F                     ; $E3D3: A9 3F
-    STA a:$2006                  ; $E3D5: 8D 06 20
+    STA a:PPUADDR                  ; $E3D5: 8D 06 20
     LDX #$00                     ; $E3D8: A2 00
-    STX a:$2006                  ; $E3DA: 8E 06 20
+    STX a:PPUADDR                  ; $E3DA: 8E 06 20
     LDX #$00                     ; $E3DD: A2 00
 
 Loc_B00_E3DF:
@@ -5146,9 +5149,9 @@ Loc_B00_E3DF:
     CPX #$20                     ; $E3E6: E0 20
     BNE Loc_B00_E3DF             ; $E3E8: D0 F5
     LDA #$3F                     ; $E3EA: A9 3F
-    STA a:$2006                  ; $E3EC: 8D 06 20
+    STA a:PPUADDR                  ; $E3EC: 8D 06 20
     LDX #$08                     ; $E3EF: A2 08
-    STX a:$2006                  ; $E3F1: 8E 06 20
+    STX a:PPUADDR                  ; $E3F1: 8E 06 20
     LDX $20                      ; $E3F4: A6 20
     DEX                          ; $E3F6: CA
     TXA                          ; $E3F7: 8A
@@ -5166,9 +5169,9 @@ Loc_B00_E400:
     DEY                          ; $E407: 88
     BNE Loc_B00_E400             ; $E408: D0 F6
     LDA #$23                     ; $E40A: A9 23
-    STA a:$2006                  ; $E40C: 8D 06 20
+    STA a:PPUADDR                  ; $E40C: 8D 06 20
     LDX #$C0                     ; $E40F: A2 C0
-    STX a:$2006                  ; $E411: 8E 06 20
+    STX a:PPUADDR                  ; $E411: 8E 06 20
     LDY #$40                     ; $E414: A0 40
 
 Loc_B00_E416:
@@ -5179,9 +5182,9 @@ Loc_B00_E416:
     JSR Func_B00_E5C7            ; $E41E: 20 C7 E5
     JSR Func_B00_E5B3            ; $E421: 20 B3 E5
     LDA #$23                     ; $E424: A9 23
-    STA a:$2006                  ; $E426: 8D 06 20
+    STA a:PPUADDR                  ; $E426: 8D 06 20
     LDX #$80                     ; $E429: A2 80
-    STX a:$2006                  ; $E42B: 8E 06 20
+    STX a:PPUADDR                  ; $E42B: 8E 06 20
     LDX #$20                     ; $E42E: A2 20
 
 Loc_B00_E430:
@@ -5444,9 +5447,9 @@ Func_B00_E658:
     DEC $42                      ; $E6B0: C6 42
     DEC $42                      ; $E6B2: C6 42
     LDA $17                      ; $E6B4: A5 17
-    STA a:$2006                  ; $E6B6: 8D 06 20
+    STA a:PPUADDR                  ; $E6B6: 8D 06 20
     LDA $16                      ; $E6B9: A5 16
-    STA a:$2006                  ; $E6BB: 8D 06 20
+    STA a:PPUADDR                  ; $E6BB: 8D 06 20
     LDA $44                      ; $E6BE: A5 44
     JSR WritePpuDataAndReturn            ; $E6C0: 20 26 C0
     INC $16                      ; $E6C3: E6 16
@@ -5780,9 +5783,9 @@ TerrainMetatileDescriptors:
 Func_B00_E945:
     JSR Func_B00_E953            ; $E945: 20 53 E9
     LDA $01                      ; $E948: A5 01
-    STA a:$2006                  ; $E94A: 8D 06 20
+    STA a:PPUADDR                  ; $E94A: 8D 06 20
     LDA $00                      ; $E94D: A5 00
-    STA a:$2006                  ; $E94F: 8D 06 20
+    STA a:PPUADDR                  ; $E94F: 8D 06 20
     RTS                          ; $E952: 60
 
 Func_B00_E953:
@@ -6213,7 +6216,7 @@ Loc_B00_EBDE:
 
 Loc_B00_EBE5:
     STY $0F                      ; $EBE5: 84 0F
-    LDX $27                      ; $EBE7: A6 27
+    LDX PpuQueueComplete                      ; $EBE7: A6 27
     TYA                          ; $EBE9: 98
     ORA #$80                     ; $EBEA: 09 80
     JSR Func_B00_EC17            ; $EBEC: 20 17 EC
@@ -6229,14 +6232,14 @@ Loc_B00_EBFB:
     INY                          ; $EC00: C8
     CPY $0F                      ; $EC01: C4 0F
     BNE Loc_B00_EBFB             ; $EC03: D0 F6
-    STX $27                      ; $EC05: 86 27
+    STX PpuQueueComplete                      ; $EC05: 86 27
     RTS                          ; $EC07: 60
 
 Func_B00_EC08:
-    LDX $27                      ; $EC08: A6 27
+    LDX PpuQueueComplete                      ; $EC08: A6 27
     LDA #$00                     ; $EC0A: A9 00
     JSR Func_B00_EC17            ; $EC0C: 20 17 EC
-    STX $27                      ; $EC0F: 86 27
+    STX PpuQueueComplete                      ; $EC0F: 86 27
     LDA #$01                     ; $EC11: A9 01
     STA a:$0200                  ; $EC13: 8D 00 02
     RTS                          ; $EC16: 60
@@ -6266,9 +6269,9 @@ Func_B00_EC28:
     CMP #$FF                     ; $EC36: C9 FF
     BEQ Loc_B00_EC5A             ; $EC38: F0 20
     LDA $03                      ; $EC3A: A5 03
-    STA a:$2006                  ; $EC3C: 8D 06 20
+    STA a:PPUADDR                  ; $EC3C: 8D 06 20
     LDA $02                      ; $EC3F: A5 02
-    STA a:$2006                  ; $EC41: 8D 06 20
+    STA a:PPUADDR                  ; $EC41: 8D 06 20
 
 Loc_B00_EC44:
     LDA ($00),Y                  ; $EC44: B1 00
@@ -6291,9 +6294,9 @@ Loc_B00_EC5A:
 
 Func_B00_EC5B:
     LDA $03                      ; $EC5B: A5 03
-    STA a:$2006                  ; $EC5D: 8D 06 20
+    STA a:PPUADDR                  ; $EC5D: 8D 06 20
     LDA $02                      ; $EC60: A5 02
-    STA a:$2006                  ; $EC62: 8D 06 20
+    STA a:PPUADDR                  ; $EC62: 8D 06 20
     LDY #$00                     ; $EC65: A0 00
 
 Loc_B00_EC67:
@@ -6311,9 +6314,9 @@ Func_B00_EC73:
     JSR Func_B00_EF4D            ; $EC76: 20 4D EF
     JSR Func_B00_EF6C            ; $EC79: 20 6C EF
     LDA #$3F                     ; $EC7C: A9 3F
-    STA a:$2006                  ; $EC7E: 8D 06 20
+    STA a:PPUADDR                  ; $EC7E: 8D 06 20
     LDX #$00                     ; $EC81: A2 00
-    STX a:$2006                  ; $EC83: 8E 06 20
+    STX a:PPUADDR                  ; $EC83: 8E 06 20
     LDX #$00                     ; $EC86: A2 00
 
 Loc_B00_EC88:
@@ -6323,23 +6326,23 @@ Loc_B00_EC88:
     CPX #$20                     ; $EC8F: E0 20
     BNE Loc_B00_EC88             ; $EC91: D0 F5
     LDA #$3F                     ; $EC93: A9 3F
-    STA a:$2006                  ; $EC95: 8D 06 20
+    STA a:PPUADDR                  ; $EC95: 8D 06 20
     LDX #$06                     ; $EC98: A2 06
-    STX a:$2006                  ; $EC9A: 8E 06 20
+    STX a:PPUADDR                  ; $EC9A: 8E 06 20
     LDA #$2A                     ; $EC9D: A9 2A
     JSR WritePpuDataAndReturn            ; $EC9F: 20 26 C0
     LDA #$21                     ; $ECA2: A9 21
     JSR WritePpuDataAndReturn            ; $ECA4: 20 26 C0
     LDA #$3F                     ; $ECA7: A9 3F
-    STA a:$2006                  ; $ECA9: 8D 06 20
+    STA a:PPUADDR                  ; $ECA9: 8D 06 20
     LDX #$0D                     ; $ECAC: A2 0D
-    STX a:$2006                  ; $ECAE: 8E 06 20
+    STX a:PPUADDR                  ; $ECAE: 8E 06 20
     LDA #$26                     ; $ECB1: A9 26
     JSR WritePpuDataAndReturn            ; $ECB3: 20 26 C0
     LDA #$23                     ; $ECB6: A9 23
-    STA a:$2006                  ; $ECB8: 8D 06 20
+    STA a:PPUADDR                  ; $ECB8: 8D 06 20
     LDX #$C0                     ; $ECBB: A2 C0
-    STX a:$2006                  ; $ECBD: 8E 06 20
+    STX a:PPUADDR                  ; $ECBD: 8E 06 20
     LDX #$20                     ; $ECC0: A2 20
 
 Loc_B00_ECC2:
@@ -6394,14 +6397,14 @@ Loc_B00_ECF9:
     STA $E0                      ; $ED16: 85 E0
     JSR Func_B00_EDC7            ; $ED18: 20 C7 ED
     LDA #$01                     ; $ED1B: A9 01
-    STA $26                      ; $ED1D: 85 26
+    STA NmiFramePending                      ; $ED1D: 85 26
 
 Loc_B00_ED1F:
-    LDA $26                      ; $ED1F: A5 26
+    LDA NmiFramePending                      ; $ED1F: A5 26
     BNE Loc_B00_ED1F             ; $ED21: D0 FC
 
 Loc_B00_ED23:
-    LDA $1A                      ; $ED23: A5 1A
+    LDA Controller1Buttons                      ; $ED23: A5 1A
     BNE Loc_B00_ED23             ; $ED25: D0 FC
 
 Loc_B00_ED27:
@@ -6436,10 +6439,10 @@ Loc_B00_ED3E:
 
 Loc_B00_ED5B:
     JSR Func_B00_EDC7            ; $ED5B: 20 C7 ED
-    LDA $1A                      ; $ED5E: A5 1A
+    LDA Controller1Buttons                      ; $ED5E: A5 1A
     AND #$10                     ; $ED60: 29 10
     BNE Loc_B00_ED8F             ; $ED62: D0 2B
-    LDA $1A                      ; $ED64: A5 1A
+    LDA Controller1Buttons                      ; $ED64: A5 1A
     AND #$20                     ; $ED66: 29 20
     BEQ Loc_B00_ED27             ; $ED68: F0 BD
     LDY $E0                      ; $ED6A: A4 E0
@@ -6459,7 +6462,7 @@ Loc_B00_ED76:
     STY $E0                      ; $ED80: 84 E0
 
 Loc_B00_ED82:
-    LDA $1A                      ; $ED82: A5 1A
+    LDA Controller1Buttons                      ; $ED82: A5 1A
     AND #$20                     ; $ED84: 29 20
     BNE Loc_B00_ED82             ; $ED86: D0 FA
     LDA #$04                     ; $ED88: A9 04
@@ -6515,9 +6518,9 @@ TitleScreenPackets:
 Func_B00_EF4D:
     JSR Func_B00_EF6C            ; $EF4D: 20 6C EF
     LDA #$20                     ; $EF50: A9 20
-    STA a:$2006                  ; $EF52: 8D 06 20
+    STA a:PPUADDR                  ; $EF52: 8D 06 20
     LDX #$00                     ; $EF55: A2 00
-    STX a:$2006                  ; $EF57: 8E 06 20
+    STX a:PPUADDR                  ; $EF57: 8E 06 20
     LDX #$C0                     ; $EF5A: A2 C0
     LDY #$04                     ; $EF5C: A0 04
 
@@ -6545,25 +6548,25 @@ Func_B00_EF76:
 
 Func_B00_EF83:
     LDA #$00                     ; $EF83: A9 00
-    STA a:$2005                  ; $EF85: 8D 05 20
+    STA a:PPUSCROLL                  ; $EF85: 8D 05 20
     LDA #$FF                     ; $EF88: A9 FF
-    STA a:$2005                  ; $EF8A: 8D 05 20
+    STA a:PPUSCROLL                  ; $EF8A: 8D 05 20
     RTS                          ; $EF8D: 60
 
 Func_B00_EF8E:
     JSR Func_B00_EFBC            ; $EF8E: 20 BC EF
     LDA #$00                     ; $EF91: A9 00
-    STA a:$2003                  ; $EF93: 8D 03 20
+    STA a:OAMADDR                  ; $EF93: 8D 03 20
     LDA #$07                     ; $EF96: A9 07
-    STA a:$4014                  ; $EF98: 8D 14 40
+    STA a:OAMDMA                  ; $EF98: 8D 14 40
     LDA #$1E                     ; $EF9B: A9 1E
-    STA a:$2001                  ; $EF9D: 8D 01 20
+    STA a:PPUMASK                  ; $EF9D: 8D 01 20
     RTS                          ; $EFA0: 60
 
 Func_B00_EFA1:
     JSR Func_B00_EFBC            ; $EFA1: 20 BC EF
     LDA #$00                     ; $EFA4: A9 00
-    STA a:$2001                  ; $EFA6: 8D 01 20
+    STA a:PPUMASK                  ; $EFA6: 8D 01 20
     RTS                          ; $EFA9: 60
 
 Func_B00_EFAA:
@@ -6581,18 +6584,18 @@ Loc_B00_EFB6:
     RTS                          ; $EFBB: 60
 
 Func_B00_EFBC:
-    LDA a:$2002                  ; $EFBC: AD 02 20
+    LDA a:PPUSTATUS                  ; $EFBC: AD 02 20
     BMI Func_B00_EFBC            ; $EFBF: 30 FB
 
 Loc_B00_EFC1:
-    LDA a:$2002                  ; $EFC1: AD 02 20
+    LDA a:PPUSTATUS                  ; $EFC1: AD 02 20
     BPL Loc_B00_EFC1             ; $EFC4: 10 FB
     RTS                          ; $EFC6: 60
 
 Func_B00_EFC7:
     JSR Func_B00_EFBC            ; $EFC7: 20 BC EF
     LDA #$90                     ; $EFCA: A9 90
-    STA a:$2000                  ; $EFCC: 8D 00 20
+    STA a:PPUCTRL                  ; $EFCC: 8D 00 20
     RTS                          ; $EFCF: 60
 
 Func_B00_EFD0:
@@ -6604,7 +6607,7 @@ Loc_B00_EFD8:
     LDA a:$0200                  ; $EFD8: AD 00 02
     BNE Loc_B00_EFD8             ; $EFDB: D0 FB
     LDA #$10                     ; $EFDD: A9 10
-    STA a:$2000                  ; $EFDF: 8D 00 20
+    STA a:PPUCTRL                  ; $EFDF: 8D 00 20
     RTS                          ; $EFE2: 60
 ; Dormant native helper retained as instructions during payload-history cleanup
     LDA #$00
@@ -6780,7 +6783,7 @@ Func_B00_F0C8:
     LDA #$02                     ; $F0DD: A9 02
     STA $39                      ; $F0DF: 85 39
     LDA #$AC                     ; $F0E1: A9 AC
-    STA a:$4005                  ; $F0E3: 8D 05 40
+    STA a:PULSE2_SWEEP                  ; $F0E3: 8D 05 40
 
 Loc_B00_F0E6:
     PLA                          ; $F0E6: 68
@@ -6803,7 +6806,7 @@ Func_B00_F0E8:
     LDA #$02                     ; $F101: A9 02
     STA $39                      ; $F103: 85 39
     LDA #$AC                     ; $F105: A9 AC
-    STA a:$4005                  ; $F107: 8D 05 40
+    STA a:PULSE2_SWEEP                  ; $F107: 8D 05 40
 
 Loc_B00_F10A:
     PLA                          ; $F10A: 68
@@ -6822,7 +6825,7 @@ Func_B00_F10C:
     LDA #$02                     ; $F11D: A9 02
     STA $39                      ; $F11F: 85 39
     LDA #$AC                     ; $F121: A9 AC
-    STA a:$4005                  ; $F123: 8D 05 40
+    STA a:PULSE2_SWEEP                  ; $F123: 8D 05 40
 
 Loc_B00_F126:
     PLA                          ; $F126: 68
@@ -6841,7 +6844,7 @@ Func_B00_F128:
     LDA #$02                     ; $F139: A9 02
     STA $39                      ; $F13B: 85 39
     LDA #$B3                     ; $F13D: A9 B3
-    STA a:$4005                  ; $F13F: 8D 05 40
+    STA a:PULSE2_SWEEP                  ; $F13F: 8D 05 40
 
 Loc_B00_F142:
     PLA                          ; $F142: 68
@@ -6935,10 +6938,10 @@ Loc_B00_F1CA:
     JSR Func_B00_F329            ; $F1CA: 20 29 F3
     BEQ Loc_B00_F1DB             ; $F1CD: F0 0C
     LDA $30                      ; $F1CF: A5 30
-    STA a:$4002                  ; $F1D1: 8D 02 40
+    STA a:PULSE1_TIMER_LO                  ; $F1D1: 8D 02 40
     LDA $31                      ; $F1D4: A5 31
     ORA #$20                     ; $F1D6: 09 20
-    STA a:$4003                  ; $F1D8: 8D 03 40
+    STA a:PULSE1_TIMER_HI                  ; $F1D8: 8D 03 40
 
 Loc_B00_F1DB:
     LDA $3E                      ; $F1DB: A5 3E
@@ -6991,10 +6994,10 @@ Loc_B00_F215:
     JSR Func_B00_F329            ; $F215: 20 29 F3
     BEQ Loc_B00_F226             ; $F218: F0 0C
     LDA $30                      ; $F21A: A5 30
-    STA a:$4006                  ; $F21C: 8D 06 40
+    STA a:PULSE2_TIMER_LO                  ; $F21C: 8D 06 40
     LDA $31                      ; $F21F: A5 31
     ORA #$20                     ; $F221: 09 20
-    STA a:$4007                  ; $F223: 8D 07 40
+    STA a:PULSE2_TIMER_HI                  ; $F223: 8D 07 40
 
 Loc_B00_F226:
     LDA $3E                      ; $F226: A5 3E
@@ -7059,14 +7062,14 @@ Loc_B00_F26F:
     JSR Func_B00_F329            ; $F26F: 20 29 F3
     BEQ Loc_B00_F289             ; $F272: F0 15
     LDA $30                      ; $F274: A5 30
-    STA a:$400A                  ; $F276: 8D 0A 40
+    STA a:TRIANGLE_TIMER_LO                  ; $F276: 8D 0A 40
     LDA $31                      ; $F279: A5 31
     ORA #$10                     ; $F27B: 09 10
-    STA a:$400B                  ; $F27D: 8D 0B 40
+    STA a:TRIANGLE_TIMER_HI                  ; $F27D: 8D 0B 40
     LDA $57                      ; $F280: A5 57
     BNE Loc_B00_F289             ; $F282: D0 05
     LDA #$01                     ; $F284: A9 01
-    STA a:$400F                  ; $F286: 8D 0F 40
+    STA a:NOISE_LENGTH                  ; $F286: 8D 0F 40
 
 Loc_B00_F289:
     LDA $8F                      ; $F289: A5 8F
@@ -7112,11 +7115,11 @@ Func_B00_F2A4:
 
 Loc_B00_F2C0:
     LDA #$0A                     ; $F2C0: A9 0A
-    STA a:$400C                  ; $F2C2: 8D 0C 40
+    STA a:NOISE_CTRL                  ; $F2C2: 8D 0C 40
     LDA a:$F2D1,X                ; $F2C5: BD D1 F2
-    STA a:$400E                  ; $F2C8: 8D 0E 40
+    STA a:NOISE_PERIOD                  ; $F2C8: 8D 0E 40
     LDA #$40                     ; $F2CB: A9 40
-    STA a:$400F                  ; $F2CD: 8D 0F 40
+    STA a:NOISE_LENGTH                  ; $F2CD: 8D 0F 40
 
 Loc_B00_F2D0:
     RTS                          ; $F2D0: 60
@@ -7135,7 +7138,7 @@ Func_B00_F2DC:
 
 Func_B00_F2E4:
     LDA #$0F                     ; $F2E4: A9 0F
-    STA a:$4015                  ; $F2E6: 8D 15 40
+    STA a:APUSTATUS                  ; $F2E6: 8D 15 40
     LDA #$00                     ; $F2E9: A9 00
     STA $35                      ; $F2EB: 85 35
     STA $34                      ; $F2ED: 85 34
@@ -7144,24 +7147,24 @@ Func_B00_F2E4:
     STA $3D                      ; $F2F3: 85 3D
     STA $3C                      ; $F2F5: 85 3C
     LDA #$CA                     ; $F2F7: A9 CA
-    STA a:$4000                  ; $F2F9: 8D 00 40
+    STA a:PULSE1_CTRL                  ; $F2F9: 8D 00 40
     LDA #$00                     ; $F2FC: A9 00
-    STA a:$4001                  ; $F2FE: 8D 01 40
+    STA a:PULSE1_SWEEP                  ; $F2FE: 8D 01 40
     LDA #$C4                     ; $F301: A9 C4
-    STA a:$4004                  ; $F303: 8D 04 40
+    STA a:PULSE2_CTRL                  ; $F303: 8D 04 40
     LDA #$00                     ; $F306: A9 00
-    STA a:$4005                  ; $F308: 8D 05 40
+    STA a:PULSE2_SWEEP                  ; $F308: 8D 05 40
     LDA #$20                     ; $F30B: A9 20
-    STA a:$4008                  ; $F30D: 8D 08 40
+    STA a:TRIANGLE_LINEAR                  ; $F30D: 8D 08 40
     LDA #$00                     ; $F310: A9 00
-    STA a:$400C                  ; $F312: 8D 0C 40
+    STA a:NOISE_CTRL                  ; $F312: 8D 0C 40
     LDA #$00                     ; $F315: A9 00
-    STA a:$400E                  ; $F317: 8D 0E 40
+    STA a:NOISE_PERIOD                  ; $F317: 8D 0E 40
     RTS                          ; $F31A: 60
 
 Func_B00_F31B:
     LDA #$00                     ; $F31B: A9 00
-    STA a:$4015                  ; $F31D: 8D 15 40
+    STA a:APUSTATUS                  ; $F31D: 8D 15 40
     LDA #$00                     ; $F320: A9 00
     STA $34                      ; $F322: 85 34
     STA $38                      ; $F324: 85 38
