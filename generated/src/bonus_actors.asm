@@ -4,7 +4,7 @@
 ; Hazard sprites occupy OAM $30-$3F; motion alternates 40 up/down updates
 
 UpdateBonusGoal:
-    LDA $9A  ; $CD94: A5 9A
+    LDA PlayerHalfRatePhase  ; $CD94: A5 9A
     BEQ Loc_B00_CD99  ; $CD96: F0 01
     RTS  ; $CD98: 60
 
@@ -16,7 +16,7 @@ Loc_B00_CD9D:
     RTS  ; $CD9D: 60
 
 Loc_B00_CD9E:
-    LDA $57  ; $CD9E: A5 57
+    LDA PlayerDeathState  ; $CD9E: A5 57
     BNE Loc_B00_CD9D  ; $CDA0: D0 FB
     LDA GoalState  ; $CDA2: A5 A8
     BNE Loc_B00_CDAF  ; $CDA4: D0 09
@@ -162,7 +162,7 @@ BonusHazardConfiguration:
     .incbin "assets/bonus-hazard-config.bin"
 
 UpdateBonusHazards:
-    LDA $9A  ; $CEEC: A5 9A
+    LDA PlayerHalfRatePhase  ; $CEEC: A5 9A
     BEQ Loc_B00_CEF1  ; $CEEE: F0 01
     RTS  ; $CEF0: 60
 
@@ -172,7 +172,7 @@ Loc_B00_CEF1:
     RTS  ; $CEF5: 60
 
 Loc_B00_CEF6:
-    LDA $57  ; $CEF6: A5 57
+    LDA PlayerDeathState  ; $CEF6: A5 57
     BNE Loc_B00_CF36  ; $CEF8: D0 3C
     LDA #$00  ; $CEFA: A9 00
     STA $44  ; $CEFC: 85 44
@@ -326,13 +326,13 @@ CheckBonusHazardCollision:
     JSR AbsoluteByteMagnitude  ; $CFFD: 20 A1 D2
     CMP #$08  ; $D000: C9 08
     BCS Loc_B00_D007  ; $D002: B0 03
-    JMP Loc_B00_D669  ; $D004: 4C 69 D6
+    JMP BeginPlayerHitFall  ; $D004: 4C 69 D6
 
 Loc_B00_D007:
     RTS  ; $D007: 60
 
 UpdateTransientSpritePair:
-    LDA $9A  ; $D008: A5 9A
+    LDA PlayerHalfRatePhase  ; $D008: A5 9A
     BEQ Loc_B00_D00D  ; $D00A: F0 01
     RTS  ; $D00C: 60
 

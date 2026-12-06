@@ -36,8 +36,8 @@ ClearAttractInputLatches:
 
 DispatchGameplayActors:
     JSR Func_B00_DAC9  ; $C4FB: 20 C9 DA
-    JSR Func_B00_D55F  ; $C4FE: 20 5F D5
-    JSR Func_B00_D1F3  ; $C501: 20 F3 D1
+    JSR UpdateAllEnemies  ; $C4FE: 20 5F D5
+    JSR UpdateSpringStates  ; $C501: 20 F3 D1
     JSR UpdateAllFruit  ; $C504: 20 82 D0
     JSR UpdateBonusHazards  ; $C507: 20 EC CE
     JSR UpdateHelicopter  ; $C50A: 20 AE C9
@@ -165,7 +165,7 @@ ResumeGameplayAudio:
     JSR InitGameplayAudio  ; $C5CE: 20 DC F2
     LDA RoundComplete  ; $C5D1: A5 E5
     BNE PauseReturn  ; $C5D3: D0 08
-    LDA $57  ; $C5D5: A5 57
+    LDA PlayerDeathState  ; $C5D5: A5 57
     BNE PauseReturn  ; $C5D7: D0 04
     LDA #$01  ; $C5D9: A9 01
     STA TriangleActive  ; $C5DB: 85 3C

@@ -11,11 +11,11 @@ ResetHelicopter:
     RTS  ; $C9AD: 60
 
 UpdateHelicopter:
-    LDA $57  ; $C9AE: A5 57
+    LDA PlayerDeathState  ; $C9AE: A5 57
     BNE Loc_B00_C9C8  ; $C9B0: D0 16
     LDA RoundComplete  ; $C9B2: A5 E5
     BNE ResetHelicopter  ; $C9B4: D0 EB
-    LDA $9B  ; $C9B6: A5 9B
+    LDA EnemyThirdRatePhase  ; $C9B6: A5 9B
     BNE Loc_B00_C9C8  ; $C9B8: D0 0E
     LDA ActivePlayer  ; $C9BA: A5 E1
     BEQ Loc_B00_C9C4  ; $C9BC: F0 06
@@ -140,7 +140,7 @@ Loc_B00_CA71:
 CheckHelicopterCollision:
     LDA HelicopterState  ; $CA79: A5 AC
     BEQ Loc_B00_CAB5  ; $CA7B: F0 38
-    LDA $57  ; $CA7D: A5 57
+    LDA PlayerDeathState  ; $CA7D: A5 57
     BNE Loc_B00_CAB5  ; $CA7F: D0 34
     LDA a:$0703  ; $CA81: AD 03 07
     SEC  ; $CA84: 38
@@ -158,7 +158,7 @@ CheckHelicopterCollision:
     BCS Loc_B00_CAB5  ; $CA9D: B0 16
     LDA a:$0702  ; $CA9F: AD 02 07
     BEQ Loc_B00_CAA7  ; $CAA2: F0 03
-    JMP Loc_B00_D669  ; $CAA4: 4C 69 D6
+    JMP BeginPlayerHitFall  ; $CAA4: 4C 69 D6
 
 Loc_B00_CAA7:
     LDA #$14  ; $CAA7: A9 14

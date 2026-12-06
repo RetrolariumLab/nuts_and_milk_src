@@ -107,7 +107,7 @@ SetSessionStartStage:
     LDA #$01  ; $C253: A9 01
     STA RoundComplete  ; $C255: 85 E5
     LDA #$00  ; $C257: A9 00
-    STA $E2  ; $C259: 85 E2
+    STA PlayersFinishedMask  ; $C259: 85 E2
     STA $CE  ; $C25B: 85 CE
     STA SkipEndingPresentation  ; $C25D: 85 CF
     JMP SelectAvailablePlayer  ; $C25F: 4C 0C C3
@@ -292,8 +292,8 @@ SetRoundTimer:
 
 InitializeRoundActors:
     JSR Func_B00_DA7A  ; $C397: 20 7A DA
-    JSR Func_B00_D539  ; $C39A: 20 39 D5
-    JSR Func_B00_D1D4  ; $C39D: 20 D4 D1
+    JSR ResetEnemyStates  ; $C39A: 20 39 D5
+    JSR ResetSpringStates  ; $C39D: 20 D4 D1
     JSR ResetFruitState  ; $C3A0: 20 5C D0
     JSR ResetBonusHazards  ; $C3A3: 20 BF CE
     JSR ResetRoundGoal  ; $C3A6: 20 A7 CB

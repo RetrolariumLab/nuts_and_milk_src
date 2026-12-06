@@ -481,7 +481,7 @@ ApplyTriangleNote:
     LDA AudioWorkHi  ; $F279: A5 31
     ORA #$10  ; $F27B: 09 10
     STA a:TRIANGLE_TIMER_HI  ; $F27D: 8D 0B 40
-    LDA $57  ; $F280: A5 57
+    LDA PlayerDeathState  ; $F280: A5 57
     BNE AdvanceTriangleNote  ; $F282: D0 05
     LDA #$01  ; $F284: A9 01
     STA a:NOISE_LENGTH  ; $F286: 8D 0F 40
@@ -513,10 +513,10 @@ TriangleUpdateDone:
 UpdateDrowningNoise:
     LDA AttractMode  ; $F2A4: A5 A7
     BNE DrowningNoiseDone  ; $F2A6: D0 28
-    LDX $57  ; $F2A8: A6 57
+    LDX PlayerDeathState  ; $F2A8: A6 57
     DEX  ; $F2AA: CA
     BNE DrowningNoiseDone  ; $F2AB: D0 23
-    LDA $55  ; $F2AD: A5 55
+    LDA PlayerDeathCountdown  ; $F2AD: A5 55
     LDX #$02  ; $F2AF: A2 02
     CMP #$31  ; $F2B1: C9 31
     BEQ WriteDrowningNoise  ; $F2B3: F0 0B

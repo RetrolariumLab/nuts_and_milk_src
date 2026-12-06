@@ -119,3 +119,25 @@ GoalState = $A8
 BonusGoalPhase = $A9
 GoalIndicatorPhase = $AA
 LandingContactActive = $9C
+
+; Player/dependent actors use the half-rate phase; enemies normally use a separate modulo-three phase
+PlayerHalfRatePhase = $9A
+EnemyThirdRatePhase = $9B
+PlayerAirborne = $50
+PlayerVerticalMotionIndex = $51
+PlayerDirection = $52
+PlayerHorizontalSpeed = $53
+PlayerDeathCountdown = $55
+PlayerDeathState = $57
+PlayersFinishedMask = $E2
+PlayerLongFallTicks = $EC
+EnemyWorkOam = $D0
+EnemyWorkTile = $D1
+EnemyWorkX = $D3
+
+; Arrays/work copies; $58-$5F and $D0-$DF are shared temporary storage
+EnemyStateWork = $58
+EnemyStates = $60
+BonusHazardStates = $78
+SpringStates = $88
+FruitStates = $90

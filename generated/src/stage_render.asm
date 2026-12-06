@@ -105,8 +105,8 @@ DrawNormalRoundOverlay:
 
 FinishStageHud:
     JSR RenderHudValues  ; $E47A: 20 69 C2
-    JSR Func_B00_D545  ; $E47D: 20 45 D5
-    JSR Func_B00_D1E0  ; $E480: 20 E0 D1
+    JSR HideBonusEnemyTiles  ; $E47D: 20 45 D5
+    JSR HideBonusSpringTiles  ; $E480: 20 E0 D1
     JMP EndPpuDrawing  ; $E483: 4C 76 EF
 ; Packet lists: HUD +0, player-two HUD +71, bonus +84, normal +152
 StageScreenPackets:

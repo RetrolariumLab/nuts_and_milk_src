@@ -15,7 +15,7 @@ ClearLandingContactSprite:
     RTS  ; $CB04: 60
 
 ShowLandingContactSprite:
-    LDA $53  ; $CB05: A5 53
+    LDA PlayerHorizontalSpeed  ; $CB05: A5 53
     BEQ Loc_B00_CB5D  ; $CB07: F0 54
     LDA a:$0720  ; $CB09: AD 20 07
     AND #$0F  ; $CB0C: 29 0F
@@ -75,14 +75,14 @@ Loc_B00_CB69:
     RTS  ; $CB69: 60
 
 UpdateRoundTimer:
-    LDA $9A  ; $CB6A: A5 9A
+    LDA PlayerHalfRatePhase  ; $CB6A: A5 9A
     BEQ Loc_B00_CB6F  ; $CB6C: F0 01
     RTS  ; $CB6E: 60
 
 Loc_B00_CB6F:
     LDA RoundComplete  ; $CB6F: A5 E5
     BNE Loc_B00_CBA0  ; $CB71: D0 2D
-    LDA $57  ; $CB73: A5 57
+    LDA PlayerDeathState  ; $CB73: A5 57
     BNE Loc_B00_CBA0  ; $CB75: D0 29
     LDA BonusModeStep  ; $CB77: A5 8F
     BEQ Loc_B00_CB84  ; $CB79: F0 09
@@ -116,7 +116,7 @@ Loc_B00_CBA0:
 
 Loc_B00_CBA1:
     JSR PublishHudValues  ; $CBA1: 20 70 C2
-    JMP Loc_B00_D669  ; $CBA4: 4C 69 D6
+    JMP BeginPlayerHitFall  ; $CBA4: 4C 69 D6
 
 ResetRoundGoal:
     LDA #$70  ; $CBA7: A9 70
@@ -131,7 +131,7 @@ Loc_B00_CBB8:
     RTS  ; $CBB8: 60
 
 UpdateNormalRoundGoal:
-    LDA $9A  ; $CBB9: A5 9A
+    LDA PlayerHalfRatePhase  ; $CBB9: A5 9A
     BEQ Loc_B00_CBBE  ; $CBBB: F0 01
     RTS  ; $CBBD: 60
 
@@ -145,7 +145,7 @@ Loc_B00_CBC2:
 Loc_B00_CBC3:
     LDA RoundComplete  ; $CBC3: A5 E5
     BNE Loc_B00_CBC2  ; $CBC5: D0 FB
-    LDA $57  ; $CBC7: A5 57
+    LDA PlayerDeathState  ; $CBC7: A5 57
     BNE Loc_B00_CBC2  ; $CBC9: D0 F7
     LDA CollectedFruitCount  ; $CBCB: A5 E4
     CMP StageFruitCount  ; $CBCD: C5 2C

@@ -47,7 +47,7 @@ HideAllFruitSprites:
     RTS  ; $D081: 60
 
 UpdateAllFruit:
-    LDA $9A  ; $D082: A5 9A
+    LDA PlayerHalfRatePhase  ; $D082: A5 9A
     BEQ Loc_B00_D087  ; $D084: F0 01
     RTS  ; $D086: 60
 
@@ -106,7 +106,7 @@ Loc_B00_D0C0:
 UpdateOneFruit:
     LDA $58  ; $D0DB: A5 58
     BNE Loc_B00_D117  ; $D0DD: D0 38
-    LDA $57  ; $D0DF: A5 57
+    LDA PlayerDeathState  ; $D0DF: A5 57
     BNE Loc_B00_D116  ; $D0E1: D0 33
     LDA RoundComplete  ; $D0E3: A5 E5
     BNE Loc_B00_D116  ; $D0E5: D0 2F

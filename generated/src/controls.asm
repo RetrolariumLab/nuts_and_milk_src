@@ -48,7 +48,7 @@ ConsumeAttractControlRead:
     RTS  ; $C640: 60
 
 ReadLiveGameplayControls:
-    LDA $A8  ; $C641: A5 A8
+    LDA GoalState  ; $C641: A5 A8
     CMP #$02  ; $C643: C9 02
     BEQ ReturnNoGameplayButtons  ; $C645: F0 42
     LDA TwoPlayerMode  ; $C647: A5 E0
