@@ -5,11 +5,7 @@
   "id": "nuts-milk",
   "name": "Nuts & Milk",
   "platform": "nes",
-  "capabilities": [
-    "edit",
-    "build",
-    "undo"
-  ],
+  "capabilities": ["edit", "build", "undo"],
   "revisions": [
     {
       "id": "jp",
@@ -38,7 +34,8 @@
           "actor-motion",
           "stage-timers",
           "actor-configurations",
-          "stage-bonus-steps"
+          "stage-bonus-steps",
+          "terrain-metatiles"
         ]
       }
     },
@@ -75,22 +72,10 @@
         "entries": 32,
         "size": 32,
         "mirror_pairs": [
-          [
-            0,
-            16
-          ],
-          [
-            4,
-            20
-          ],
-          [
-            8,
-            24
-          ],
-          [
-            12,
-            28
-          ]
+          [0, 16],
+          [4, 20],
+          [8, 24],
+          [12, 28]
         ]
       }
     },
@@ -157,15 +142,7 @@
         "size": 48,
         "cpu_address": 51904,
         "frame_count": 48,
-        "allowed_deltas": [
-          -4,
-          -2,
-          -1,
-          0,
-          1,
-          2,
-          4
-        ],
+        "allowed_deltas": [-4, -2, -1, 0, 1, 2, 4],
         "phase_size": 24
       }
     },
@@ -176,14 +153,7 @@
       "capacity_policy": "fixed",
       "parameters": {
         "records": 6,
-        "record_labels": [
-          "Stage 1",
-          "Stage 2",
-          "Stage 3",
-          "Stage 4",
-          "Stage 5",
-          "Stage 6+"
-        ],
+        "record_labels": ["Stage 1", "Stage 2", "Stage 3", "Stage 4", "Stage 5", "Stage 6+"],
         "tables": [
           {
             "file_offset": 1180,
@@ -206,10 +176,7 @@
       "capacity_policy": "fixed",
       "parameters": {
         "records": 2,
-        "record_labels": [
-          "Configuration A (anchor OAM X < $78)",
-          "Configuration B (anchor OAM X >= $78)"
-        ],
+        "record_labels": ["Configuration A (anchor OAM X < $78)", "Configuration B (anchor OAM X >= $78)"],
         "tables": [
           {
             "file_offset": 2758,
@@ -236,7 +203,7 @@
               },
               {
                 "name": "sprite_tile_base",
-                "label": "2×2 sprite base tile",
+                "label": "2\u00d72 sprite base tile",
                 "choices": [
                   {
                     "value": 0,
@@ -1237,6 +1204,16 @@
             ]
           }
         ]
+      }
+    },
+    {
+      "id": "terrain-metatiles",
+      "kind": "metatile-set",
+      "codec": "nuts-milk.terrain-metatiles.v1",
+      "capacity_policy": "fixed",
+      "parameters": {
+        "file_offset": 10501,
+        "size": 32
       }
     }
   ]

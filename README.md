@@ -1,28 +1,95 @@
-# Nuts & Milk (Japan) — local maintained-source pilot
+# Nuts & Milk (Japan): maintained source
 
-Revision `jp`: iNES 1.0, NROM/mapper 0, 16 KiB PRG and one fixed 8 KiB CHR-ROM. The authorized ROM is named in `nuts_milk.rlj`; private input and generated data stay ignored.
+This is the local source checkout for the Japan NROM release: 16 KiB PRG and 8
+KiB CHR. It is being prepared for its first `source-1.0` release, under the
+[maintained-source standard](https://github.com/Retrolarium/retrolarium-studio/blob/main/docs/source_project_standard.md).
+That release is not qualified or tagged yet. Only Japan is declared; other ROM
+revisions are not implied.
 
-## Build and split
+The 6502 assembly was bootstrapped from reviewed Retrolarium generic-003 facts
+and is now maintained directly. Original game code and asset ownership are not
+relicensed by this checkout. Private ROMs and extracted payloads are not
+redistributed. Publication notices/licensing still need review before release.
 
-`rltool studio prepare nuts_milk.rlj --revision jp --rom inputs/nuts-milk-j.nes` creates the local source project. Its manifest-backed split owns the iNES header, CHR, the 2475-byte stage-record pool at file `[0x3610,0x3FBB)`, two 32-byte palette tables in the header area, the 369-byte title/menu PPU display list at file `[11756,12125)`, the 10-byte OAM configuration table at file `[2758,2768)`, the 50-byte stage-bonus table at file `[1186,1236)`, and the 48-byte OAM-motion table at file `[2768,2816)`. `rltool studio validate`, `build`, and `verify` use the Kit source adapter.
+## Build and edit
 
-`generated/src/prg.asm` is the reviewed generic-003 ca65 translation unit. Kit assembles `generated/main.asm` with pinned ca65/ld65, then applies typed resource writers: CHR owns file `[16400,24592)`; the level writer owns `[13840,16315)` and validates 50 fixed 16x11 records plus the shared RLE pool budget; palette writers own header offsets `[64,96)` and `[96,128)`; the title-screen packet writer owns `[11756,12125)`; the fixed-score writer validates the 617-byte audio pool at `[13194,13811)` and edits only note bytes in the three pinned entry streams; the OAM-configuration writer uses the standard `nes.record-table.v1` codec for the two records at file `[0x0AC6,0x0AD0)` (CPU `$CAB6-$CABF`), with bounded X/direction/tile/cursor/palette fields; the OAM-motion writer owns file `[2768,2816)` (CPU `$CAC0-$CAEF`) and applies paired, phase-balanced signed Y-delta edits; the timer table uses `nes.record-table.v1` for exactly six bytes at file `[0x049C,0x04A2)`, with its sixth row labelled `Stage 6+`; the 50-byte `stage-bonus-steps` table uses `nes.record-table.v1` at `[1186,1236)` and bounds the observed collectible OAM-Y step values to 0–4. The source assembler supplies the baseline bytes before resource writers apply. No Ghidra analysis/facts/input artifacts are required by the maintained build.
+Use the matching Retrolarium Kit with its pinned ca65/ld65 toolchain. Supply
+your own matching ROM as `nuts-milk-j.nes`:
 
-The level preview follows the native scene load: `Func_B00_E984` stores decoded cells while `$0650,Y` descends, so the document grid reverses the RLE expansion; `Func_B00_E5C7` places its first stage row at screen Y=48. Marker cells use the blank `$20` background and their confirmed stage-load 2×2 CHR/OAM descriptors from sprite bank `$0000`, with the native palettes and transparent pen 0. This previews the fixed stage-load sprite frame; later code-8 animation/collision is not simulated. Historical FCEUX captures independently checked the Stage 1 scene and a controlled Stage 3 loader path; they remain research evidence only, not the product emulator path. The earlier Stage 3 FCEUX run used `-sound 0`, which this Windows build ignored, so that run is not verified silent. Its evidence is preserved under `evidence/scene-review-008` and `evidence/native-nuts-stage3-probe-001`.
+```text
+size:   24592 bytes
+SHA256: e70b0059f7e3fea7ebaebf2bc4b80468ddad0b04e344e8e5359a3fa55f48dd28
+```
 
-The level codec retains each untouched size-prefixed record exactly. Changed terrain uses the engine's packed 4-bit RLE within the existing fixed pool; marker positions are separate header fields and slot/type constraints are checked. A marker-only edit retains that stage's original compressed terrain bytes, including the unused final RLE nibble. Fixed code 5 and 6 slots are labelled `Collectible A` and `Collectible B`; for an active slot 6–10, the Level inspector can switch A/B through its packed header selector bit without changing position, terrain, or other records. The codec preserves inactive selector bits and has a focused check over all 191 active slots. Code 7 is queried by player movement/collision branches, but its exact identity and safe writable fields remain unknown. Code 8 and code 9 identities are also unconfirmed. Exact visual item names for collectibles A/B are not asserted. The Studio level view is built from the game's 2x2 CHR metatile table and effective stage palettes; background CHR comes from PPU `$1000`. The Music view exposes the three confirmed fixed score entries: pitch retuning is writable, but 9-frame timing, lane lengths, loop/alias streams and effects remain fixed or unexposed. Triangle pitch labels account for its `/32` timer versus the pulse `/16` timer. The selected fixed score can be auditioned from the Music editor using the shared Studio audio backend; preview reflects unsaved edits and follows Undo/Redo/reopen. Kit's bounded host-side renderer follows the fixed 9-frame score cadence, timer writes and `$81` holds, and now models 2A03 pulse/triangle counters, nonlinear NES mixing, anti-aliased pulse edges and HP90/HP440/LP14k output filtering. Conditional noise SFX, device-specific analog tolerances and exact frame-sequencer start phase remain outside the preview; it does not execute the 6502 driver. No MIDI import or complete APU emulation is claimed. Fresh silent QTest/WAV evidence is in `evidence/gui-audio-008`; independent Kit renders match the GUI preview before and after the edit. The logical audio backend/device output is intentionally skipped during automated runs, and physical speaker audibility was not independently confirmed. The 50-entry `$C492-$C4C3` stage table is editable as a combined bonus-mode control and collectible OAM-Y step: zero selects the standard round path; nonzero enables the bonus banner/extra timer HUD, selects a different audio setup branch, and changes the timer-divider threshold (`$0A` rather than `$64`). Values 1–4 are also added to or subtracted from each active collectible's OAM Y per object update, with `$D191` writing the result; real-time cadence and alternate audio semantics are not claimed. The six per-stage timer values are editable as 1–99 native timer units (not seconds); Stage 6+ shares the sixth value. Actor motion is editable through the confirmed 48-step Y-delta table, and the two bounded actor setup records are editable in the companion RecordTable view; their initial X bounds depend jointly on direction (left 1–240, right 0–239) because movement happens before boundary checking. Kit and Studio reject invalid direction/X pairs. Exact game-time cadence, animation state selection, other screen/text ownership and unrelated sprite tables remain read-only.
+Run from this directory; the same CLI works without Make:
 
-The universal Composition editor exposes the fixed special-actor OAM motion table. It edits an observed signed Y delta and balances a later entry in the same 24-update phase so the phase keeps its zero-sum motion budget; the two paired offsets and all non-owner bytes are preserved. The view reconstructs the confirmed 2×2 CHR sprite and 4/6/2 tile phase, with a transparent background. Its normalized 128×32 preview origin is 56 to fit the bounded ±52-pixel relative trajectory; playback cadence is an inspection convenience, not a measured game-time rate. The two selected OAM configuration records are editable in the companion standard RecordTable editor; unrelated motion/state tables remain read-only. The GUI roundtrip and independent ROM proof are in `evidence/gui-motion-005/qtest`.
+```sh
+rltool assets split --image jp
+rltool studio prepare nuts_milk.rlj --revision jp
+rltool studio validate .retrolarium/jp/nuts-milk-jp.rlj
+rltool studio build .retrolarium/jp/nuts-milk-jp.rlj
+rltool studio verify .retrolarium/jp/nuts-milk-jp.rlj
+rltool studio check nuts_milk.rlj --revision jp
+```
 
-The Studio profile exposes the 512 8x8, 2bpp patterns through the universal Tile editor, the fixed title/menu list through the universal TileMap editor, and both 32-byte palette tables through the universal Palette editor. Main-palette table entries remain writable, including entries 6, 7, and 13; the title sample shows its confirmed runtime writes at PPU `$3F06`, `$3F07`, and `$3F0D`, while the Stage 01 sample shows gameplay colors with the stage override. Main-table aliases at entries 0/16, 4/20, 8/24, and 12/28 are kept synchronized; the stage table owns its eight stage colors. Sprite palette pen 0 is transparent in its preview. PRG bytes left raw by generic-003 remain unchanged and outside the writable scope. This local pilot is not a release or a permanent GUI baseline.
+`make help` lists the equivalent shortcuts. Missing ROMs are failures, not
+successful revision checks. Open `.retrolarium/jp/nuts-milk-jp.rlj` in Studio.
+Output is `.retrolarium/jp/build/nuts-milk-edited.nes`; an untouched build must
+match the full input SHA-256. Use Kit's ordinary refresh flow after source
+changes; it preserves saved edits only when their original baseline remains
+compatible.
 
-The two special-actor OAM configurations are ordinary records selected by the anchor OAM X threshold: A below `$78`, B at or above `$78`. Their table fields expose initial horizontal direction (0=left, 1=right), left-tile X (0–240), a legal 2×2 sprite base tile, initial motion cursor ($00 or $18, the two observed phase starts), and palette index (0–3). Other OAM attribute flags stay clear. The Composition preview reads the selected table values for its sprite, palette and motion cursor; its canvas normalizes X and shows the relative Y path only. Final GUI evidence is in `evidence/gui-actor-config-004`.
+## Source and resources
 
+Despite its historical directory name, `generated/src/prg.asm` is authoritative
+maintained assembly. Never regenerate over it. `generated/main.asm` and
+`generated/linker.cfg` preserve the native `$C000-$FFFF` PRG layout. Reset, NMI,
+IRQ and initialization helpers have initial semantic names; most routines and
+RAM locations still need annotation.
 
-Automated audio checks now run with `RETROLARIUM_AUDIO_PREVIEW_SILENT=1`: the preview renderer still produces and verifies PCM and exercises logical Play/Stop, while intentionally skipping audio-device output. This test-only route does not mute ordinary manual Studio playback. Latest evidence: `evidence/gui-audio-008/independent-review.json`; no physical speaker output was attempted or confirmed.
+`assets/manifest.json` splits the header, CHR and ten native PRG resources.
+Assembly includes those PRG payloads through `incbin`: levels, main/stage
+palettes, title packets, audio streams, helicopter configuration/motion, stage
+timers/bonus steps and terrain metatiles. Each extraction records its original
+range and SHA-1. Payloads under `generated/assets/` remain ignored. Untouched
+instructions, resource positions and existing address labels are preserved.
 
-## Demo and Playtest status
+`config/game_profile.json` defines native ownership and capacities. Kit owns
+codecs, views and builds; Studio owns the Qt plugin. The editors cover all 50
+stages, title screen, both CHR banks, four shared terrain metatiles, palettes,
+fixed score pitches, helicopter motion/configuration and bounded stage settings.
+The level object limits are three enemies, two springs and five shared fruit
+slots per stage; free a compatible slot before adding to a full category.
 
-The reviewed source bundle contains no authored demo-input stream or Demo editor. The controller path reads live `$4016/$4017` input into `$1A/$1B` at `$C109-$C139`, and the title/editor menu consumes live Select/Start bits at `$ED5B-$ED86`; the attract behavior is algorithmic, not a writable recorded sequence. No Demo codec is claimed.
+Music and sound effects occupy separate groups. Kit synthesizes previews from
+extracted native parameters, including conditional noise auditions; it does not
+execute the game's driver for Listen. Additional animation views reuse editable
+CHR but keep native frame/state mapping read only. See Kit's
+[Nuts & Milk notes](https://github.com/Retrolarium/retrolarium-kit/blob/main/docs/nuts_milk.md)
+and
+[audio names](https://github.com/Retrolarium/retrolarium-kit/blob/main/docs/nuts_milk_audio.md).
 
-Studio now exposes a Nuts & Milk Playtest view through the shared MAME runner. “Play from selected” builds the saved source project, then creates a separate launch image whose only change is the stage operand at file offset `8539` (`1→selected stage`); the saved ROM and hash are untouched. A fresh Stage 3 QWidget/QTest roundtrip is in `evidence/gui-playtest-010/qtest`: terrain edit, Build, Undo/Build, Redo, explicit Save, close/reopen/Build, native MAME launch, native RAM comparison, and GUI Stop. The native map buffer was sampled at frame 292 and all 176 cells match the saved 16×11 terrain plus seven marker records. The native screen capture is `native-stage-playtest-mame.png`; the compact acceptance record is `evidence/mame-playtest-acceptance.json`. Development emulator runs use `-sound none`; ordinary user Play/Playtest does not inherit that test-only setting. QTest status is `BASELINE_PENDING`; no permanent baseline is approved.
+Playtest uses normal gameplay initialization in MAME. Stage/player overrides
+exist only in a separate launch image; saved ROM bytes stay unchanged. Automated
+runs use silent mode. Ordinary Studio playback retains sound. Attract behavior
+is algorithmic; there is no authored Demo-input stream or Demo editor.
+
+## Remaining release work
+
+- Annotate remaining routines, RAM, tables and references in small exact-build
+  steps; retain explicit unknowns and obey the shared 40-character label limit.
+- Split the remaining identified code-owned preview tables where appropriate;
+  review pointer ownership before replacing fixed addresses or claiming
+  relocation.
+- Organize source modules and add the shared dialect lint configuration without
+  introducing a regeneration pipeline or historical audit target collection.
+- Qualify all promised editor workflows, manually approve the output baselines
+  after three clean repeats, and record actual runtime/platform scope.
+- Review publication notices and remove private payloads from the publication
+  history; create the game repository only when authorized, then coordinate its
+  immutable source/catalog pins before tagging `source-1.0`.
+
+Private GUI evidence remains outside this repository. Functional roundtrips are
+verified separately from permanent baseline approval. Security/ACL/race and
+broad suites containing them run only on GitHub under the current project
+policy.

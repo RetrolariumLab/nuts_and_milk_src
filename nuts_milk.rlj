@@ -10,7 +10,7 @@ profile = "nuts-milk-jp.v1"
 [[revisions]]
 id = "jp"
 label = "Japan"
-rom = "inputs/nuts-milk-j.nes"
+rom = "nuts-milk-j.nes"
 
 [split]
 revision = "jp"
