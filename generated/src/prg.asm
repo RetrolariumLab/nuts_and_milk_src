@@ -174,7 +174,7 @@ Loc_B00_C283:
 
 Loc_B00_C2C2:
     LDA #$0C                     ; $C2C2: A9 0C
-    JSR Func_B00_C60C            ; $C2C4: 20 0C C6
+    JSR BusyDelayUnits            ; $C2C4: 20 0C C6
 
 Loc_B00_C2C7:
     LDA Pulse1Active                      ; $C2C7: A5 34
@@ -182,7 +182,7 @@ Loc_B00_C2C7:
 
 Loc_B00_C2CB:
     JSR HideAllSprites            ; $C2CB: 20 AA EF
-    LDA $E1                      ; $C2CE: A5 E1
+    LDA ActivePlayer                      ; $C2CE: A5 E1
     BEQ Loc_B00_C2ED             ; $C2D0: F0 1B
     LDX $C5                      ; $C2D2: A6 C5
     CPX #$32                     ; $C2D4: E0 32
@@ -225,9 +225,9 @@ Loc_B00_C30C:
     LDX #$FF                     ; $C30C: A2 FF
     TXS                          ; $C30E: 9A
     JSR HideAllSprites            ; $C30F: 20 AA EF
-    LDA $E0                      ; $C312: A5 E0
+    LDA TwoPlayerMode                      ; $C312: A5 E0
     BEQ Loc_B00_C341             ; $C314: F0 2B
-    LDA $E1                      ; $C316: A5 E1
+    LDA ActivePlayer                      ; $C316: A5 E1
     BEQ Loc_B00_C32B             ; $C318: F0 11
     LDA $BF                      ; $C31A: A5 BF
     BMI Loc_B00_C32F             ; $C31C: 30 11
@@ -252,7 +252,7 @@ Loc_B00_C32F:
     LDA #$00                     ; $C337: A9 00
 
 Loc_B00_C339:
-    STA $E1                      ; $C339: 85 E1
+    STA ActivePlayer                      ; $C339: 85 E1
     JSR Func_B00_C438            ; $C33B: 20 38 C4
     JMP Loc_B00_C349             ; $C33E: 4C 49 C3
 
@@ -279,7 +279,7 @@ Loc_B00_C353:
     JSR Func_B00_C410            ; $C35E: 20 10 C4
     JSR ClearNametableTiles            ; $C361: 20 4D EF
     LDA #$01                     ; $C364: A9 01
-    JSR Func_B00_C60C            ; $C366: 20 0C C6
+    JSR BusyDelayUnits            ; $C366: 20 0C C6
     JSR Func_B00_C262            ; $C369: 20 62 C2
     STA BonusModeStep                      ; $C36C: 85 8F
     JSR LoadCurrentStageCells            ; $C36E: 20 75 E9
@@ -296,7 +296,7 @@ Loc_B00_C353:
     JSR WritePpuPacketList            ; $C389: 20 28 EC
     JSR EndPpuDrawing            ; $C38C: 20 76 EF
     LDA #$14                     ; $C38F: A9 14
-    JSR Func_B00_C60C            ; $C391: 20 0C C6
+    JSR BusyDelayUnits            ; $C391: 20 0C C6
     JMP Func_B00_C1EF            ; $C394: 4C EF C1
 
 Loc_B00_C397:
@@ -324,17 +324,17 @@ Loc_B00_C3C0:
 Loc_B00_C3C4:
     JSR PlayRoundStartTheme            ; $C3C4: 20 63 F1
     LDA #$08                     ; $C3C7: A9 08
-    JSR Func_B00_C60C            ; $C3C9: 20 0C C6
+    JSR BusyDelayUnits            ; $C3C9: 20 0C C6
 
 Loc_B00_C3CC:
     LDA #$02                     ; $C3CC: A9 02
-    JSR Func_B00_C60C            ; $C3CE: 20 0C C6
+    JSR BusyDelayUnits            ; $C3CE: 20 0C C6
 
 Loc_B00_C3D1:
     LDA #$86                     ; $C3D1: A9 86
     JSR Func_B00_DFE8            ; $C3D3: 20 E8 DF
     LDA #$02                     ; $C3D6: A9 02
-    JSR Func_B00_C60C            ; $C3D8: 20 0C C6
+    JSR BusyDelayUnits            ; $C3D8: 20 0C C6
     LDA BonusModeStep                      ; $C3DB: A5 8F
     STA $CE                      ; $C3DD: 85 CE
     LDA #$01                     ; $C3DF: A9 01
@@ -371,7 +371,7 @@ Func_B00_C410:
     JSR InitInterleavedScoreAudio            ; $C42C: 20 D4 F2
     JSR PlayBonusIntroEffect            ; $C42F: 20 04 F0
     LDA #$07                     ; $C432: A9 07
-    JSR Func_B00_C60C            ; $C434: 20 0C C6
+    JSR BusyDelayUnits            ; $C434: 20 0C C6
 
 Loc_B00_C437:
     RTS                          ; $C437: 60
@@ -384,7 +384,7 @@ Func_B00_C438:
     STA $00                      ; $C443: 85 00
     LDA #$C4                     ; $C445: A9 C4
     STA $01                      ; $C447: 85 01
-    LDA $E1                      ; $C449: A5 E1
+    LDA ActivePlayer                      ; $C449: A5 E1
     BEQ Loc_B00_C455             ; $C44B: F0 08
     LDA #$6E                     ; $C44D: A9 6E
     STA $00                      ; $C44F: 85 00
@@ -395,7 +395,7 @@ Loc_B00_C455:
     JSR WritePpuPacketList            ; $C455: 20 28 EC
     JSR EndPpuDrawing            ; $C458: 20 76 EF
     LDA #$08                     ; $C45B: A9 08
-    JSR Func_B00_C60C            ; $C45D: 20 0C C6
+    JSR BusyDelayUnits            ; $C45D: 20 0C C6
     RTS                          ; $C460: 60
     .incbin "assets/round-transition-packets.bin", $0000, $002B
 StageTimerUnits:
@@ -414,7 +414,7 @@ Func_B00_C4C4:
     LDA Controller1Buttons                      ; $C4CF: A5 1A
     AND #$10                     ; $C4D1: 29 10
     BNE Loc_B00_C4FB             ; $C4D3: D0 26
-    LDA $E1                      ; $C4D5: A5 E1
+    LDA ActivePlayer                      ; $C4D5: A5 E1
     BNE Loc_B00_C4E8             ; $C4D7: D0 0F
     LDA Controller1Buttons                      ; $C4D9: A5 1A
     ORA Controller2Buttons                      ; $C4DB: 05 1B
@@ -461,7 +461,7 @@ Loc_B00_C51F:
     JMP Func_B00_C277            ; $C52A: 4C 77 C2
 
 Loc_B00_C52D:
-    JSR Func_B00_C68C            ; $C52D: 20 8C C6
+    JSR AdvanceInputRandomSeed            ; $C52D: 20 8C C6
     JSR Func_B00_C549            ; $C530: 20 49 C5
     LDA AttractMode                      ; $C533: A5 A7
     BEQ Loc_B00_C546             ; $C535: F0 0F
@@ -564,7 +564,7 @@ Loc_B00_C5B4:
 Loc_B00_C5C6:
     JSR PlayPauseEffect            ; $C5C6: 20 8D F0
     LDA #$05                     ; $C5C9: A9 05
-    JSR Func_B00_C60C            ; $C5CB: 20 0C C6
+    JSR BusyDelayUnits            ; $C5CB: 20 0C C6
     JSR InitGameplayAudio            ; $C5CE: 20 DC F2
     LDA $E5                      ; $C5D1: A5 E5
     BNE Loc_B00_C5DD             ; $C5D3: D0 08
@@ -595,124 +595,11 @@ Loc_B00_C5F6:
     BNE Loc_B00_C5F6             ; $C5FF: D0 F5
     JSR EndPpuDrawing            ; $C601: 20 76 EF
     LDA #$14                     ; $C604: A9 14
-    JSR Func_B00_C60C            ; $C606: 20 0C C6
+    JSR BusyDelayUnits            ; $C606: 20 0C C6
     JMP Loc_B00_C2CB             ; $C609: 4C CB C2
 
-Func_B00_C60C:
-    LDY #$00                     ; $C60C: A0 00
-
-Loc_B00_C60E:
-    JSR Func_B00_C617            ; $C60E: 20 17 C6
-    SEC                          ; $C611: 38
-    SBC #$01                     ; $C612: E9 01
-    BNE Loc_B00_C60E             ; $C614: D0 F8
-    RTS                          ; $C616: 60
-
-Func_B00_C617:
-    LDX #$00                     ; $C617: A2 00
-
-Loc_B00_C619:
-    DEX                          ; $C619: CA
-    BNE Loc_B00_C619             ; $C61A: D0 FD
-    DEY                          ; $C61C: 88
-    BNE Loc_B00_C619             ; $C61D: D0 FA
-    RTS                          ; $C61F: 60
-
-Func_B00_C620:
-    LDA AttractMode                      ; $C620: A5 A7
-    BEQ Loc_B00_C641             ; $C622: F0 1D
-    TYA                          ; $C624: 98
-    PHA                          ; $C625: 48
-    LDA $A2                      ; $C626: A5 A2
-    BNE Loc_B00_C63A             ; $C628: D0 10
-    LDY $A0                      ; $C62A: A4 A0
-    LDA a:$C070,Y                ; $C62C: B9 70 C0
-    STA $A1                      ; $C62F: 85 A1
-    LDA a:$C071,Y                ; $C631: B9 71 C0
-    STA $A2                      ; $C634: 85 A2
-    INY                          ; $C636: C8
-    INY                          ; $C637: C8
-    STY $A0                      ; $C638: 84 A0
-
-Loc_B00_C63A:
-    DEC $A2                      ; $C63A: C6 A2
-    PLA                          ; $C63C: 68
-    TAY                          ; $C63D: A8
-    LDA $A1                      ; $C63E: A5 A1
-    RTS                          ; $C640: 60
-
-Loc_B00_C641:
-    LDA $A8                      ; $C641: A5 A8
-    CMP #$02                     ; $C643: C9 02
-    BEQ Loc_B00_C689             ; $C645: F0 42
-    LDA $E0                      ; $C647: A5 E0
-    BNE Loc_B00_C652             ; $C649: D0 07
-    LDA Controller1Buttons                      ; $C64B: A5 1A
-    BNE Loc_B00_C65B             ; $C64D: D0 0C
-    JMP Loc_B00_C656             ; $C64F: 4C 56 C6
-
-Loc_B00_C652:
-    LDA $E1                      ; $C652: A5 E1
-    BEQ Loc_B00_C65B             ; $C654: F0 05
-
-Loc_B00_C656:
-    LDA Controller2Buttons                      ; $C656: A5 1B
-    JMP Loc_B00_C65D             ; $C658: 4C 5D C6
-
-Loc_B00_C65B:
-    LDA Controller1Buttons                      ; $C65B: A5 1A
-
-Loc_B00_C65D:
-    STA $EA                      ; $C65D: 85 EA
-    AND #$40                     ; $C65F: 29 40
-    ASL A                        ; $C661: 0A
-    ORA $EA                      ; $C662: 05 EA
-    PHA                          ; $C664: 48
-    TXA                          ; $C665: 8A
-    PHA                          ; $C666: 48
-    TYA                          ; $C667: 98
-    PHA                          ; $C668: 48
-    LDA a:$0720                  ; $C669: AD 20 07
-    AND #$0F                     ; $C66C: 29 0F
-    BNE Loc_B00_C67B             ; $C66E: D0 0B
-    LDX a:$0723                  ; $C670: AE 23 07
-    LDY a:$0720                  ; $C673: AC 20 07
-    JSR Func_B00_E056            ; $C676: 20 56 E0
-    BEQ Loc_B00_C681             ; $C679: F0 06
-
-Loc_B00_C67B:
-    PLA                          ; $C67B: 68
-    TAY                          ; $C67C: A8
-    PLA                          ; $C67D: 68
-    TAX                          ; $C67E: AA
-    PLA                          ; $C67F: 68
-    RTS                          ; $C680: 60
-
-Loc_B00_C681:
-    PLA                          ; $C681: 68
-    TAY                          ; $C682: A8
-    PLA                          ; $C683: 68
-    TAX                          ; $C684: AA
-    PLA                          ; $C685: 68
-    AND #$F7                     ; $C686: 29 F7
-    RTS                          ; $C688: 60
-
-Loc_B00_C689:
-    LDA #$00                     ; $C689: A9 00
-    RTS                          ; $C68B: 60
-
-Func_B00_C68C:
-    LDA Controller1Buttons                      ; $C68C: A5 1A
-    ORA Controller2Buttons                      ; $C68E: 05 1B
-    BEQ Loc_B00_C699             ; $C690: F0 07
-    LDA $23                      ; $C692: A5 23
-    CLC                          ; $C694: 18
-    ADC #$03                     ; $C695: 69 03
-    STA $23                      ; $C697: 85 23
-
-Loc_B00_C699:
-    INC $23                      ; $C699: E6 23
-    RTS                          ; $C69B: 60
+.include "src/controls.asm"
+.assert * = $C69C, lderror, "Native controls span changed"
 
 Func_B00_C69C:
     LDA #$01                     ; $C69C: A9 01
@@ -744,7 +631,7 @@ Func_B00_C6BA:
     STA $A6                      ; $C6BA: 85 A6
     LDA AttractMode                      ; $C6BC: A5 A7
     BNE Loc_B00_C6E4             ; $C6BE: D0 24
-    LDA $E1                      ; $C6C0: A5 E1
+    LDA ActivePlayer                      ; $C6C0: A5 E1
     BEQ Loc_B00_C6D4             ; $C6C2: F0 10
     LDA $BC                      ; $C6C4: A5 BC
     CLC                          ; $C6C6: 18
@@ -937,7 +824,7 @@ Func_B00_C7C8:
     LDY #$70                     ; $C803: A0 70
     JSR Func_B00_CD4D            ; $C805: 20 4D CD
     LDA #$01                     ; $C808: A9 01
-    JSR Func_B00_C60C            ; $C80A: 20 0C C6
+    JSR BusyDelayUnits            ; $C80A: 20 0C C6
     JSR EndPpuDrawing            ; $C80D: 20 76 EF
     JSR InitInterleavedScoreAudio            ; $C810: 20 D4 F2
     JSR PlayTitleOrEndingTheme            ; $C813: 20 46 F0
@@ -946,7 +833,7 @@ Loc_B00_C816:
     LDA Pulse1Active                      ; $C816: A5 34
     BNE Loc_B00_C816             ; $C818: D0 FC
     LDA #$04                     ; $C81A: A9 04
-    JSR Func_B00_C60C            ; $C81C: 20 0C C6
+    JSR BusyDelayUnits            ; $C81C: 20 0C C6
     JSR HideAllSprites            ; $C81F: 20 AA EF
 
 Loc_B00_C822:
@@ -1067,11 +954,11 @@ Loc_B00_C8AE:
 
 Loc_B00_C90E:
     LDA #$01                     ; $C90E: A9 01
-    JSR Func_B00_C60C            ; $C910: 20 0C C6
+    JSR BusyDelayUnits            ; $C910: 20 0C C6
     JSR EndPpuDrawing            ; $C913: 20 76 EF
     JSR PlayExtraLifeTheme            ; $C916: 20 64 F0
     LDA #$14                     ; $C919: A9 14
-    JSR Func_B00_C60C            ; $C91B: 20 0C C6
+    JSR BusyDelayUnits            ; $C91B: 20 0C C6
     LDX $22                      ; $C91E: A6 22
     CPX #$09                     ; $C920: E0 09
     BEQ Loc_B00_C925             ; $C922: F0 01
@@ -1079,7 +966,7 @@ Loc_B00_C90E:
 
 Loc_B00_C925:
     STX $22                      ; $C925: 86 22
-    LDA $E1                      ; $C927: A5 E1
+    LDA ActivePlayer                      ; $C927: A5 E1
     BNE Loc_B00_C92E             ; $C929: D0 03
     STX $BE                      ; $C92B: 86 BE
     RTS                          ; $C92D: 60
@@ -1122,7 +1009,7 @@ Func_B00_C9AE:
     BNE Func_B00_C9A1            ; $C9B4: D0 EB
     LDA $9B                      ; $C9B6: A5 9B
     BNE Loc_B00_C9C8             ; $C9B8: D0 0E
-    LDA $E1                      ; $C9BA: A5 E1
+    LDA ActivePlayer                      ; $C9BA: A5 E1
     BEQ Loc_B00_C9C4             ; $C9BC: F0 06
     LDA $E9                      ; $C9BE: A5 E9
     BEQ Loc_B00_C9C8             ; $C9C0: F0 06
@@ -1744,15 +1631,15 @@ Loc_B00_CDDC:
     JSR Func_B00_D068            ; $CE24: 20 68 D0
     JSR Func_B00_C9A1            ; $CE27: 20 A1 C9
     LDA #$02                     ; $CE2A: A9 02
-    JSR Func_B00_C60C            ; $CE2C: 20 0C C6
+    JSR BusyDelayUnits            ; $CE2C: 20 0C C6
     JSR Func_B00_CE5F            ; $CE2F: 20 5F CE
     JSR PlayCollectRewardEffect            ; $CE32: 20 9A F0
     LDA #$03                     ; $CE35: A9 03
-    JSR Func_B00_C60C            ; $CE37: 20 0C C6
+    JSR BusyDelayUnits            ; $CE37: 20 0C C6
     JSR Func_B00_CE88            ; $CE3A: 20 88 CE
     JSR PlayRewardOrActorHitEffect            ; $CE3D: 20 B1 F0
     LDA #$04                     ; $CE40: A9 04
-    JSR Func_B00_C60C            ; $CE42: 20 0C C6
+    JSR BusyDelayUnits            ; $CE42: 20 0C C6
     JSR InitInterleavedScoreAudio            ; $CE45: 20 D4 F2
     JSR Func_B00_C843            ; $CE48: 20 43 C8
     JMP Func_B00_C277            ; $CE4B: 4C 77 C2
@@ -3723,7 +3610,7 @@ Loc_B00_DB59:
     JMP Func_B00_DC26            ; $DB73: 4C 26 DC
 
 Loc_B00_DB76:
-    LDA $E0                      ; $DB76: A5 E0
+    LDA TwoPlayerMode                      ; $DB76: A5 E0
     BNE Loc_B00_DBC1             ; $DB78: D0 47
     DEC $BE                      ; $DB7A: C6 BE
     BPL Loc_B00_DBBE             ; $DB7C: 10 40
@@ -3764,10 +3651,10 @@ Loc_B00_DBBE:
     JMP Func_B00_DC26            ; $DBBE: 4C 26 DC
 
 Loc_B00_DBC1:
-    LDA $E1                      ; $DBC1: A5 E1
+    LDA ActivePlayer                      ; $DBC1: A5 E1
     BNE Loc_B00_DBE4             ; $DBC3: D0 1F
     LDA #$01                     ; $DBC5: A9 01
-    STA $E1                      ; $DBC7: 85 E1
+    STA ActivePlayer                      ; $DBC7: 85 E1
     DEC $BE                      ; $DBC9: C6 BE
     BPL Loc_B00_DBBE             ; $DBCB: 10 F1
     LDA $E2                      ; $DBCD: A5 E2
@@ -3783,7 +3670,7 @@ Loc_B00_DBC1:
 
 Loc_B00_DBE4:
     LDA #$00                     ; $DBE4: A9 00
-    STA $E1                      ; $DBE6: 85 E1
+    STA ActivePlayer                      ; $DBE6: 85 E1
     DEC $BF                      ; $DBE8: C6 BF
     BPL Loc_B00_DBBE             ; $DBEA: 10 D2
     LDA $E2                      ; $DBEC: A5 E2
@@ -3824,11 +3711,11 @@ Func_B00_DC26:
     STA BonusModeStep                      ; $DC2B: 85 8F
     JSR Func_B00_C270            ; $DC2D: 20 70 C2
     LDA #$07                     ; $DC30: A9 07
-    JSR Func_B00_C60C            ; $DC32: 20 0C C6
+    JSR BusyDelayUnits            ; $DC32: 20 0C C6
     LDA $E2                      ; $DC35: A5 E2
     BEQ Loc_B00_DC47             ; $DC37: F0 0E
     LDA #$14                     ; $DC39: A9 14
-    JSR Func_B00_C60C            ; $DC3B: 20 0C C6
+    JSR BusyDelayUnits            ; $DC3B: 20 0C C6
     LDA $E2                      ; $DC3E: A5 E2
     CMP #$FF                     ; $DC40: C9 FF
     BNE Loc_B00_DC47             ; $DC42: D0 03
@@ -3870,7 +3757,7 @@ Loc_B00_DC72:
     LDA $A3                      ; $DC80: A5 A3
     CMP #$14                     ; $DC82: C9 14
     BCC Loc_B00_DCF2             ; $DC84: 90 6C
-    JSR Func_B00_C620            ; $DC86: 20 20 C6
+    JSR ReadGameplayControls            ; $DC86: 20 20 C6
     AND #$C0                     ; $DC89: 29 C0
     BEQ Loc_B00_DCF2             ; $DC8B: F0 65
     LDA #$86                     ; $DC8D: A9 86
@@ -3878,7 +3765,7 @@ Loc_B00_DC72:
     JMP Loc_B00_DCF2             ; $DC92: 4C F2 DC
 
 Loc_B00_DC95:
-    JSR Func_B00_C620            ; $DC95: 20 20 C6
+    JSR ReadGameplayControls            ; $DC95: 20 20 C6
     AND #$0F                     ; $DC98: 29 0F
     BEQ Loc_B00_DCF2             ; $DC9A: F0 56
     PHA                          ; $DC9C: 48
@@ -4185,7 +4072,7 @@ Loc_B00_DEBB:
     LDA a:$0721                  ; $DEC3: AD 21 07
     CMP #$80                     ; $DEC6: C9 80
     BCC Loc_B00_DEDE             ; $DEC8: 90 14
-    JSR Func_B00_C620            ; $DECA: 20 20 C6
+    JSR ReadGameplayControls            ; $DECA: 20 20 C6
     AND #$80                     ; $DECD: 29 80
     BEQ Loc_B00_DED5             ; $DECF: F0 04
     LDA $24                      ; $DED1: A5 24
@@ -4222,7 +4109,7 @@ Loc_B00_DEE9:
     JSR Func_B00_D23B            ; $DEFF: 20 3B D2
     BNE Loc_B00_DF4C             ; $DF02: D0 48
     LDX $52                      ; $DF04: A6 52
-    JSR Func_B00_C620            ; $DF06: 20 20 C6
+    JSR ReadGameplayControls            ; $DF06: 20 20 C6
     AND #$02                     ; $DF09: 29 02
     BEQ Loc_B00_DF15             ; $DF0B: F0 08
     JSR Func_B00_DF4D            ; $DF0D: 20 4D DF
@@ -4230,7 +4117,7 @@ Loc_B00_DEE9:
     JMP Loc_B00_DF21             ; $DF12: 4C 21 DF
 
 Loc_B00_DF15:
-    JSR Func_B00_C620            ; $DF15: 20 20 C6
+    JSR ReadGameplayControls            ; $DF15: 20 20 C6
     AND #$01                     ; $DF18: 29 01
     BEQ Loc_B00_DF21             ; $DF1A: F0 05
     JSR Func_B00_DF4D            ; $DF1C: 20 4D DF
@@ -4242,7 +4129,7 @@ Loc_B00_DF21:
     LDA a:$0721                  ; $DF25: AD 21 07
     CMP #$80                     ; $DF28: C9 80
     BCC Loc_B00_DF3D             ; $DF2A: 90 11
-    JSR Func_B00_C620            ; $DF2C: 20 20 C6
+    JSR ReadGameplayControls            ; $DF2C: 20 20 C6
     AND #$80                     ; $DF2F: 29 80
     BEQ Loc_B00_DF3D             ; $DF31: F0 0A
     LDA $24                      ; $DF33: A5 24
@@ -4312,7 +4199,7 @@ Func_B00_DF96:
     LDA a:$0721                  ; $DF9A: AD 21 07
     CMP #$80                     ; $DF9D: C9 80
     BCC Loc_B00_DFD4             ; $DF9F: 90 33
-    JSR Func_B00_C620            ; $DFA1: 20 20 C6
+    JSR ReadGameplayControls            ; $DFA1: 20 20 C6
     AND #$80                     ; $DFA4: 29 80
     BEQ Loc_B00_DFD4             ; $DFA6: F0 2C
     LDA $24                      ; $DFA8: A5 24
@@ -4584,7 +4471,7 @@ Loc_B00_E137:
     LDA #$01                     ; $E142: A9 01
     STA $8E                      ; $E144: 85 8E
     LDA #$01                     ; $E146: A9 01
-    STA $E0                      ; $E148: 85 E0
+    STA TwoPlayerMode                      ; $E148: 85 E0
     LDA #$01                     ; $E14A: A9 01
     STA CurrentStage                      ; $E14C: 85 20
     LDA #$07                     ; $E14E: A9 07
@@ -5029,7 +4916,7 @@ Loc_B00_E43A:
     LDA #$E4                     ; $E446: A9 E4
     STA $01                      ; $E448: 85 01
     JSR WritePpuPacketList            ; $E44A: 20 28 EC
-    LDA $E0                      ; $E44D: A5 E0
+    LDA TwoPlayerMode                      ; $E44D: A5 E0
     BEQ Loc_B00_E45C             ; $E44F: F0 0B
     LDA #$CD                     ; $E451: A9 CD
     STA $00                      ; $E453: 85 00
@@ -5104,7 +4991,7 @@ Func_B00_E579:
     LDA $BB                      ; $E590: A5 BB
     STA $B7                      ; $E592: 85 B7
     JSR Func_B00_C70D            ; $E594: 20 0D C7
-    LDA $E0                      ; $E597: A5 E0
+    LDA TwoPlayerMode                      ; $E597: A5 E0
     BEQ Loc_B00_E5AA             ; $E599: F0 0F
     LDX #$17                     ; $E59B: A2 17
     LDY #$03                     ; $E59D: A0 03
@@ -5719,7 +5606,7 @@ Loc_B00_ECF9:
     LDA #$00                     ; $ED05: A9 00
     STA $A5                      ; $ED07: 85 A5
     LDA #$00                     ; $ED09: A9 00
-    STA $E1                      ; $ED0B: 85 E1
+    STA ActivePlayer                      ; $ED0B: 85 E1
     LDA $2F                      ; $ED0D: A5 2F
     SEC                          ; $ED0F: 38
     SBC #$80                     ; $ED10: E9 80
@@ -5727,7 +5614,7 @@ Loc_B00_ECF9:
     LSR A                        ; $ED13: 4A
     LSR A                        ; $ED14: 4A
     LSR A                        ; $ED15: 4A
-    STA $E0                      ; $ED16: 85 E0
+    STA TwoPlayerMode                      ; $ED16: 85 E0
     JSR Func_B00_EDC7            ; $ED18: 20 C7 ED
     LDA #$01                     ; $ED1B: A9 01
     STA NmiFramePending                      ; $ED1D: 85 26
@@ -5757,13 +5644,13 @@ Loc_B00_ED32:
 
 Loc_B00_ED3E:
     LDA #$02                     ; $ED3E: A9 02
-    STA $A0                      ; $ED40: 85 A0
-    LDA a:$C070                  ; $ED42: AD 70 C0
-    STA $A1                      ; $ED45: 85 A1
-    LDA a:$C071                  ; $ED47: AD 71 C0
-    STA $A2                      ; $ED4A: 85 A2
+    STA AttractInputCursor                      ; $ED40: 85 A0
+    LDA a:AttractInputProgram                  ; $ED42: AD 70 C0
+    STA AttractInputButtons                      ; $ED45: 85 A1
+    LDA a:AttractInputProgram+1                  ; $ED47: AD 71 C0
+    STA AttractInputReadCountdown                      ; $ED4A: 85 A2
     LDA #$00                     ; $ED4C: A9 00
-    STA $E0                      ; $ED4E: 85 E0
+    STA TwoPlayerMode                      ; $ED4E: 85 E0
     LDA #$01                     ; $ED50: A9 01
     STA AttractMode                      ; $ED52: 85 A7
     JSR HideAllSprites            ; $ED54: 20 AA EF
@@ -5778,7 +5665,7 @@ Loc_B00_ED5B:
     LDA Controller1Buttons                      ; $ED64: A5 1A
     AND #$20                     ; $ED66: 29 20
     BEQ Loc_B00_ED27             ; $ED68: F0 BD
-    LDY $E0                      ; $ED6A: A4 E0
+    LDY TwoPlayerMode                      ; $ED6A: A4 E0
     LDX $2F                      ; $ED6C: A6 2F
     CPY #$04                     ; $ED6E: C0 04
     BNE Loc_B00_ED76             ; $ED70: D0 04
@@ -5792,7 +5679,7 @@ Loc_B00_ED76:
     STA $2F                      ; $ED7A: 85 2F
     STA a:$0700                  ; $ED7C: 8D 00 07
     INY                          ; $ED7F: C8
-    STY $E0                      ; $ED80: 84 E0
+    STY TwoPlayerMode                      ; $ED80: 84 E0
 
 Loc_B00_ED82:
     LDA Controller1Buttons                      ; $ED82: A5 1A
@@ -5805,22 +5692,22 @@ Loc_B00_ED82:
 Loc_B00_ED8F:
     JSR HideAllSprites            ; $ED8F: 20 AA EF
     JSR SilenceAllAudio            ; $ED92: 20 1B F3
-    LDA $E0                      ; $ED95: A5 E0
+    LDA TwoPlayerMode                      ; $ED95: A5 E0
     CMP #$04                     ; $ED97: C9 04
     BEQ Loc_B00_EDC1             ; $ED99: F0 26
     TAX                          ; $ED9B: AA
     LSR A                        ; $ED9C: 4A
-    STA $E0                      ; $ED9D: 85 E0
+    STA TwoPlayerMode                      ; $ED9D: 85 E0
     TXA                          ; $ED9F: 8A
     AND #$01                     ; $EDA0: 29 01
     STA $E8                      ; $EDA2: 85 E8
     STA $E9                      ; $EDA4: 85 E9
     LDA #$00                     ; $EDA6: A9 00
-    STA $A0                      ; $EDA8: 85 A0
+    STA AttractInputCursor                      ; $EDA8: 85 A0
     LDA #$00                     ; $EDAA: A9 00
-    STA $A1                      ; $EDAC: 85 A1
+    STA AttractInputButtons                      ; $EDAC: 85 A1
     LDA #$00                     ; $EDAE: A9 00
-    STA $A2                      ; $EDB0: 85 A2
+    STA AttractInputReadCountdown                      ; $EDB0: 85 A2
     LDA #$00                     ; $EDB2: A9 00
     STA AttractMode                      ; $EDB4: 85 A7
     LDA #$00                     ; $EDB6: A9 00

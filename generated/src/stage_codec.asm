@@ -3,7 +3,7 @@
 ; Terrain is low-nibble-first RLE: two-bit code and a one-to-four-cell run
 ; Decoding walks StageTerrain from index 175 downward, then overlays markers
 ; Header slots: player 9, three enemies 8, two springs 7, five fruits 5/6
-; Fruit selector bits advance only for ACTIVE fruit slots; $FF positions skip a bit
+; Fruit selector bits advance only for ACTIVE fruit slots; $FF positions do not advance the selector
 ; Scratch $00/$01 is the record pointer; $04-$08 are reused by each codec phase
 ; DESIGN stage 1 is copied to/from RAM at $0500
 ; The retained non-first-stage encoder writes toward the PRG record addresses

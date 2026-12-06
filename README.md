@@ -74,8 +74,11 @@ and
 
 Playtest uses normal gameplay initialization in MAME. Stage/player overrides
 exist only in a separate launch image; saved ROM bytes stay unchanged. Automated
-runs use silent mode. Ordinary Studio playback retains sound. Attract behavior
-is algorithmic; there is no authored Demo-input stream or Demo editor.
+runs use silent mode. Ordinary Studio playback retains sound. Attract play reads
+a fixed 18-record button/countdown program. Its durations count control reads
+(sometimes several per video frame), and zero represents 256 reads. There is no
+Demo editor yet: writable stream/lifetime bounds still need qualification. The
+private split preserves the native program exactly.
 
 ## Remaining release work
 

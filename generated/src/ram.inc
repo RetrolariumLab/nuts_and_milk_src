@@ -51,3 +51,12 @@ DesignRecordBuffer = $0400
 DesignStageBuffer = $0500
 StageCellBuffer = $0600
 StageTerrain = StageCellBuffer+$50
+
+; Attract script cursor/countdown are control-read units, not NMI frame units
+AttractInputCursor = $A0
+AttractInputButtons = $A1
+AttractInputReadCountdown = $A2
+InputRandomSeed = $23
+InputFilterScratch = $EA
+TwoPlayerMode = $E0
+ActivePlayer = $E1

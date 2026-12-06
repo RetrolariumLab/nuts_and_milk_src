@@ -20,7 +20,13 @@ MainPaletteData:
 ; Manifest-backed palette-stages; original CPU $C050-$C06F
 StagePaletteData:
     .incbin "assets/palette-stages.bin", $0000, $0020
-    .incbin "assets/attract-input-program.bin", $0000, $0024
+
+; Eighteen (button mask, read countdown) records, not an algorithmic demo
+; Countdown zero underflows to 255 and therefore lasts 256 control reads
+AttractInputProgram:
+    .incbin "assets/attract-input-program.bin"
+
+; Reset enters with no stack assumptions; clear zero page and runtime pages
 InitializeRamAfterReset:
     LDX #$FF  ; $C094: A2 FF
     TXS  ; $C096: 9A
