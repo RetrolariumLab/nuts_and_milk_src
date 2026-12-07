@@ -7,9 +7,15 @@ and
 The first qualified release will be `source-1.0`; qualification is still
 pending.
 
-- Read [README](README.md) for setup, source map, commands and limits. Assembly
-  under `src/` is authoritative. Never regenerate over hand edits. Keep native
-  placement assertions in `src/prg.asm` and the Japan entry in `src/revisions/`.
+- Read [README](README.md), [docs/index.md](docs/index.md) and
+  [CONTRIBUTING](CONTRIBUTING.md) for setup, source map, commands and limits.
+  Assembly under `src/` is authoritative. Never regenerate over hand edits. Keep
+  native placement assertions in `src/prg.asm` and the Japan entry in
+  `src/revisions/`.
+- Four synthetic input cases live in `tests/build/`; run `make test-unit` after
+  build-helper changes. `make runtime-check` is an opt-in headless/silent MAME
+  startup smoke, not a longplay. Do not automatically rewrite its expected RAM
+  states to hide a behavioral difference.
 - After a bounded annotation change, run `make verify` and `make profile-check`.
   Intentional behavior/asset edits use `make build`; exact verification must
   reject them, then pass again after restoration. A matching original hash alone
