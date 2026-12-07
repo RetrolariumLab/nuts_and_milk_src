@@ -1,0 +1,15 @@
+{
+  "schema": "retrolarium.movie-check",
+  "schema_version": 1,
+  "movie": "start-game.rlmovie",
+  "cells": {
+    "stage": { "address": "0x0020" },
+    "spare_lives": { "address": "0x0022" },
+    "attract": { "address": "0x00A7" }
+  },
+  "frames": [360, 480],
+  "expected": {
+    "360": { "stage": "01", "spare_lives": "02", "attract": "00" },
+    "480": { "stage": "01", "spare_lives": "02", "attract": "00" }
+  }
+}

@@ -1,0 +1,12 @@
+# retrolarium movie 1
+platform nes
+source mame
+title Default one-player start
+kind other
+description Start stage one without movement; bounded startup smoke only.
+frames 480
+offset 0
+---
+180 00 00
+30 08 00
+270 00 00
