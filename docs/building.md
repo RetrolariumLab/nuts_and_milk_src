@@ -2,8 +2,8 @@
 
 Use the ROM name/hash and prerequisites in [README](../README.md). Python 3.11+,
 GNU Make and Kit supply the build interface; Kit resolves verified ca65/ld65.
-The compatible integration is published in Kit commit
-`aa3a21656ef957da3e281b7f67b7a0d4cf0546e7`.
+The complete native-span contract requires Kit commit
+`3702037246e498e422a04613b485cf3f408e80f6`.
 
 ## Commands
 
@@ -17,7 +17,7 @@ absent/unsupported inputs are failures.
 
 Outputs are `build/revisions/jp/nuts-milk.nes` and its `.o`, `.lst`, `.lbl`,
 `.map` and `.dbg` companions. Unknown revisions fail; Japan is the only declared
-entry. `make profile-check` assembles and binds eight resource spans to linker
+entry. `make profile-check` assembles and binds eleven resource spans to linker
 symbols. `config/profile_tables.json` names them; no asset contents are copied
 into it.
 

@@ -11,6 +11,10 @@ document edits forward only when their original baseline remains compatible. Its
 source snapshot is immutable: edit maintained code in the repository and prepare
 again. Kit assembles that source and merges document changes, preserving
 independent code edits and rejecting incompatible writes to the same byte.
+Before merging edits, the matching Kit also checks all eleven editable native
+spans against fresh linker symbols, including the three record tables. Updating
+an older checkout requires both the complete `config/profile_tables.json` and
+the compatible Kit revision linked in the build documentation.
 
 Editors cover all 50 stages, title screen, both CHR banks, four shared terrain
 metatiles, palettes, fixed-cadence score pitches, helicopter

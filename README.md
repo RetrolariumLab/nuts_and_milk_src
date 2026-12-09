@@ -24,7 +24,7 @@ is not configured yet. See [Editing in Studio](docs/retrolarium.md).
 ## Quick start
 
 You need Python 3.11 or later, GNU Make and a
-[compatible Retrolarium Kit](https://github.com/Retrolarium/retrolarium-kit/tree/aa3a21656ef957da3e281b7f67b7a0d4cf0546e7)
+[compatible Retrolarium Kit](https://github.com/Retrolarium/retrolarium-kit/tree/3702037246e498e422a04613b485cf3f408e80f6)
 (`rltool` on `PATH`, or `RLTOOL=...`). Kit supplies and verifies ca65/ld65;
 checkout setup and dependency details are in
 [Builds and checks](docs/building.md).
@@ -76,7 +76,7 @@ can be current without matching the original ROM.
 ## Tests
 
 `make test` runs four small synthetic cases for accepted, absent, mismatched and
-unsupported input, verifies the complete Japan ROM, checks eight resource spans
+unsupported input, verifies the complete Japan ROM, checks eleven resource spans
 against linker symbols and exercises Studio preparation/build. Missing or
 mismatched required ROMs are failures. The unit fixtures contain no private ROM
 data.

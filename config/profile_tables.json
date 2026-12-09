@@ -55,6 +55,27 @@
         "resource": "terrain-metatiles",
         "label": "TerrainMetatileDescriptors",
         "size": 32
+      },
+      {
+        "name": "stage-timers",
+        "resource": "stage-timers",
+        "table": 0,
+        "label": "StageTimerUnits",
+        "size": 6
+      },
+      {
+        "name": "actor-configurations",
+        "resource": "actor-configurations",
+        "table": 0,
+        "label": "HelicopterConfigurations",
+        "size": 10
+      },
+      {
+        "name": "stage-bonus-steps",
+        "resource": "stage-bonus-steps",
+        "table": 0,
+        "label": "StageBonusSteps",
+        "size": 50
       }
     ]
   }
